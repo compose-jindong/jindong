@@ -36,9 +36,9 @@ class ThenTest :
       }
     }
 
-    test("appended duration is the sum of the two logical durations") {
+    test("appended span is the sum of the two spans") {
       checkAll(patterns(), patterns()) { a, b ->
-        (a then b).durationMs shouldBe a.durationMs + b.durationMs
+        (a then b).spanMs() shouldBe a.spanMs() + b.spanMs()
       }
     }
 

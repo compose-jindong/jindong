@@ -27,9 +27,9 @@ class ReversedTest :
       }
     }
 
-    test("reversing preserves the logical duration") {
+    test("reversing preserves the span") {
       checkAll(patterns()) { pattern ->
-        pattern.reversed().durationMs shouldBe pattern.durationMs
+        pattern.reversed().spanMs() shouldBe pattern.spanMs()
       }
     }
 

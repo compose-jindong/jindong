@@ -29,8 +29,7 @@ package io.github.compose.jindong.core.model
  *
  * ## Custom Intensity
  * Use [Custom] to specify any value between 0.0 and 1.0.
- * Finite values outside this range are automatically coerced. Non-finite values are rejected.
- * An intensity of 0 is silent.
+ * Values outside this range are automatically coerced.
  *
  * ## Usage
  * ```kotlin
@@ -59,9 +58,5 @@ public sealed class HapticIntensity(public val value: Float) {
 
   public data object HIGH : HapticIntensity(1.0f)
 
-  public data class Custom(private val customValue: Float) : HapticIntensity(customValue.coerceIn(0f, 1f)) {
-    init {
-      require(customValue.isFinite()) { "Intensity must be finite, was $customValue" }
-    }
-  }
+  public data class Custom(private val customValue: Float) : HapticIntensity(customValue.coerceIn(0f, 1f))
 }

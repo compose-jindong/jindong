@@ -36,7 +36,6 @@ Jindong(trigger, playOnInitialComposition = false) {
 - **Declarative API** - Define haptic patterns like you define UI with Compose
 - **Cross-platform based on Compose Multiplatform** - Unified APIs for Android and iOS
 - **Compose Integration** - Works naturally with Compose state and effects
-- **Common rich feedback** - Transient impacts, continuous events, and normalized intensity and sharpness curves in Kotlin
 
 ## Installation
 
@@ -53,15 +52,12 @@ kotlin {
 }
 ```
 
-This checkout targets the 2.0 development line (`2.0.0-SNAPSHOT`). This change does not publish a 2.0 release.
-See the [2.0 migration guide](documentation/content/docs/guide/migration-2.mdx) for model and timing changes.
-
 ### Platform Requirements
 
 | Platform | Minimum Version |
 |----------|-----------------|
 | Android  | API 26          |
-| iOS      | iOS 15          |
+| iOS      | iOS 13          |
 
 ### Android Setup
 
