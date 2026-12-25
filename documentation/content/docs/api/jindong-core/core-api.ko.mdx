@@ -1,0 +1,282 @@
+---
+title: Core API
+description: Compose Runtime 없이 Jindong 사용하기
+---
+
+# Core API
+
+<Callout type="info">
+**모듈**: `jindong-core` | **패키지**: `io.github.compose.jindong.core`
+</Callout>
+
+Core API를 사용하면 Compose Runtime 의존성 없이 Jindong 햅틱 패턴을 쓸 수 있습니다. 다음과 같은 경우에 유용합니다.
+
+- Compose를 쓰지 않는 Kotlin Multiplatform 프로젝트
+- ViewModel이나 Repository 계층에서 햅틱을 실행하는 경우
+- 백그라운드 서비스나 워커
+
+## 설치
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.github.compose-jindong:jindong-core:<version>")
+        }
+    }
+}
+```
+
+## 패턴 만들기
+
+`buildHapticPattern`으로 햅틱 패턴을 만듭니다.
+
+```kotlin
+import io.github.compose.jindong.core.dsl.*
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+
+val tapPattern = buildHapticPattern {
+    haptic(50.ms)
+}
+
+val notificationPattern = buildHapticPattern {
+    haptic(50.ms, HapticIntensity.MEDIUM)
+    delay(50.ms)
+    haptic(100.ms, HapticIntensity.STRONG)
+}
+
+val alertPattern = buildHapticPattern {
+    repeat(3) {
+        haptic(80.ms, HapticIntensity.HIGH)
+        delay(50.ms)
+    }
+}
+```
+
+## 패턴 실행하기
+
+### 일시 중단 함수(권장)
+
+`play()`는 패턴을 실행하고 끝날 때까지 기다립니다.
+
+```kotlin
+import io.github.compose.jindong.core.play
+
+suspend fun onButtonClick() {
+    tapPattern.play()
+}
+
+// 코루틴 스코프 안에서
+lifecycleScope.launch {
+    notificationPattern.play()
+}
+```
+
+### 기다리지 않고 실행하기
+
+완료를 기다릴 필요가 없으면 `playAsync()`를 사용합니다.
+
+```kotlin
+import io.github.compose.jindong.core.playAsync
+
+fun onButtonClick() {
+    val handle = tapPattern.playAsync()
+
+    // 필요하면 나중에 취소
+    // handle.cancel()
+}
+```
+
+### 바로 실행하기
+
+한 번만 쓰는 패턴에는 `playHaptic`을 사용합니다.
+
+```kotlin
+import io.github.compose.jindong.core.playHaptic
+
+suspend fun onSuccess() {
+    playHaptic {
+        haptic(50.ms, HapticIntensity.MEDIUM)
+        delay(50.ms)
+        haptic(100.ms, HapticIntensity.STRONG)
+    }
+}
+```
+
+## HapticManager
+
+`HapticManager`는 햅틱 실행을 관리하는 싱글턴입니다.
+
+```kotlin
+import io.github.compose.jindong.core.HapticManager
+
+// 기기 지원 여부 확인
+if (HapticManager.isSupported) {
+    // 패턴 실행
+    HapticManager.executeAsync(pattern)
+}
+
+// 진행 중인 햅틱 취소
+HapticManager.cancel()
+
+// 리소스 해제 (선택 사항, 다음에 사용할 때 자동으로 다시 초기화)
+HapticManager.release()
+```
+
+### 플랫폼 초기화
+
+#### Android
+
+`JindongInitializer` ContentProvider가 자동으로 초기화합니다. 직접 설정할 필요가 없습니다.
+
+여러 프로세스를 쓰는 앱에서는 직접 호출하세요.
+
+```kotlin
+// Application.onCreate() 안에서
+HapticManager.initialize(applicationContext)
+```
+
+#### iOS
+
+초기화가 필요 없습니다.
+
+## DSL 레퍼런스
+
+### haptic
+
+진동 이벤트를 만듭니다.
+
+```kotlin
+haptic(duration: Duration)
+haptic(duration: Duration, intensity: HapticIntensity)
+haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
+```
+
+### delay
+
+이벤트 사이에 쉬는 시간을 넣습니다.
+
+```kotlin
+delay(duration: Duration)
+```
+
+### repeat
+
+블록을 N번 반복합니다.
+
+```kotlin
+repeat(count: Int) {
+    haptic(50.ms)
+    delay(30.ms)
+}
+```
+
+### repeatWithIndex
+
+인덱스를 받아 반복하므로 반복마다 다른 패턴을 만들 수 있습니다.
+
+```kotlin
+repeatWithIndex(5) { index ->
+    val fade = HapticIntensity.Custom(1.0f - (index * 0.2f))
+    haptic(50.ms, fade)
+    delay(30.ms)
+}
+```
+
+### sequence
+
+요소를 묶습니다(선택 사항이며 코드 정리용).
+
+```kotlin
+sequence {
+    haptic(50.ms)
+    delay(30.ms)
+}
+```
+
+### include
+
+기존 패턴을 포함합니다.
+
+```kotlin
+val clickPattern = buildHapticPattern {
+    haptic(50.ms)
+}
+
+val composedPattern = buildHapticPattern {
+    include(clickPattern)
+    delay(100.ms)
+    include(clickPattern)
+}
+```
+
+포함한 패턴의 시간이 겹쳐도 세기를 더하지 않습니다. 진동 모터 하나는 한 번에 하나의
+진폭만 재생하므로, 매 순간 활성 이벤트 중 가장 강한 것을 재생합니다.
+
+```kotlin
+val composed = buildHapticPattern {
+    include(strongPattern)  // 예: 0-100ms, HIGH
+    include(softPattern)    // 예: 50-150ms, LIGHT
+}
+// 0-100ms는 HIGH로 재생하고(겹치는 구간에서 더 강함), 이어서 100-150ms는 LIGHT로 재생합니다.
+```
+
+## 예제
+
+### ViewModel에서 사용하기
+
+```kotlin
+class MyViewModel : ViewModel() {
+
+    private val successPattern = buildHapticPattern {
+        haptic(50.ms, HapticIntensity.MEDIUM)
+        delay(50.ms)
+        haptic(100.ms, HapticIntensity.STRONG)
+    }
+
+    fun onAction() {
+        viewModelScope.launch {
+            // 작업 수행...
+            successPattern.play()
+        }
+    }
+}
+```
+
+### Repository 패턴
+
+```kotlin
+class HapticRepository {
+
+    val tapFeedback = buildHapticPattern {
+        haptic(50.ms, HapticIntensity.LIGHT)
+    }
+
+    val errorFeedback = buildHapticPattern {
+        repeat(3) {
+            haptic(80.ms, HapticIntensity.HIGH)
+            delay(50.ms)
+        }
+    }
+
+    suspend fun playTap() = tapFeedback.play()
+    suspend fun playError() = errorFeedback.play()
+}
+```
+
+## Compose API와 비교
+
+| 항목 | Core API | Compose API |
+|---------|----------|-------------|
+| Compose Runtime | 필요 없음 | 필요 |
+| 실행 방식 | 직접 호출(`play()`) | 키 기반(`LaunchedEffect`와 같음) |
+| 패턴 정의 | `buildHapticPattern {}` | `Jindong {}` 컴포저블 |
+| DSL 형태 | 일반 함수 | `@Composable` 함수 |
+| 사용하는 곳 | ViewModel, 서비스 | UI 컴포넌트 |
+
+## 함께 보기
+
+- [시작하기](/docs/guide/getting-started) - 설치 가이드
+- [HapticIntensity](/docs/api/jindong-core/haptic-intensity) - 세기 단계
+- [Compose API](/docs/api/jindong-compose/jindong) - Compose 기반 API

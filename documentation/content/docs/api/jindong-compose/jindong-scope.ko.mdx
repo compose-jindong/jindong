@@ -1,0 +1,144 @@
+---
+title: JindongScope
+description: 햅틱 패턴을 정의하는 DSL 스코프 인터페이스
+---
+
+# JindongScope
+
+햅틱 패턴을 정의하는 DSL을 제공하는 스코프 인터페이스입니다.
+
+## 정의
+
+```kotlin
+@JindongScopeMarker
+interface JindongScope
+```
+
+## 설명
+
+`JindongScope`는 `Jindong` content 블록의 리시버입니다. 역할은 두 가지입니다.
+
+1. **DSL 확장 지점**: 모든 햅틱 DSL 함수는 `JindongScope`의 확장 함수로 정의됩니다.
+2. **스코프 제어**: `@JindongScopeMarker` 애너테이션이 암묵적인 중첩을 막습니다.
+
+### 사용할 수 있는 함수
+
+`JindongScope` 안에서 다음 함수를 사용할 수 있습니다.
+
+| 함수 | 설명 |
+|----------|-------------|
+| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | 진동 이벤트를 만듭니다 |
+| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | 패턴을 잠시 쉽니다 |
+| [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | 이벤트를 순서대로 묶습니다 |
+| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | 내용을 N번 반복합니다 |
+| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | 인덱스를 받아 반복합니다 |
+
+## 사용법
+
+스코프는 `Jindong`이 자동으로 제공합니다.
+
+```kotlin
+Jindong(trigger) {
+    // JindongScope 안
+    Haptic(100.ms)
+    Delay(50.ms)
+    Haptic(50.ms)
+}
+```
+
+### 확장 함수로 정의된 DSL
+
+모든 햅틱 함수는 `JindongScope`의 확장 함수입니다.
+
+```kotlin
+@Composable
+fun JindongScope.Haptic(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM
+)
+
+@Composable
+fun JindongScope.Delay(duration: Duration)
+
+@Composable
+fun JindongScope.Repeat(
+    count: Int,
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+### 스코프 마커
+
+`@JindongScopeMarker` 애너테이션은 중첩된 스코프가 헷갈리지 않게 합니다.
+
+```kotlin
+@DslMarker
+annotation class JindongScopeMarker
+```
+
+그래서 바깥 스코프에 실수로 접근할 수 없습니다.
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        // 여전히 JindongScope 안 - 문제없이 동작
+        Haptic(50.ms)
+    }
+}
+```
+
+## Compose 문법 지원
+
+스코프 안에서 일반적인 Compose 패턴을 쓸 수 있습니다.
+
+### 조건문
+
+```kotlin
+Jindong(trigger) {
+    if (isSuccess) {
+        Haptic(100.ms, HapticIntensity.MEDIUM)
+    } else {
+        Haptic(50.ms, HapticIntensity.HIGH)
+    }
+}
+```
+
+### when 식
+
+```kotlin
+Jindong(trigger) {
+    when (state) {
+        State.SUCCESS -> Haptic(100.ms, HapticIntensity.LIGHT)
+        State.ERROR -> Repeat(3) { Haptic(50.ms); Delay(50.ms) }
+        State.WARNING -> Haptic(150.ms, HapticIntensity.MEDIUM)
+    }
+}
+```
+
+### 반복
+
+```kotlin
+Jindong(trigger) {
+    // 인덱스를 쓰기 위해 RepeatWithIndex 사용
+    RepeatWithIndex(5) { index ->
+        val intensity = HapticIntensity.Custom(1.0f - index * 0.2f)
+        Haptic(50.ms, intensity)
+        Delay(30.ms)
+    }
+}
+```
+
+## 내부 구현
+
+기본 구현은 단순합니다.
+
+```kotlin
+internal class JindongScopeImpl : JindongScope
+```
+
+실제 동작은 스코프 인터페이스가 아니라 DSL 확장 함수에 있습니다.
+
+## 함께 보기
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic)

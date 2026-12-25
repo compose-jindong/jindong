@@ -17,19 +17,31 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    template: "%s | Jindong",
-    default: "Jindong - Declarative Haptic Feedback for KMP",
+const siteText: Record<string, { title: string; description: string }> = {
+  en: {
+    title: "Jindong - Declarative Haptic Feedback for KMP",
+    description:
+      "A declarative haptic feedback library for Compose Multiplatform using Compose Runtime",
   },
-  description:
-    "A declarative haptic feedback library for Compose Multiplatform using Compose Runtime",
-  icons: {
-    icon: icon.src,
-    apple: appleIcon.src,
-    shortcut: icon.src,
+  ko: {
+    title: "Jindong - KMP용 선언형 햅틱 피드백",
+    description:
+      "Compose Runtime으로 만든 Compose Multiplatform용 선언형 햅틱 피드백 라이브러리",
   },
 };
+
+export function siteMetadata(lang: string): Metadata {
+  const { title, description } = siteText[lang] ?? siteText.en;
+  return {
+    title: { template: "%s | Jindong", default: title },
+    description,
+    icons: {
+      icon: icon.src,
+      apple: appleIcon.src,
+      shortcut: icon.src,
+    },
+  };
+}
 
 export function RootDocument({ lang, children }: { lang: string; children: ReactNode }) {
   return (

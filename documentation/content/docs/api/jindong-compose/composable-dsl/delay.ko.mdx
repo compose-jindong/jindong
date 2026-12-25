@@ -1,0 +1,159 @@
+---
+title: Delay
+description: 진동 없이 패턴을 잠시 쉬는 DSL 함수
+---
+
+# Delay
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+지정한 시간 동안 진동 없이 패턴을 쉽니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.Delay(duration: Duration)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `duration` | `Duration` | 다음 이벤트까지 기다리는 시간 |
+
+## 설명
+
+`Delay`는 햅틱 이벤트 사이에 쉬는 시간을 넣습니다. 그동안에는 진동하지 않습니다. 뚜렷한 간격이나 리듬이 있는 패턴을 만들 때 유용합니다.
+
+## 사용법
+
+### 기본 사용법
+
+```kotlin
+Jindong(trigger) {
+    Haptic(50.ms)
+    Delay(100.ms)  // 100ms 쉼
+    Haptic(50.ms)  // 다시 진동
+}
+```
+
+### 리듬 만들기
+
+```kotlin
+Jindong(trigger) {
+    // 짧게-짧게-길게 패턴
+    Haptic(30.ms)
+    Delay(30.ms)
+    Haptic(30.ms)
+    Delay(30.ms)
+    Haptic(100.ms)
+}
+```
+
+### 서로 다른 간격
+
+```kotlin
+Jindong(trigger) {
+    Haptic(50.ms)
+    Delay(50.ms)   // 짧게 쉼
+    Haptic(50.ms)
+    Delay(200.ms)  // 길게 쉼
+    Haptic(50.ms)
+}
+```
+
+## 시간 계산
+
+`Delay`는 뒤에 오는 이벤트의 시작 시각을 늦춥니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(50.ms)   // 0ms에 시작, 50ms에 끝
+    Delay(100.ms)   // 100ms 쉼 (50-150ms)
+    Haptic(50.ms)   // 150ms에 시작, 200ms에 끝
+}
+```
+
+## 예제
+
+### 심장 박동 패턴
+
+```kotlin
+Jindong(trigger) {
+    // 쿵쿵
+    Haptic(60.ms, HapticIntensity.STRONG)
+    Delay(80.ms)
+    Haptic(40.ms, HapticIntensity.MEDIUM)
+    Delay(400.ms)  // 박동 사이의 휴식
+}
+```
+
+### SOS 패턴
+
+```kotlin
+Jindong(trigger) {
+    // S: 짧게 세 번
+    Repeat(3) {
+        Haptic(50.ms)
+        Delay(50.ms)
+    }
+    Delay(100.ms)
+
+    // O: 길게 세 번
+    Repeat(3) {
+        Haptic(150.ms)
+        Delay(50.ms)
+    }
+    Delay(100.ms)
+
+    // S: 짧게 세 번
+    Repeat(3) {
+        Haptic(50.ms)
+        Delay(50.ms)
+    }
+}
+```
+
+### 알림 패턴
+
+```kotlin
+Jindong(trigger) {
+    // 주의를 끄는 시퀀스
+    Repeat(2) {
+        Haptic(30.ms, HapticIntensity.LIGHT)
+        Delay(30.ms)
+    }
+    Delay(100.ms)
+    Haptic(100.ms, HapticIntensity.STRONG)
+}
+```
+
+## Repeat 안에서 사용하기
+
+`Repeat` 안에서도 자연스럽게 동작합니다.
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(50.ms)
+        Delay(50.ms)
+    }
+    // 전체 시간: 3 × (50ms + 50ms) = 300ms
+}
+```
+
+## 참고 사항
+
+- `Delay`는 패턴의 전체 길이에 더해집니다.
+- 음수는 **사용할 수 없습니다**. 크래시가 발생합니다.
+- 햅틱의 "박자"를 또렷하게 나누고 싶을 때 사용하세요.
+- `Repeat` 안의 `Delay`는 반복할 때마다 함께 반복됩니다.
+
+## 함께 보기
+
+- [Haptic](/docs/api/jindong-compose/composable-dsl/haptic)
+- [Sequence](/docs/api/jindong-compose/composable-dsl/sequence)
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)
