@@ -1,0 +1,103 @@
+---
+title: 왜 Jindong인가
+description: Jindong을 만든 이유와 기존 방식과의 차이
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+# 왜 Jindong(진동)인가
+
+Jindong은 Compose Multiplatform 앱에서 햅틱 피드백을 구현할 때 생기는 복잡함을 해결하려고 만들었습니다.
+
+<Callout title="이름에 대하여">
+Jindong은 우리말 "진동"을 그대로 옮긴 이름입니다. 라이브러리의 핵심 목적을 잘 보여주고, 한국인 제작자들에게 익숙한 단어라서 골랐습니다.
+</Callout>
+
+## 문제
+
+### 플랫폼마다 다른 구현
+
+기존 방식으로 햅틱 피드백을 구현하려면 다음과 같은 코드가 필요합니다.
+
+**Android:**
+```kotlin
+val vibrator = context.getSystemService(Vibrator::class.java)
+vibrator?.vibrate(VibrationEffect.createOneShot(100, 128))
+```
+
+**iOS:**
+```swift
+let engine = try CHHapticEngine()
+let event = CHHapticEvent(...)
+let pattern = try CHHapticPattern(events: [event])
+try engine.makePlayer(with: pattern).start(atTime: 0)
+```
+
+그래서 다음과 같은 문제가 생깁니다.
+- 플랫폼마다 API가 다릅니다.
+- 플랫폼별로 반복되는 코드를 작성해야 합니다.
+- 햅틱 패턴을 공유하기 어렵습니다.
+
+### 복잡한 패턴 관리
+
+실제 앱에서 쓰는 햅틱 패턴은 복잡합니다.
+- 시간 간격을 둔 여러 번의 진동
+- 서로 다른 세기
+- 반복과 순서
+- 상태에 따라 달라지는 패턴
+
+이런 패턴을 명령형으로 관리하면 코드가 금세 다루기 어려워집니다.
+```kotlin
+// 명령형 - 읽고 유지보수하기 어려움
+vibrator.vibrate(100)
+delay(50)
+vibrator.vibrate(50)
+delay(30)
+repeat(3) {
+    vibrator.vibrate(30)
+    delay(20)
+}
+```
+
+### Compose와의 통합
+
+Compose 개발자는 반응형, 선언형 API를 기대합니다. 하지만 기존 햅틱 코드는 다음과 같습니다.
+- 언제 실행할지 직접 관리해야 합니다.
+- UI 상태와 자연스럽게 어울리지 않습니다.
+- Compose 코드베이스에서 이질적으로 느껴집니다.
+
+## 해결책: Jindong
+
+### 여러 플랫폼에서 쓰는 선언형 패턴
+
+어떻게 만들지가 아니라 무엇을 원하는지를 모든 플랫폼에 대해 한 번만 적습니다.
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(50.ms, HapticIntensity.STRONG)
+        Delay(30.ms)
+    }
+}
+```
+
+## 비교
+
+| 항목 | 기존 방식 | Jindong |
+|---------|-------------|---------|
+| 크로스 플랫폼 | 직접 구현 | 자동 |
+| API 방식 | 명령형 | 선언형 |
+| 패턴 정의 | 단계별 작성 | DSL |
+| Compose 통합 | 직접 구현 | 기본 지원 |
+| 복잡한 패턴 | 장황함 | 간결함 |
+| 동적 패턴 | 어려움 | 자연스러움 |
+
+## 이런 경우에 사용하세요
+
+- Compose Multiplatform 프로젝트
+- Compose로 만든 UI
+- 복잡한 햅틱 패턴이 필요한 경우
+- 팀이 Compose에 익숙한 경우
+
+## 요약
+
+Jindong은 플랫폼마다 따로 해야 하던 햅틱 피드백 작업을 선언적이고 조합할 수 있는 경험으로 바꿉니다. Compose가 UI에 가져온 개발 경험을 햅틱 피드백에서도 누릴 수 있습니다.

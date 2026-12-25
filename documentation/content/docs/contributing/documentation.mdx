@@ -18,7 +18,7 @@ Thank you for your interest in improving Jindong's documentation!
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/user/jindong.git
+git clone https://github.com/compose-jindong/jindong.git
 cd jindong/documentation
 ```
 
@@ -42,7 +42,9 @@ documentation/
 │   └── docs/
 │       ├── guide/           # Guide articles
 │       ├── api/             # API reference
-│       │   └── composable-dsl/
+│       │   ├── jindong-core/
+│       │   └── jindong-compose/
+│       │       └── composable-dsl/
 │       └── contributing/    # Contribution guides
 ├── app/                     # Next.js app
 ├── lib/                     # Utility functions
@@ -122,6 +124,8 @@ This is a warning.
   "pages": ["existing-page", "new-page"]
 }
 ```
+
+3. For an API page, also add its full path, such as `api/jindong-core/new-page`, to `content/docs/meta.json` and to each `meta.{lang}.json` next to it. The sidebar lists API pages one by one.
 
 ### Section Structure
 

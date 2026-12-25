@@ -1,0 +1,187 @@
+---
+title: 번역
+description: Jindong 문서 번역에 기여하는 방법
+---
+
+# 번역에 기여하기
+
+더 많은 개발자가 Jindong을 쓸 수 있도록 도와주셔서 감사합니다!
+
+## 번역 방식
+
+Jindong은 번역에 **dot parser** 방식을 사용합니다. 번역 파일은 원본과 같은 디렉터리에 두고 파일 이름에 언어 접미사를 붙입니다.
+
+```
+content/docs/
+├── index.mdx           # 영어(기본 언어)
+├── index.ko.mdx        # 한국어 번역
+├── guide/
+│   ├── getting-started.mdx
+│   ├── getting-started.ko.mdx
+│   └── meta.json
+│   └── meta.ko.json    # 한국어 내비게이션
+```
+
+## 지원 언어
+
+| 코드 | 언어 | 상태 |
+|------|----------|--------|
+| `en` | 영어 | 기본 언어 |
+| `ko` | 한국어 | 제공 중 |
+| `zh` | 중국어 | 기여 환영 |
+| `ja` | 일본어 | 기여 환영 |
+
+새 언어를 추가하려면 [새 언어 추가하기](#새-언어-추가하기)를 참고하세요.
+
+## 문서 번역하기
+
+### 1단계: 파일 고르기
+
+아직 번역되지 않은 파일을 고릅니다. 먼저 번역하면 좋은 파일은 다음과 같습니다.
+
+1. `index.mdx` - 첫 페이지
+2. `guide/getting-started.mdx` - 첫 단계
+3. `guide/quick-start.mdx` - 기본 사용법
+4. `guide/why-jindong.mdx` - 만든 이유
+
+### 2단계: 번역 파일 만들기
+
+언어 접미사를 붙인 새 파일을 만듭니다.
+
+```bash
+# getting-started.mdx를 한국어로 번역하는 경우
+cp content/docs/guide/getting-started.mdx content/docs/guide/getting-started.ko.mdx
+```
+
+### 3단계: 내용 번역하기
+
+1. frontmatter 구조를 그대로 유지합니다.
+2. `title`과 `description`을 번역합니다.
+3. 모든 내용을 번역합니다.
+4. 코드 예제는 바꾸지 않습니다(주석을 번역해야 하는 경우는 예외).
+5. 링크는 `/docs/...` 형태로 둡니다. 언어 접두사는 사이트가 붙입니다.
+
+**예시:**
+
+```mdx
+---
+title: 시작하기
+description: Jindong 설치 및 설정 가이드
+---
+
+# 시작하기
+
+Jindong을 프로젝트에 추가하세요.
+```
+
+### 4단계: 내비게이션 번역하기(meta.json)
+
+섹션 제목을 번역하려면 `meta.{lang}.json`을 만듭니다.
+
+```json
+{
+  "title": "가이드",
+  "pages": ["getting-started", "quick-start", "why-jindong"]
+}
+```
+
+<Callout type="info">
+`pages` 배열에는 언어 접미사 없이 같은 파일 이름을 씁니다. Fumadocs가 알맞은 번역을 자동으로 찾습니다.
+</Callout>
+
+## 번역 지침
+
+### 번역할 것
+
+- 페이지 제목과 설명
+- 제목과 본문
+- 코드 주석(도움이 되는 경우)
+- 이미지의 대체 텍스트
+
+### 번역하지 않을 것
+
+- 코드 문법과 API 이름(`Jindong`, `Haptic`, `Delay`)
+- 영어로 널리 쓰이는 기술 용어
+- URL과 파일 경로
+- 브랜드 이름
+
+### 문체 팁
+
+- 해당 언어에서 자연스럽게 읽히도록 씁니다.
+- 원문의 어조(친근하고 기술적인 어조)를 유지합니다.
+- 서식(제목, 목록, 코드 블록)을 유지합니다.
+- 용어를 일관되게 사용합니다.
+
+## README 번역하기
+
+프로젝트 README도 번역할 수 있습니다.
+
+1. 저장소 루트에 `README.{lang}.md`를 만듭니다.
+2. 모든 내용을 번역합니다.
+3. 번역된 문서가 있으면 링크가 그 문서를 가리키게 바꿉니다.
+
+**예시:** 한국어는 `README.ko.md`입니다.
+
+## 새 언어 추가하기
+
+새 언어를 활성화하는 방법은 다음과 같습니다.
+
+1. `documentation/lib/i18n.ts`를 엽니다.
+2. `languages` 배열에 언어 코드를 추가합니다.
+
+```typescript
+export const i18n: I18nConfig = {
+  defaultLanguage: "en",
+  languages: ["en", "ko"], // 언어 코드를 추가하세요
+  hideLocale: "default-locale",
+};
+```
+
+3. `languageNames`에 언어 이름을 추가합니다.
+
+```typescript
+export const languageNames: Record<string, string> = {
+  en: "English",
+  ko: "한국어",
+  // 언어 이름을 추가하세요
+};
+```
+
+4. 번역한 페이지를 하나 이상 포함해 PR을 제출합니다.
+
+## 번역을 최신으로 유지하기
+
+영어 원문이 바뀌면 다음과 같이 합니다.
+
+1. 오래된 번역이 있는지 확인합니다.
+2. 원문에 맞게 번역을 수정합니다.
+3. 크게 바뀐 경우 페이지 위쪽에 안내를 추가하는 것을 고려합니다.
+
+<Callout type="warn">
+오래된 번역은 사용자를 혼란스럽게 할 수 있습니다. 오래된 번역을 발견하면 이슈를 열거나 수정본을 제출해 주세요.
+</Callout>
+
+## 번역 테스트하기
+
+1. `i18n.ts`에 언어를 추가합니다(아직 없는 경우).
+2. `yarn dev`를 실행합니다.
+3. `/{lang}/docs`에 접속해 번역을 확인합니다.
+4. 내비게이션과 링크가 제대로 동작하는지 확인합니다.
+5. `yarn build`를 실행해 정적 내보내기가 성공하는지 확인합니다.
+
+## PR 체크리스트
+
+번역을 제출하기 전에 확인하세요.
+
+- [ ] 파일 이름이 올바름: `{name}.{lang}.mdx`
+- [ ] frontmatter를 번역함(`title`, `description`)
+- [ ] 모든 본문을 번역함
+- [ ] 코드 예제를 유지함(필요하면 주석만 번역)
+- [ ] 섹션의 `meta.{lang}.json`을 만들거나 수정함
+- [ ] 링크가 제대로 동작함
+- [ ] `yarn dev`로 테스트함
+- [ ] `yarn build`가 성공함
+
+## 궁금한 점이 있나요?
+
+번역에 관해 궁금한 점이 있으면 GitHub에 `translation` 라벨을 붙여 이슈를 열어 주세요.

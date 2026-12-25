@@ -1,0 +1,146 @@
+---
+title: Haptic
+description: 진동 이벤트를 만드는 DSL 함수
+---
+
+# Haptic
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+지정한 시간 동안 진동하는 이벤트를 만듭니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.Haptic(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 기본값 | 설명 |
+|-----------|------|---------|-------------|
+| `duration` | `Duration` | - | 진동이 지속되는 시간 |
+| `intensity` | `HapticIntensity` | `MEDIUM` | 진동의 세기 |
+
+## 설명
+
+`Haptic`은 햅틱 패턴에 진동 이벤트 하나를 만듭니다. 이벤트는 패턴에서 앞에 있는 이벤트를 기준으로 예약됩니다.
+
+## 사용법
+
+### 기본 사용법
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms)  // 중간 세기로 100ms 진동
+}
+```
+
+### 세기 지정하기
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms, HapticIntensity.LIGHT)   // 은은함
+    Haptic(100.ms, HapticIntensity.MEDIUM)  // 보통
+    Haptic(100.ms, HapticIntensity.STRONG)  // 뚜렷함
+    Haptic(100.ms, HapticIntensity.HIGH)    // 최대
+}
+```
+
+### 사용자 지정 세기
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms, HapticIntensity.Custom(0.65f))
+}
+```
+
+### 연속 햅틱
+
+이벤트는 하나씩 차례로 실행됩니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms)  // 0-100ms
+    Haptic(50.ms)   // 100-150ms
+    Haptic(30.ms)   // 150-180ms
+}
+```
+
+### Delay와 함께 쓰기
+
+```kotlin
+Jindong(trigger) {
+    Haptic(50.ms)   // 0-50ms
+    Delay(100.ms)   // 50-150ms (무진동)
+    Haptic(50.ms)   // 150-200ms
+}
+```
+
+## 예제
+
+### 한 번 탭 피드백
+
+```kotlin
+Jindong(tapCount) {
+    Haptic(50.ms, HapticIntensity.LIGHT)
+}
+```
+
+### 두 번 탭 패턴
+
+```kotlin
+Jindong(trigger) {
+    Haptic(40.ms)
+    Delay(40.ms)
+    Haptic(40.ms)
+}
+```
+
+### 성공 피드백
+
+```kotlin
+Jindong(success) {
+    Haptic(50.ms, HapticIntensity.MEDIUM)
+    Delay(50.ms)
+    Haptic(100.ms, HapticIntensity.STRONG)
+}
+```
+
+### 페이드아웃
+
+```kotlin
+Jindong(trigger) {
+    RepeatWithIndex(5) { index ->
+        val fade = HapticIntensity.Custom(1.0f - (index * 0.2f))
+        Haptic(50.ms, fade)
+        Delay(30.ms)
+    }
+}
+```
+
+## 플랫폼별 동작
+
+| 플랫폼 | 구현 |
+|----------|----------------|
+| Android | `VibrationEffect.createWaveform()` |
+| iOS | `CHHapticEngine`으로 재생하는 `CHHapticEvent`(`HapticContinuous`) |
+
+## 참고 사항
+
+- `duration`은 햅틱 이벤트의 길이이며, 대기 시간이 아닙니다.
+- 이벤트는 기본적으로 차례로 실행됩니다.
+- 햅틱 사이에 간격을 두려면 `Delay`를 사용하세요.
+- 세기 값은 정규화된 값(0.0~1.0)입니다.
+
+## 함께 보기
+
+- [Delay](/docs/api/jindong-compose/composable-dsl/delay)
+- [HapticIntensity](/docs/api/jindong-core/haptic-intensity)
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)

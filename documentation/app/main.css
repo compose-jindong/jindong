@@ -106,6 +106,12 @@ code, kbd, samp, pre {
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
+/* Break Korean text between words, not inside them */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 /* Background Patterns */
 .bg-grid-small-white {
   background-size: 40px 40px;
