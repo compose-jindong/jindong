@@ -108,7 +108,7 @@ fun JindongProvider(content: @Composable () -> Unit) {
     val context = platformContext()
     val executor = remember(context) { createHapticExecutor(context) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(executor) {
         onDispose {
             executor.release()  // Cleanup on disposal
         }
@@ -120,8 +120,8 @@ fun JindongProvider(content: @Composable () -> Unit) {
 }
 ```
 
-- **Creation**: Executor created when provider enters composition
-- **Disposal**: `executor.release()` called when provider leaves composition
+- **Creation**: Executor created when provider enters composition or the platform context changes
+- **Disposal**: `executor.release()` called when provider leaves composition or the executor is replaced
 
 ## Requirements
 
