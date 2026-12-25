@@ -15,18 +15,23 @@
  */
 package io.github.compose.jindong.core.model
 
-/** Appends [other] after this pattern's complete timeline, including silence. */
+/**
+ * Returns a new pattern that plays this pattern, then [other] appended after it.
+ *
+ * Every event of [other] is shifted by this pattern's span, so the two timelines never overlap and
+ * `span(a then b) == span(a) + span(b)`. Intensity and iOS parameters are carried unchanged. The
+ * empty pattern is the identity for [then].
+ */
 public infix fun HapticPattern.then(other: HapticPattern): HapticPattern {
-  val duration = checkedTimeAdd(durationMs, other.durationMs, "then")
-  checkedEventCount(events.size.toLong() + other.events.size, "then")
-  checkedControlPointCount(events.controlPointCount().toLong() + other.events.controlPointCount(), "then")
-  return HapticPattern(
-    events + other.events.map { event ->
-      event.copy(startTimeMs = checkedTimeAdd(durationMs, event.startTimeMs, "then event"))
+  val offset = spanMs()
+  return copy(
+    events = events + other.events.map { event ->
+      event.copy(startTimeMs = event.startTimeMs + offset)
     },
-    duration,
   )
 }
 
-/** Operator alias for [then]. */
+/**
+ * Operator alias for [then], so patterns can be concatenated with `a + b`.
+ */
 public operator fun HapticPattern.plus(other: HapticPattern): HapticPattern = this then other

@@ -58,9 +58,6 @@ kotlin {
       implementation(compose.ui)
       implementation(compose.components.resources)
     }
-    commonTest.dependencies {
-      implementation(kotlin("test"))
-    }
     androidMain.dependencies {
       // System back handling on Android (PlatformBackHandler actual).
       implementation(libs.androidx.activity.compose)

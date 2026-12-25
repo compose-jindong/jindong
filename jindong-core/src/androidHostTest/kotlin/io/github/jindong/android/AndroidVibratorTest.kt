@@ -85,7 +85,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // Single event split: [100ms event] + [1ms gap] + [1ms post] + [1ms end]
     shadowVibrator.pattern shouldBe longArrayOf(100, 1, 1, 1)
   }
@@ -105,7 +105,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     shadowVibrator.pattern shouldBe longArrayOf(200, 1, 1, 1)
   }
 
@@ -124,7 +124,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     shadowVibrator.pattern shouldBe longArrayOf(150, 1, 1, 1)
   }
 
@@ -143,7 +143,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     shadowVibrator.pattern shouldBe longArrayOf(100, 1, 1, 1)
   }
 
@@ -162,7 +162,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     shadowVibrator.pattern shouldBe longArrayOf(100, 1, 1, 1)
   }
 
@@ -190,7 +190,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // On an amplitude-capable (LRA) actuator, the active->gap boundary gets a fall ramp borrowed
     // from the gap front: the 50ms gap becomes [8ms ramp @ HIGH/2][42ms gap]. Total span unchanged.
     // [100ms event1] + [8ms ramp] + [42ms gap] + [100ms event2] + [1ms end]
@@ -222,7 +222,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // LRA fall ramps soften both internal active->gap boundaries: each 50ms gap becomes
     // [8ms ramp][42ms gap]. Total span unchanged (ramp borrowed from the gap front).
     // [100 e1][8 ramp][42 gap1][100 e2][8 ramp][42 gap2][100 e3][1 end]
@@ -249,7 +249,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // The 50ms gap is split into an 8ms ramp + 42ms gap; the active segments are untouched.
     // ShadowVibrator only exposes timings (getPattern), so amplitude precision is asserted in
     // InsertFallRampsTest; here we verify the timeline was reshaped by the ramp.
@@ -281,7 +281,7 @@ class AndroidVibratorTest {
 
     ermExecutor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // No ramp on ERM (amplitude would round up anyway): original gap shape preserved.
     shadowVibrator.pattern shouldBe longArrayOf(100, 50, 100, 1)
   }
@@ -307,7 +307,7 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // Gap stays whole: [100 active][4 gap][50 active][1 end]; no ramp inserted.
     shadowVibrator.pattern shouldBe longArrayOf(100, 4, 50, 1)
   }
@@ -405,14 +405,14 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
-    // Equal HIGH amplitudes coalesce: [100ms HIGH] + [50ms MEDIUM] + [1ms end].
-    shadowVibrator.pattern shouldBe longArrayOf(100, 50, 1)
+    shadowVibrator.isVibrating shouldBe true
+    // [50ms HIGH] + [50ms HIGH] + [50ms MEDIUM] + [1ms end], total span 150ms.
+    shadowVibrator.pattern shouldBe longArrayOf(50, 50, 50, 1)
   }
 
   @Test
   fun `should handle back-to-back events without gaps`() = runTest {
-    // Three consecutive MEDIUM events have no amplitude change or gap between them.
+    // Pattern: Three consecutive haptics (like Triple Tap)
     val pattern = HapticPattern(
       listOf(
         ScheduledHapticEvent(
@@ -435,9 +435,9 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
-    // Equal amplitudes coalesce: [75ms MEDIUM] + [1ms end].
-    shadowVibrator.pattern shouldBe longArrayOf(75, 1)
+    shadowVibrator.isVibrating shouldBe true
+    // Back-to-back events without gaps in input: [25ms event1] + [25ms event2] + [25ms event3] + [1ms end]
+    shadowVibrator.pattern shouldBe longArrayOf(25, 25, 25, 1)
   }
 
   // ============================================================================
@@ -458,13 +458,14 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    shadowVibrator.isVibrating shouldBe false
+    shadowVibrator.isVibrating shouldBe true
     // Single event split: [1ms event] + [1ms gap] + [1ms post] + [1ms end]
     shadowVibrator.pattern shouldBe longArrayOf(1, 1, 1, 1)
   }
 
   @Test
-  fun `zero intensity should wait without starting a waveform or compat pulse`() = runTest {
+  fun `should handle minimum intensity`() = runTest {
+    // Custom(0.0) should map to amplitude 1 (not 0, as 0 means off)
     val pattern = HapticPattern(
       listOf(
         ScheduledHapticEvent(
@@ -477,16 +478,8 @@ class AndroidVibratorTest {
 
     executor.execute(pattern)
 
-    testScheduler.currentTime shouldBe 100L
-    shadowVibrator.pattern.shouldBeNull()
-    shadowVibrator.isVibrating shouldBe false
-
-    val handle = executor.executeAsync(pattern)
-    handle.isActive shouldBe true
-    shadowVibrator.pattern.shouldBeNull()
-    handle.cancel()
-    handle.isActive shouldBe false
-    shadowVibrator.isCancelled shouldBe false
+    shadowVibrator.isVibrating shouldBe true
+    shadowVibrator.pattern shouldBe longArrayOf(100, 1, 1, 1)
   }
 
   @Test

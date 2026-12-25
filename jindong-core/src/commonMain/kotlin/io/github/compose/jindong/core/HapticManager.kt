@@ -19,7 +19,6 @@ import io.github.compose.jindong.core.dsl.HapticPatternScope
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
-import io.github.compose.jindong.core.executor.HapticPlaybackDiagnostics
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.NonCancellable
@@ -103,7 +102,7 @@ object HapticManager {
   fun initialize(context: Any? = null) {
     withStateLockBlocking {
       if (executor == null) {
-        executor = createHapticExecutor(context)
+        initializeExecutor(createHapticExecutor(context))
       }
     }
   }
@@ -119,11 +118,6 @@ object HapticManager {
       getOrCreateExecutorLocked().isSupported
     }
 
-  /** Returns the selected playback path and approximations without starting [pattern]. */
-  fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics = withStateLockBlocking {
-    getOrCreateExecutorLocked().diagnose(pattern)
-  }
-
   /**
    * Executes the given pattern. This is a suspend function that waits for completion.
    *
@@ -133,31 +127,25 @@ object HapticManager {
    */
   suspend fun execute(pattern: HapticPattern) {
     executionMutex.withLock {
-      // Keep the owned handle reachable by cancel() and executeAsync() while this call waits.
+      // Drive playback through the handle path (not the suspend executor.execute) so the in-flight
+      // vibration stays reachable via currentHandle: only HapticHandle.cancel() stops the motor,
+      // while a coroutine-cancelled executor.execute() would abort its delay but leave the actuator
+      // buzzing. Publishing the handle lets a concurrent executeAsync/execute cancel-and-restart it
+      // instead of overlapping.
       val handle = withStateLock {
         currentHandle?.cancel()
         val newHandle = getOrCreateExecutorLocked().executeAsync(pattern)
         currentHandle = newHandle
         newHandle
       }
-      var failure: Throwable? = null
       try {
         awaitCompletion(handle)
-      } catch (error: Throwable) {
-        failure = error
-        throw error
       } finally {
         // Stop the motor and clear the slot on normal end, cancellation, or a takeover by another
         // caller. clearHandleIfCurrent guards against wiping a handle a newer call already installed.
         withContext(NonCancellable) {
-          try {
-            handle.cancel()
-          } catch (cleanupError: Throwable) {
-            if (failure == null) throw cleanupError
-            if (failure !== cleanupError) failure.addSuppressed(cleanupError)
-          } finally {
-            clearHandleIfCurrent(handle)
-          }
+          handle.cancel()
+          clearHandleIfCurrent(handle)
         }
       }
     }
@@ -181,15 +169,16 @@ object HapticManager {
   }
 
   /**
-   * Polls the platform handle until native completion, its estimated deadline, or cancellation.
-   * The handle preserves trailing logical silence and exposes asynchronous native failures.
-   * Each delay remains cancellable so execute() cleanup can stop playback immediately.
+   * Suspends until [handle] is no longer active — natural (duration-estimate) completion, or an
+   * external [HapticHandle.cancel] from a concurrent takeover. Polls because neither Android's
+   * `Vibrator` nor iOS' `CHHapticPatternPlayerProtocol` reports per-effect completion; the whole
+   * library already treats completion as a best-effort estimate (see [HandleExpiry]). The delay is a
+   * suspension point, so coroutine cancellation of execute() unwinds here immediately.
    */
   private suspend fun awaitCompletion(handle: HapticHandle) {
     while (handle.isActive) {
       delay(COMPLETION_POLL_INTERVAL_MS)
     }
-    handle.failure?.let { throw it }
   }
 
   /**
@@ -197,11 +186,8 @@ object HapticManager {
    */
   fun cancel() {
     withStateLockBlocking {
-      try {
-        currentHandle?.cancel()
-      } finally {
-        currentHandle = null
-      }
+      currentHandle?.cancel()
+      currentHandle = null
     }
   }
 

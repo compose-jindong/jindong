@@ -17,19 +17,13 @@ package io.github.compose.jindong.core.dsl
 
 import io.github.compose.jindong.core.element.DelayElement
 import io.github.compose.jindong.core.element.HapticElement
-import io.github.compose.jindong.core.element.ParallelElement
 import io.github.compose.jindong.core.element.PatternElement
 import io.github.compose.jindong.core.element.RepeatElement
 import io.github.compose.jindong.core.element.SequenceElement
 import io.github.compose.jindong.core.element.VibrationElement
-import io.github.compose.jindong.core.model.HapticCurve
-import io.github.compose.jindong.core.model.HapticEventType
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.IosHapticParameters
-import io.github.compose.jindong.core.model.MAX_PATTERN_EVENTS
-import io.github.compose.jindong.core.model.ScheduledHapticEvent
-import io.github.compose.jindong.core.toHapticMilliseconds
 import kotlin.time.Duration
 
 /**
@@ -70,54 +64,9 @@ class HapticPatternScope internal constructor() {
   ) {
     rootElement.children.add(
       VibrationElement(
-        durationMs = duration.toHapticMilliseconds(),
+        durationMs = duration.inWholeMilliseconds,
         intensity = intensity,
         iosParameters = iosParameters,
-      ),
-    )
-  }
-
-  /** Adds an instantaneous impact. Its physical pulse length is chosen by the backend. */
-  fun transient(
-    intensity: HapticIntensity = HapticIntensity.MEDIUM,
-    sharpness: Float = 0.5f,
-  ) {
-    include(
-      HapticPattern(
-        listOf(
-          ScheduledHapticEvent(
-            startTimeMs = 0L,
-            durationMs = 0L,
-            intensity = intensity,
-            eventType = HapticEventType.TRANSIENT,
-            sharpness = sharpness,
-          ),
-        ),
-      ),
-    )
-  }
-
-  /** Adds positive-duration feedback. A supplied curve replaces its corresponding fixed value. */
-  fun continuous(
-    duration: Duration,
-    intensity: HapticIntensity = HapticIntensity.MEDIUM,
-    sharpness: Float = 0.5f,
-    intensityCurve: HapticCurve? = null,
-    sharpnessCurve: HapticCurve? = null,
-  ) {
-    include(
-      HapticPattern(
-        listOf(
-          ScheduledHapticEvent(
-            startTimeMs = 0L,
-            durationMs = duration.toHapticMilliseconds(),
-            intensity = intensity,
-            eventType = HapticEventType.CONTINUOUS,
-            sharpness = sharpness,
-            intensityCurve = intensityCurve,
-            sharpnessCurve = sharpnessCurve,
-          ),
-        ),
       ),
     )
   }
@@ -129,7 +78,7 @@ class HapticPatternScope internal constructor() {
    */
   fun delay(duration: Duration) {
     rootElement.children.add(
-      DelayElement(durationMs = duration.toHapticMilliseconds()),
+      DelayElement(durationMs = duration.inWholeMilliseconds),
     )
   }
 
@@ -170,11 +119,10 @@ class HapticPatternScope internal constructor() {
    * }
    * ```
    *
-   * @param count Number of eagerly expanded iterations, from 0 through 10,000
+   * @param count Number of repetitions
    * @param block Block to repeat with iteration index (0-based)
    */
   fun repeatWithIndex(count: Int, block: HapticPatternScope.(index: Int) -> Unit) {
-    validateIndexedRepeatCount(count)
     for (i in 0 until count) {
       block(i)
     }
@@ -202,18 +150,6 @@ class HapticPatternScope internal constructor() {
     innerScope.block()
     sequenceElement.children.addAll(innerScope.rootElement.children)
     rootElement.children.add(sequenceElement)
-  }
-
-  /**
-   * Starts every direct child at the same time, lasting as long as the longest child.
-   * Use [sequence] inside a branch to place its delay and events consecutively.
-   */
-  fun parallel(block: HapticPatternScope.() -> Unit) {
-    val innerScope = HapticPatternScope()
-    innerScope.block()
-    val parallelElement = ParallelElement()
-    parallelElement.children.addAll(innerScope.rootElement.children)
-    rootElement.children.add(parallelElement)
   }
 
   /**
@@ -261,7 +197,7 @@ class HapticPatternScope internal constructor() {
 
   internal fun build(): HapticPattern {
     val events = rootElement.collectEvents(startTimeMs = 0L)
-    return HapticPattern(events = events, durationMs = rootElement.totalDurationMs(0L))
+    return HapticPattern(events = events, rootElement = rootElement)
   }
 }
 
@@ -294,11 +230,4 @@ fun buildHapticPattern(block: HapticPatternScope.() -> Unit): HapticPattern {
   val scope = HapticPatternScope()
   scope.block()
   return scope.build()
-}
-
-/** Checks the eager indexed-iteration resource bound shared by the core and Compose DSLs. */
-public fun validateIndexedRepeatCount(count: Int) {
-  require(count in 0..MAX_PATTERN_EVENTS) {
-    "indexed repeat count must be in 0..$MAX_PATTERN_EVENTS, was $count"
-  }
 }

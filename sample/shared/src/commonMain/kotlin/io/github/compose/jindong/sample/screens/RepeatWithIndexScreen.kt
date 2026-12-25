@@ -225,5 +225,5 @@ internal fun repeatIndexPattern(
         intensity = HapticIntensity.Custom(ramp(i, count, dir)),
       )
     }
-  return HapticPattern(events, durationMs = count * 140L)
+  return HapticPattern(events)
 }

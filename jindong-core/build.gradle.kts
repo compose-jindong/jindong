@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import kotlinx.validation.ExperimentalBCVApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -27,14 +26,14 @@ plugins {
 }
 
 apiValidation {
-  @OptIn(ExperimentalBCVApi::class)
+  @OptIn(kotlinx.validation.ExperimentalBCVApi::class)
   klib {
     enabled = true
   }
 }
 
 group = "io.github.compose-jindong"
-version = "2.0.0-SNAPSHOT"
+version = "1.2.0-SNAPSHOT"
 
 kotlin {
   androidLibrary {
@@ -71,12 +70,6 @@ kotlin {
       implementation(libs.kotest.framework.engine)
       implementation(libs.kotest.assertions.core)
       implementation(libs.kotest.property)
-      implementation(libs.kotlinx.coroutines.test)
-    }
-
-    commonTest.configure {
-      // Kotlin emitted by the Figma plugin's code generator; see figma-plugin/README.md.
-      kotlin.srcDir(rootProject.file("figma-plugin/golden/core"))
     }
 
     named("androidHostTest").dependencies {
@@ -84,6 +77,7 @@ kotlin {
         implementation(libs.androidx.test.core)
         implementation(libs.androidx.test.runner)
         implementation(libs.kotest.assertions.core)
+        implementation(libs.kotlinx.coroutines.test)
         implementation(libs.kotest.runner.junit5)
         // JUnit4 Robolectric tests run under the JUnit Platform via the vintage engine.
         runtimeOnly(libs.junit.vintage.engine)

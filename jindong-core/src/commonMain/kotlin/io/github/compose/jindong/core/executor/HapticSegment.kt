@@ -21,9 +21,9 @@ package io.github.compose.jindong.core.executor
  * @property startTimeMs Absolute start of this segment.
  * @property durationMs Length of this segment, always greater than 0.
  * @property intensity Winning event's intensity (NOT a sum of overlapping events); 0f when a gap.
- * @property sharpness Normalized texture intent carried from the same winning event.
- * @property isGap True when no event is present here. A zero-intensity event is also silent, but
- *   remains distinct so fall ramps cannot borrow time from its explicitly silent interval.
+ * @property sharpness Carried from the same winning event (iOS Core Haptics parameter).
+ * @property isGap True when no event is active here. Distinct from an active event whose intensity
+ *   happens to be 0f (e.g. `Custom(0.0)`), which must still floor to a non-zero amplitude.
  */
 internal data class HapticSegment(
   val startTimeMs: Long,
@@ -31,6 +31,4 @@ internal data class HapticSegment(
   val intensity: Float,
   val sharpness: Float,
   val isGap: Boolean = false,
-  val endIntensity: Float = intensity,
-  val endSharpness: Float = sharpness,
 )
