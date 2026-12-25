@@ -1,0 +1,23 @@
+{
+  "root": true,
+  "pages": [
+    "index",
+    "---가이드---",
+    "...guide",
+    "---Core---",
+    "api/jindong-core/core-api",
+    "api/jindong-core/haptic-intensity",
+    "---Compose---",
+    "api/jindong-compose/jindong",
+    "api/jindong-compose/jindong-provider",
+    "api/jindong-compose/jindong-scope",
+    "api/jindong-compose/composable-dsl/haptic",
+    "api/jindong-compose/composable-dsl/delay",
+    "api/jindong-compose/composable-dsl/sequence",
+    "api/jindong-compose/composable-dsl/repeat",
+    "api/jindong-compose/composable-dsl/repeat-with-index",
+    "api/jindong-compose/composable-dsl/clip",
+    "---기여하기---",
+    "...contributing"
+  ]
+}

@@ -10,9 +10,74 @@ import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import logo from "@/app/assets/logo.png";
 
+const en = {
+  badge: "Built with Compose Runtime",
+  heroTitle: "Declarative Haptics for",
+  heroTagline: "Vibe with Jindong",
+  heroSubline: "Powered by Compose Runtime",
+  getStarted: "Get Started",
+  apiReference: "API Reference",
+  docs: "Docs",
+  whyTitle: "Why Jindong?",
+  whySubtitle: "Built for the modern mobile development era.",
+  dslTitle: "Declarative DSL",
+  dslDescription: "Describe haptic patterns with a readable, composable Kotlin DSL.",
+  crossPlatformTitle: "Cross-Platform",
+  crossPlatformDescription: "Single codebase for both Android and iOS haptics.",
+  composeTitle: "Compose Native",
+  composeDescription: "Built directly on the Compose Runtime for seamless integration.",
+  codeTitle: "Simple & Intuitive",
+  codeSubtitle: "Haptic patterns that read like the intent.",
+  codeComment: "Define haptic patterns declaratively",
+  codeButton: "Trigger Haptic",
+  buildTitle: "Start Building",
+  buildSubtitle: "Everything you need to add haptic feedback to your app.",
+  thinkingTitle: "Thinking Declarative",
+  thinkingDescription: "Understand the paradigm behind Jindong.",
+  quickStartTitle: "Quick Start",
+  quickStartDescription: "Get up and running in minutes.",
+  composableDslDescription: "Explore the pattern building blocks.",
+  footerTagline: "Declarative Haptics",
+};
+
+type HomeCopy = typeof en;
+
+const copy: Record<string, HomeCopy> = {
+  en,
+  ko: {
+    badge: "Compose Runtime 기반",
+    heroTitle: "선언형 햅틱 라이브러리",
+    heroTagline: "Jindong으로 진동을 선언하세요",
+    heroSubline: "Compose Runtime으로 동작합니다",
+    getStarted: "시작하기",
+    apiReference: "API 레퍼런스",
+    docs: "문서",
+    whyTitle: "왜 Jindong인가요?",
+    whySubtitle: "요즘 모바일 개발 방식에 맞춰 만들었습니다.",
+    dslTitle: "선언형 DSL",
+    dslDescription: "읽기 쉽고 조합할 수 있는 Kotlin DSL로 햅틱 패턴을 작성합니다.",
+    crossPlatformTitle: "크로스 플랫폼",
+    crossPlatformDescription: "하나의 코드로 Android와 iOS 햅틱을 모두 구현합니다.",
+    composeTitle: "Compose 네이티브",
+    composeDescription: "Compose Runtime 위에 직접 만들어 Compose 코드와 자연스럽게 어울립니다.",
+    codeTitle: "간단하고 직관적으로",
+    codeSubtitle: "의도가 그대로 읽히는 햅틱 패턴을 작성합니다.",
+    codeComment: "햅틱 패턴을 선언형으로 정의합니다",
+    codeButton: "햅틱 실행",
+    buildTitle: "지금 시작해 보세요",
+    buildSubtitle: "앱에 햅틱 피드백을 추가하는 데 필요한 모든 것을 담았습니다.",
+    thinkingTitle: "선언형으로 생각하기",
+    thinkingDescription: "Jindong의 바탕이 된 패러다임을 이해합니다.",
+    quickStartTitle: "빠른 시작",
+    quickStartDescription: "몇 분 만에 첫 패턴을 실행합니다.",
+    composableDslDescription: "패턴을 만드는 기본 요소를 살펴봅니다.",
+    footerTagline: "선언형 햅틱",
+  },
+};
+
 // --- Components ---
 
-function Hero({ lang }: { lang: string }) {
+function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 200]);
   const y2 = useTransform(scrollY, [0, 500], [0, -150]);
@@ -37,7 +102,7 @@ function Hero({ lang }: { lang: string }) {
           className="mb-8 flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-1.5 text-sm font-medium text-teal-600 backdrop-blur-md dark:border-teal-400/20 dark:bg-teal-900/20 dark:text-teal-300"
         >
           <span className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
-          <span>Built with Compose Runtime</span>
+          <span>{t.badge}</span>
         </motion.div>
 
         <motion.h1 
@@ -46,8 +111,17 @@ function Hero({ lang }: { lang: string }) {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="max-w-4xl bg-gradient-to-br from-teal-900 via-teal-800 to-teal-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent pb-6 leading-normal dark:from-white dark:via-teal-100 dark:to-teal-400 sm:text-7xl"
         >
-          Declarative Haptics for <br />
-          <span className="text-gradient">Kotlin Multiplatform</span>
+          {lang === "ko" ? (
+            <>
+              <span className="text-gradient">Kotlin Multiplatform</span> <br />
+              {t.heroTitle}
+            </>
+          ) : (
+            <>
+              {t.heroTitle} <br />
+              <span className="text-gradient">Kotlin Multiplatform</span>
+            </>
+          )}
         </motion.h1>
         
         <motion.p 
@@ -56,8 +130,8 @@ function Hero({ lang }: { lang: string }) {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
         >
-          Vibe with Jindong<br />
-          Powered by Compose Runtime
+          {t.heroTagline}<br />
+          {t.heroSubline}
         </motion.p>
         
         <motion.div 
@@ -88,7 +162,7 @@ function Hero({ lang }: { lang: string }) {
               prefetch={true}
               className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-teal-600 px-8 font-medium text-white transition-all hover:bg-teal-500 hover:shadow-[0_0_40px_-10px_rgba(13,148,136,0.6)] dark:bg-teal-500 dark:hover:bg-teal-400"
             >
-              <span className="mr-2">Get Started</span>
+              <span className="mr-2">{t.getStarted}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-opacity group-hover:animate-shine" />
             </Link>
@@ -97,7 +171,7 @@ function Hero({ lang }: { lang: string }) {
               href={localizePath("/docs/api/jindong-compose/jindong", lang)}
                className="inline-flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 font-medium text-zinc-900 transition-all hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
             >
-              API Reference
+              {t.apiReference}
             </Link>
           </div>
         </motion.div>
@@ -143,15 +217,15 @@ function FeatureCard({ title, description, icon: Icon, delay }: { title: string,
   );
 }
 
-function CodePreview() {
+function CodePreview({ t }: { t: HomeCopy }) {
   return (
     <div className="relative mx-auto max-w-4xl px-4 py-24">
        <div className="mb-12 text-center md:mb-16">
           <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-            Simple & Intuitive
+            {t.codeTitle}
           </h2>
           <p className="text-lg text-muted-foreground">
-            Haptic patterns that read like the intent.
+            {t.codeSubtitle}
           </p>
         </div>
        <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#0A0A0A] shadow-2xl">
@@ -166,7 +240,7 @@ function CodePreview() {
           <div className="p-6 font-mono text-sm leading-relaxed text-zinc-300 overflow-x-auto">
              {/* Syntax Highlighted Code */}
              <div className="space-y-1">
-                <div className="text-zinc-500">// Define haptic patterns declaratively</div>
+                <div className="text-zinc-500">{"// "}{t.codeComment}</div>
                 <div>
                    <span className="text-purple-400">var</span> count <span className="text-purple-400">by</span> <span className="text-blue-400">remember</span> {'{'} <span className="text-blue-400">mutableStateOf</span>(<span className="text-orange-400">0</span>) {'}'}
                 </div>
@@ -189,7 +263,7 @@ function CodePreview() {
                    <span className="text-teal-400">Button</span>(onClick = {'{'} count++ {'}'}) {'{'}
                 </div>
                 <div className="pl-4">
-                   <span className="text-teal-400">Text</span>(<span className="text-lime-400">"Trigger Haptic"</span>)
+                   <span className="text-teal-400">Text</span>(<span className="text-lime-400">"{t.codeButton}"</span>)
                 </div>
                 <div>{'}'}</div>
              </div>
@@ -212,6 +286,8 @@ function CopyIcon() {
 // --- Main Page ---
 
 export function HomePage({ lang }: { lang: string }) {
+  const t = copy[lang] ?? copy.en;
+
   return (
     <main className="min-h-screen bg-white text-zinc-950 dark:bg-black dark:text-zinc-50">
       <header className="fixed top-0 z-50 w-full border-b border-zinc-200 bg-white/50 backdrop-blur-xl dark:border-white/5 dark:bg-black/50">
@@ -227,7 +303,7 @@ export function HomePage({ lang }: { lang: string }) {
             <span>Jindong</span>
           </Link>
           <nav className="flex items-center gap-3 sm:gap-6">
-            <Link href={localizePath("/docs", lang)} className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">Docs</Link>
+            <Link href={localizePath("/docs", lang)} className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">{t.docs}</Link>
             <Link href="https://github.com/compose-jindong/jindong" className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">GitHub</Link>
             <LanguageSwitcher opensDown />
             <ThemeToggle />
@@ -235,31 +311,31 @@ export function HomePage({ lang }: { lang: string }) {
         </div>
       </header>
 
-      <Hero lang={lang} />
+      <Hero lang={lang} t={t} />
       
       <section className="relative z-10 py-24">
         <div className="container mx-auto px-4">
           <div className="mb-16 text-center">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Why Jindong?</h2>
-            <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-400">Built for the modern mobile development era.</p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.whyTitle}</h2>
+            <p className="mt-4 text-lg text-zinc-600 dark:text-zinc-400">{t.whySubtitle}</p>
           </div>
           
           <div className="grid gap-8 md:grid-cols-3">
             <FeatureCard 
-              title="Declarative DSL" 
-              description="Describe haptic patterns with a readable, composable Kotlin DSL."
+              title={t.dslTitle} 
+              description={t.dslDescription}
               icon={Code2}
               delay={0}
             />
             <FeatureCard 
-              title="Cross-Platform" 
-              description="Single codebase for both Android and iOS haptics."
+              title={t.crossPlatformTitle} 
+              description={t.crossPlatformDescription}
               icon={Layers}
               delay={0.1}
             />
              <FeatureCard 
-              title="Compose Native" 
-              description="Built directly on the Compose Runtime for seamless integration."
+              title={t.composeTitle} 
+              description={t.composeDescription}
               icon={Sparkles}
               delay={0.2}
             />
@@ -267,17 +343,17 @@ export function HomePage({ lang }: { lang: string }) {
         </div>
       </section>
 
-      <CodePreview />
+      <CodePreview t={t} />
       
       {/* Quick Links Section (Restored Footer/CTA) */}
       <section className="py-20 md:py-28 border-t border-zinc-200 dark:border-white/5 bg-zinc-50/50 dark:bg-zinc-950/30">
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center md:mb-16">
             <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-              Start Building
+              {t.buildTitle}
             </h2>
             <p className="text-lg text-muted-foreground">
-              Everything you need to add haptic feedback to your app.
+              {t.buildSubtitle}
             </p>
           </div>
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-3">
@@ -289,10 +365,10 @@ export function HomePage({ lang }: { lang: string }) {
                 <Lightbulb className="h-6 w-6" />
               </div>
               <h3 className="mb-2 font-semibold transition-colors group-hover:text-teal-600 dark:group-hover:text-teal-400">
-                Thinking Declarative
+                {t.thinkingTitle}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Understand the paradigm behind Jindong.
+                {t.thinkingDescription}
               </p>
             </Link>
             <Link
@@ -303,10 +379,10 @@ export function HomePage({ lang }: { lang: string }) {
                 <Rocket className="h-6 w-6" />
               </div>
               <h3 className="mb-2 font-semibold transition-colors group-hover:text-teal-600 dark:group-hover:text-teal-400">
-                Quick Start
+                {t.quickStartTitle}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Get up and running in minutes.
+                {t.quickStartDescription}
               </p>
             </Link>
             <Link
@@ -320,7 +396,7 @@ export function HomePage({ lang }: { lang: string }) {
                 Composable DSL
               </h3>
               <p className="text-sm text-muted-foreground">
-                Explore the pattern building blocks.
+                {t.composableDslDescription}
               </p>
             </Link>
           </div>
@@ -339,7 +415,7 @@ export function HomePage({ lang }: { lang: string }) {
               />
               <span className="font-medium text-zinc-900 dark:text-zinc-100">Jindong (진동)</span>
               <span className="text-muted-foreground">
-                — Declarative Haptics
+                — {t.footerTagline}
               </span>
             </div>
             <div className="flex gap-6">

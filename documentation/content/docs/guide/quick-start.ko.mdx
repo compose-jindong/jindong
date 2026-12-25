@@ -1,0 +1,282 @@
+---
+title: 빠른 시작
+description: Jindong으로 몇 분 만에 첫 햅틱 패턴 만들기
+---
+
+# 빠른 시작
+
+Jindong으로 첫 햅틱 피드백 패턴을 만들어 봅시다.
+
+<Callout type="info">
+이 가이드는 **Compose API**(`jindong-compose` 모듈)를 다룹니다. Compose 없이 사용하려면 [Core API 가이드](/docs/api/jindong-core/core-api)를 참고하세요.
+</Callout>
+
+## 가장 간단한 예제
+
+```kotlin
+import io.github.compose.jindong.*
+import io.github.compose.jindong.dsl.*
+import io.github.compose.jindong.core.ms
+
+@Composable
+fun App() {
+    var count by remember { mutableStateOf(0) }
+
+    JindongProvider {
+        // count가 바뀌면 햅틱 실행
+        Jindong(count, playOnInitialComposition = false) {
+            Haptic(100.ms)
+        }
+
+        Button(onClick = { count++ }) {
+            Text("Tap me!")
+        }
+    }
+}
+```
+
+이게 전부입니다! 버튼을 누를 때마다 100ms 동안 햅틱이 울립니다.
+
+`false`를 명시하면 화면에 진입할 때 재생하지 않습니다. 이 옵션을 생략하면 `Jindong`은 기존 동작대로 키가 바뀔 때뿐 아니라 진입할 때도 재생합니다.
+
+## 기본 개념 이해하기
+
+### JindongProvider
+
+햅틱을 실행할 환경을 제공합니다.
+
+```kotlin
+JindongProvider {
+    // 이 스코프 안에서 햅틱이 동작함
+}
+```
+
+### Jindong
+
+햅틱 패턴을 정의하는 핵심 컴포저블입니다.
+
+```kotlin
+Jindong(key1, key2, ...) {
+    // 여기에 햅틱 패턴을 정의
+}
+```
+
+- `LaunchedEffect`처럼 키가 바뀌면 재생을 취소하고 다시 시작합니다.
+- 기본적으로 진입할 때 재생합니다. 입력을 기다리려면 `playOnInitialComposition = false`를 사용하세요.
+- 키가 하나라도 바뀌면 실행합니다.
+- content 블록에서 패턴을 정의합니다.
+
+### Haptic
+
+진동을 만듭니다.
+
+```kotlin
+Haptic(duration)
+Haptic(duration, intensity)
+```
+
+## 패턴 만들기
+
+### 순차 이벤트
+
+이벤트는 하나씩 차례로 실행됩니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms)  // 0ms에 시작
+    Haptic(50.ms)   // 100ms에 시작
+    Haptic(30.ms)   // 150ms에 시작
+}
+```
+
+### 쉬는 시간 넣기
+
+이벤트 사이에 쉬는 시간을 두려면 `Delay`를 사용합니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(50.ms)   // 0-50ms
+    Delay(100.ms)   // 50-150ms (무진동)
+    Haptic(50.ms)   // 150-200ms
+}
+```
+
+### 세기 조절하기
+
+진동의 세기를 조절합니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms, HapticIntensity.LIGHT)   // 세기 25%
+    Haptic(100.ms, HapticIntensity.MEDIUM)  // 세기 50%
+    Haptic(100.ms, HapticIntensity.STRONG)  // 세기 75%
+    Haptic(100.ms, HapticIntensity.HIGH)    // 세기 100%
+}
+```
+
+### 반복
+
+`Repeat`으로 패턴을 반복합니다.
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(50.ms)
+        Delay(30.ms)
+    }
+    // 다음과 같음:
+    // Haptic → Delay → Haptic → Delay → Haptic → Delay
+}
+```
+
+## 실전 예제
+
+### 화면 진입 피드백
+
+화면에 진입할 때 햅틱을 재생하려면 상수 키를 사용합니다.
+
+```kotlin
+@Composable
+fun WelcomeScreen() {
+    // 화면이 나타날 때 한 번 실행
+    Jindong(Unit) {
+        Haptic(100.ms, HapticIntensity.MEDIUM)
+    }
+
+    Text("Welcome!")
+}
+```
+
+### 버튼 탭 피드백
+
+```kotlin
+@Composable
+fun TapButton() {
+    var taps by remember { mutableStateOf(0) }
+
+    Jindong(taps, playOnInitialComposition = false) {
+        Haptic(50.ms, HapticIntensity.LIGHT)
+    }
+
+    Button(onClick = { taps++ }) {
+        Text("Tap")
+    }
+}
+```
+
+### 성공 알림
+
+```kotlin
+@Composable
+fun SuccessHaptic(success: Boolean) {
+    Jindong(success) {
+        if (success) {
+            // 성공: 두 번 울림
+            Haptic(50.ms, HapticIntensity.MEDIUM)
+            Delay(50.ms)
+            Haptic(100.ms, HapticIntensity.STRONG)
+        }
+    }
+}
+```
+
+### 오류 알림
+
+```kotlin
+@Composable
+fun ErrorHaptic(error: Boolean) {
+    Jindong(error) {
+        if (error) {
+            // 오류: 강하게 세 번 울림
+            Repeat(3) {
+                Haptic(80.ms, HapticIntensity.HIGH)
+                Delay(50.ms)
+            }
+        }
+    }
+}
+```
+
+### 페이드아웃 효과
+
+```kotlin
+@Composable
+fun FadeOutHaptic(trigger: Int) {
+    Jindong(trigger) {
+        RepeatWithIndex(5) { index ->
+            val intensity = HapticIntensity.Custom(1.0f - (index * 0.2f))
+            Haptic(50.ms, intensity)
+            Delay(30.ms)
+        }
+    }
+}
+```
+
+### 심장 박동 패턴
+
+```kotlin
+@Composable
+fun HeartbeatHaptic(trigger: Int) {
+    Jindong(trigger) {
+        // 쿵
+        Haptic(60.ms, HapticIntensity.STRONG)
+        Delay(80.ms)
+        // 쿵
+        Haptic(40.ms, HapticIntensity.MEDIUM)
+        Delay(400.ms)
+        // 반복
+        Haptic(60.ms, HapticIntensity.STRONG)
+        Delay(80.ms)
+        Haptic(40.ms, HapticIntensity.MEDIUM)
+    }
+}
+```
+
+## 자주 쓰는 패턴
+
+| 패턴 | 키 | 코드 |
+|---------|-----|------|
+| 화면 진입 | `Jindong(Unit)` | `Haptic(100.ms)` |
+| 한 번 탭 | `Jindong(count, playOnInitialComposition = false)` | `Haptic(50.ms)` |
+| 두 번 탭 | `Jindong(count, playOnInitialComposition = false)` | `Repeat(2) { Haptic(40.ms); Delay(40.ms) }` |
+| 길게 누르기 | `Jindong(count, playOnInitialComposition = false)` | `Haptic(200.ms, HapticIntensity.MEDIUM)` |
+| 성공 | `Jindong(success)` | `if (success) { Haptic(50.ms); Delay(50.ms); Haptic(100.ms) }` |
+| 오류 | `Jindong(error)` | `if (error) { Repeat(3) { Haptic(80.ms); Delay(50.ms) } }` |
+
+## 팁
+
+### 키 관리
+
+키는 신중하게 고르세요.
+```kotlin
+// 좋음: 구체적인 키
+Jindong(buttonClickCount) { ... }
+
+// 피하세요: 너무 자주 바뀜
+Jindong(System.currentTimeMillis()) { ... }
+```
+
+### 반응형 패턴
+
+키가 바뀌면 content 블록을 현재 상태로 다시 컴파일합니다. 따라서 블록이 읽는 값을
+패턴에 반영하려면 그 값도 키에 넣어야 합니다.
+
+```kotlin
+var level by remember { mutableStateOf(1) }
+
+// `level`을 블록에서 읽고 키로도 넘기므로, `level`이 바뀌면 패턴도 길어짐
+Jindong(level) {
+    RepeatWithIndex(level) { index ->
+        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.1f))
+    }
+}
+```
+
+읽는 값이 키에 없으면 패턴은 갱신되지 않고, 마지막으로 키가 바뀌었을 때의 값을
+유지합니다. 값을 언제 읽고 언제 재생하는지는 [반응형 계약](/docs/guide/reactive-contract)에서 설명합니다.
+
+## 다음 단계
+
+- [Jindong API](/docs/api/jindong-compose/jindong) - 핵심 API 자세히 알아보기
+- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic) - 모든 DSL 기본 요소
+- [HapticIntensity](/docs/api/jindong-core/haptic-intensity) - 세기 옵션

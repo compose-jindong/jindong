@@ -1,0 +1,150 @@
+---
+title: JindongProvider
+description: 컴포지션 트리에서 햅틱 피드백을 쓸 수 있게 하는 Provider 컴포넌트
+---
+
+# JindongProvider
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong`
+</Callout>
+
+`HapticExecutor`를 만들어 컴포지션 트리에 제공하는 Provider 컴포넌트입니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongProvider(
+    content: @Composable () -> Unit
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `content` | `@Composable () -> Unit` | executor를 제공받을 컴포저블 콘텐츠 |
+
+## 설명
+
+`JindongProvider`는 다음 일을 하는 래퍼 컴포넌트입니다.
+1. 플랫폼에 맞는 `HapticExecutor`를 만듭니다.
+2. `LocalHapticExecutor` CompositionLocal로 제공합니다.
+3. executor의 생명주기(생성과 해제)를 관리합니다.
+
+### 플랫폼 컨텍스트
+
+Provider가 플랫폼 컨텍스트를 자동으로 가져옵니다.
+- **Android**: `LocalContext.current`를 사용합니다.
+- **iOS**: 컨텍스트가 필요 없습니다.
+
+## 사용법
+
+### 기본 사용법
+
+앱 콘텐츠를 `JindongProvider`로 감쌉니다.
+
+```kotlin
+@Composable
+fun App() {
+    JindongProvider {
+        // 앱 콘텐츠
+        MainScreen()
+    }
+}
+```
+
+### 다른 Provider와 함께 쓰기
+
+`JindongProvider`는 다른 Provider와 중첩할 수 있습니다.
+
+```kotlin
+@Composable
+fun App() {
+    MaterialTheme {
+        JindongProvider {
+            Surface {
+                MainScreen()
+            }
+        }
+    }
+}
+```
+
+### 일반적인 설정
+
+```kotlin
+// commonMain
+@Composable
+fun App() {
+    JindongProvider {
+        AppContent()
+    }
+}
+
+@Composable
+fun AppContent() {
+    var tapCount by remember { mutableStateOf(0) }
+
+    // 이제 Jindong이 동작함
+    Jindong(tapCount) {
+        Haptic(100.ms)
+    }
+
+    Button(onClick = { tapCount++ }) {
+        Text("Tap")
+    }
+}
+```
+
+## 생명주기
+
+Provider가 `HapticExecutor`의 생명주기를 관리합니다.
+
+```kotlin
+@Composable
+fun JindongProvider(content: @Composable () -> Unit) {
+    val context = platformContext()
+    val executor = remember(context) { createHapticExecutor(context) }
+
+    DisposableEffect(executor) {
+        onDispose {
+            executor.release()  // 해제할 때 정리
+        }
+    }
+
+    CompositionLocalProvider(LocalHapticExecutor provides executor) {
+        content()
+    }
+}
+```
+
+- **생성**: Provider가 컴포지션에 진입하거나 플랫폼 컨텍스트가 바뀌면 executor를 만듭니다.
+- **해제**: Provider가 컴포지션에서 벗어나거나 executor가 교체되면 `executor.release()`를 호출합니다.
+
+## 요구 사항
+
+### Android
+
+`VIBRATE` 권한을 선언했는지 확인하세요.
+
+```xml
+<uses-permission android:name="android.permission.VIBRATE" />
+```
+
+### iOS
+
+추가로 필요한 것이 없습니다. Core Haptics는 iOS 13 이상에서 사용할 수 있습니다.
+
+## 참고 사항
+
+- 앱이나 기능 모듈의 루트에 배치하세요.
+- 컴포지션 트리마다 Provider는 하나면 충분합니다.
+- Provider를 중첩하면 executor가 따로 만들어집니다(보통은 원하는 동작이 아닙니다).
+- Provider가 해제되면 executor도 자동으로 정리됩니다.
+
+## 함께 보기
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [시작하기](/docs/guide/getting-started)
