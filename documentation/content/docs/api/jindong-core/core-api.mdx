@@ -202,8 +202,10 @@ Creates a vibration event:
 ```kotlin
 haptic(duration: Duration)
 haptic(duration: Duration, intensity: HapticIntensity)
-haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
+haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?) // Legacy
 ```
+
+`IosHapticParameters` is deprecated. To set sharpness, use `continuous`.
 
 ### transient and continuous
 

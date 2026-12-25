@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:Suppress("DEPRECATION")
+
 package io.github.compose.jindong.core.dsl
 
 import io.github.compose.jindong.core.element.DelayElement
@@ -61,7 +63,7 @@ class HapticPatternScope internal constructor() {
    *
    * @param duration Duration of the vibration
    * @param intensity Vibration intensity (default: [HapticIntensity.MEDIUM])
-   * @param iosParameters iOS Core Haptics parameters (optional, ignored on Android)
+   * @param iosParameters Legacy sharpness holder; prefer [continuous] with `sharpness`
    */
   fun haptic(
     duration: Duration,

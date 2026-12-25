@@ -87,6 +87,23 @@ Ordinary `repeat` and `Repeat` retain support for large delay-only counts withou
 Patterns also allow at most 100,000 intensity and sharpness control points in total, counting each repeated event.
 These internal resource limits are not public configuration options.
 
+## iOS parameters
+
+`IosHapticParameters` no longer has `attackTime`, `decayTime`, `releaseTime`, or `sustained`. Playback never read them, so removing them from your code does not change the haptic.
+To shape intensity over time, pass an `intensityCurve` to `continuous`.
+
+The type itself is deprecated because sharpness is now a common parameter:
+
+```kotlin
+// Before
+haptic(100.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
+
+// After
+continuous(100.ms, HapticIntensity.STRONG, sharpness = 0.8f)
+```
+
+Both calls play the same way.
+
 ## Common events and curves
 
 Use `transient` for a single impact and `continuous` for positive-duration feedback.
