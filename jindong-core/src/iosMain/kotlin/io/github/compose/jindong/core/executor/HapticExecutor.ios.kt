@@ -54,6 +54,14 @@ internal class DefaultIosHapticExecutor(
     if (plan.diagnostics.backend == HapticPlaybackBackend.SILENT) return@start NativePlayback(pattern.durationMs)
     if (plan.players.isEmpty()) return@start null
     val logicalDeadline = checkedTimeAdd(pattern.durationMs, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling")
+    try {
+      startPlayers(plan, logicalDeadline)
+    } catch (failure: Exception) {
+      failedPlayback(failure)
+    }
+  }
+
+  private fun startPlayers(plan: IosPlaybackPlan, logicalDeadline: Long): NativePlayback {
     val currentEngine = ensureEngine()
     val players = mutableListOf<IosHapticPlayer>()
     try {
@@ -79,7 +87,7 @@ internal class DefaultIosHapticExecutor(
       group.start(startTime)
       check(currentEngine.isValid) { "Core Haptics engine stopped while starting playback" }
       playbackEngine = currentEngine
-      NativePlayback(logicalDeadline, completion) {
+      return NativePlayback(logicalDeadline, completion) {
         try {
           group.stop()
         } finally {

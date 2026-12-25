@@ -120,6 +120,34 @@ class PlaybackSessionsTest :
       sessions.release { }
     }
 
+    test("a waiter that resumes inline cannot start playback inside a replacement") {
+      runTest {
+        val events = mutableListOf<String>()
+        val sessions = PlaybackSessions()
+        val first = sessions.start { NativePlayback(1000) { events += "stop first" } }
+        var fromWaiter: HapticHandle? = null
+        launch(Dispatchers.Unconfined) {
+          first.awaitCompletion()
+          fromWaiter = sessions.start { NativePlayback(1000) { events += "stop waiter's" } }
+        }
+        val replacement = sessions.start { NativePlayback(1000) { events += "stop replacement" } }
+        events shouldBe listOf("stop first", "stop replacement")
+        replacement.isActive shouldBe false
+        fromWaiter!!.isActive shouldBe true
+        fromWaiter!!.cancel()
+      }
+    }
+
+    test("a failed start is inactive, keeps its failure, and throws from suspending playback") {
+      runTest {
+        val failure = IllegalStateException("native start failed")
+        val session = PlaybackSessions().start { failedPlayback(failure) }
+        session.isActive shouldBe false
+        session.failure shouldBe failure
+        shouldThrow<IllegalStateException> { session.awaitCompletion() } shouldBe failure
+      }
+    }
+
     test("release is idempotent and rejects later playback") {
       val sessions = PlaybackSessions()
       var stops = 0

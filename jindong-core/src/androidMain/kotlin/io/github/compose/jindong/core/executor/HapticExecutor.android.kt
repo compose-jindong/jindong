@@ -93,15 +93,18 @@ internal class DefaultAndroidHapticExecutor(
     }
     try {
       vibrator.vibrate(effect)
-    } catch (failure: Throwable) {
+    } catch (failure: Exception) {
       try {
         vibrator.cancel()
       } catch (stopError: Throwable) {
         failure.addSuppressed(stopError)
       }
-      throw failure
+      return@start failedPlayback(failure)
     }
-    NativePlayback(maxOf(pattern.durationMs, plan.diagnostics.estimatedNativeDurationMs)) { vibrator.cancel() }
+    lastPlayed = effect
+    NativePlayback(maxOf(pattern.durationMs, plan.diagnostics.estimatedNativeDurationMs)) {
+      if (lastPlayed === effect) vibrator.cancel()
+    }
   }
 
   @RequiresPermission(Manifest.permission.VIBRATE)
@@ -141,6 +144,12 @@ internal class DefaultAndroidHapticExecutor(
     val builder = VibrationEffect.startComposition()
     for (step in steps) builder.addPrimitive(step.primitive.id, step.scale, step.delayMs)
     return builder.compose()
+  }
+
+  private companion object {
+    // Executors share the app's vibrator, so an older one must not cancel a newer one's effect.
+    @Volatile
+    private var lastPlayed: VibrationEffect? = null
   }
 }
 

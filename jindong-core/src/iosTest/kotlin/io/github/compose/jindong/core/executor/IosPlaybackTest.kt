@@ -97,7 +97,9 @@ class IosPlaybackTest :
         val fixture = IosFixture()
         fixture.engine.failCreationAt = if (failCreation) 1 else null
         fixture.engine.failStartAt = if (failCreation) null else 1
-        shouldThrow<IllegalStateException> { fixture.executor.executeAsync(mixedPattern()) }
+        val failed = fixture.executor.executeAsync(mixedPattern())
+        failed.isActive shouldBe false
+        (failed.failure is IllegalStateException) shouldBe true
         fixture.engine.players.all { it.stops == 1 } shouldBe true
         fixture.engine.failCreationAt = null
         fixture.engine.failStartAt = null

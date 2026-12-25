@@ -57,6 +57,28 @@ class JindongProviderTest :
         executor.cancellations shouldBe cancellationsBeforeReplacement + 2
       }
     }
+    test("playback and release failures do not crash the composition and later keys still play") {
+      runComposeUiTest {
+        val executor = FailingExecutor()
+        val trigger = mutableStateOf(0)
+        val visible = mutableStateOf(true)
+        setContent {
+          if (visible.value) {
+            ProvideHapticExecutor(executor) {
+              Jindong(trigger.value, playOnInitialComposition = true) { Haptic(10.ms) }
+            }
+          }
+        }
+        waitForIdle()
+        executor.starts shouldBe 1
+        trigger.value = 1
+        waitForIdle()
+        executor.starts shouldBe 2
+        visible.value = false
+        waitForIdle()
+        executor.releases shouldBe 1
+      }
+    }
     test("replacement disposes the previous executor and exit disposes the current one") {
       runComposeUiTest {
         val first = ReleasingExecutor()
@@ -79,6 +101,21 @@ class JindongProviderTest :
       }
     }
   })
+
+private class FailingExecutor : HapticExecutor {
+  var starts = 0
+  var releases = 0
+  override val isSupported = true
+  override suspend fun execute(pattern: HapticPattern) {
+    starts++
+    error("native start failed")
+  }
+  override fun executeAsync(pattern: HapticPattern): HapticHandle = error("unused")
+  override fun release() {
+    releases++
+    error("native release failed")
+  }
+}
 
 private class ReleasingExecutor : HapticExecutor {
   var releases = 0
