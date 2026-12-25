@@ -1,10 +1,11 @@
-import "./main.css";
+import "@/app/main.css";
 import { RootProvider } from "fumadocs-ui/provider";
 import type { Metadata } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import icon from "@/app/assets/icon.png";
 import appleIcon from "@/app/assets/apple-icon.png";
+import { uiTranslations } from "@/lib/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,11 +31,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export function RootDocument({ lang, children }: { lang: string; children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <body className={`${geistSans.variable} ${jetbrainsMono.variable} antialiased`}>
-        <RootProvider>{children}</RootProvider>
+        <RootProvider i18n={{ locale: lang, translations: uiTranslations[lang] }}>{children}</RootProvider>
       </body>
     </html>
   );

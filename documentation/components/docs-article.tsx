@@ -1,5 +1,5 @@
 import { source } from "@/lib/source";
-import { i18n } from "@/lib/i18n";
+import { localizePath } from "@/lib/i18n";
 import {
   DocsBody,
   DocsDescription,
@@ -17,36 +17,40 @@ interface MDXPageData {
   description?: string;
 }
 
-export default async function Page(props: {
-  params: Promise<{ slug?: string[] }>;
-}) {
-  const params = await props.params;
-  const page = source.getPage(params.slug, i18n.defaultLanguage);
+const { a: DefaultLink, Card: DefaultCard } = defaultMdxComponents;
+
+export function DocsArticle({ slug, lang }: { slug?: string[]; lang: string }) {
+  const page = source.getPage(slug, lang);
   if (!page) notFound();
 
   const data = page.data as unknown as MDXPageData;
   const MDX = data.body;
+  // Every language writes /docs links, so a link stays in the reader's language.
+  const localize = (href?: string) =>
+    href?.startsWith("/docs") ? localizePath(href, lang) : href;
+  const components = {
+    ...defaultMdxComponents,
+    a: (props: ComponentProps<"a">) => (
+      <DefaultLink {...props} href={localize(props.href)} />
+    ),
+    Card: (props: ComponentProps<typeof DefaultCard>) => (
+      <DefaultCard {...props} href={localize(props.href)} />
+    ),
+  };
 
   return (
     <DocsPage toc={data.toc}>
       <DocsTitle>{data.title}</DocsTitle>
       <DocsDescription>{data.description}</DocsDescription>
       <DocsBody>
-        <MDX components={defaultMdxComponents} />
+        <MDX components={components} />
       </DocsBody>
     </DocsPage>
   );
 }
 
-export async function generateStaticParams() {
-  return source.generateParams();
-}
-
-export async function generateMetadata(props: {
-  params: Promise<{ slug?: string[] }>;
-}) {
-  const params = await props.params;
-  const page = source.getPage(params.slug, i18n.defaultLanguage);
+export function docsMetadata(slug: string[] | undefined, lang: string) {
+  const page = source.getPage(slug, lang);
   if (!page) notFound();
 
   return {
