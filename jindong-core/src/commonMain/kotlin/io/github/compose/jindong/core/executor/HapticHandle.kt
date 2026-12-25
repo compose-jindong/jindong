@@ -37,7 +37,8 @@ interface HapticHandle {
    * `CHHapticPatternPlayerProtocol` reports per-effect completion). As a result:
    * - Natural completion may be off by tens of milliseconds (OS scheduling, Doze, throttling).
    * - [cancel] flips this to `false` immediately and exactly.
-   * - A silent or empty pattern is never active (this is `false` from the start).
+   * - A pattern of zero-intensity events stays active until its last event ends; a pattern with no
+   *   events (empty or delay-only) ends immediately.
    */
   val isActive: Boolean
 }
