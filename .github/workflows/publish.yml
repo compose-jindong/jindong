@@ -3,14 +3,51 @@ on:
   workflow_dispatch:
   release:
     types: [released, prereleased]
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
-  publish:
-    name: Release build and publish
-    runs-on: macOS-latest
+  verify:
+    name: Verify version and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out code
         uses: actions/checkout@v6
-      - name: Set up JDK 21
+      - name: Check that the tag matches the module versions
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::Run this workflow from a release tag, not from $GITHUB_REF"
+            exit 1
+          fi
+          for module in jindong-core jindong-compose; do
+            if ! grep -qxF "version = \"$GITHUB_REF_NAME\"" "$module/build.gradle.kts"; then
+              echo "::error file=$module/build.gradle.kts::$module version does not match tag $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: 17
+      - name: API check
+        run: ./gradlew apiCheck
+
+  publish:
+    name: Release build and publish
+    needs: verify
+    runs-on: macOS-latest
+    # The plugin waits up to 60 minutes for Maven Central after the upload.
+    timeout-minutes: 120
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+      - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
