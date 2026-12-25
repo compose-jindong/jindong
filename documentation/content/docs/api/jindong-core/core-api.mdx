@@ -153,6 +153,8 @@ haptic(duration: Duration, intensity: HapticIntensity)
 haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
 ```
 
+Only `sharpness` in `IosHapticParameters` affects playback. The other parameters have no effect, are deprecated, and are removed in 2.0.
+
 ### delay
 
 Adds a pause between events:
