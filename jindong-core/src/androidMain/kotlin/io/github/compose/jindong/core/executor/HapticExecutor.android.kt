@@ -83,7 +83,7 @@ internal class DefaultAndroidHapticExecutor(
     if (waveform == null) {
       NativePlayback(pattern.rawSpanMs())
     } else {
-      NativePlayback(waveform.playbackDurationMs()) { if (lastPlayed === waveform) vibrator.cancel() }
+      NativePlayback(waveform.playbackDurationMs()) { cancelIfLastPlayed(waveform) }
     }
   }
 
@@ -95,9 +95,19 @@ internal class DefaultAndroidHapticExecutor(
   private fun vibratePattern(pattern: HapticPattern): Waveform? {
     val waveform = pattern.toWaveform() ?: return null
     val vibrationEffect = VibrationEffect.createWaveform(waveform.timings, waveform.amplitudes, -1)
-    vibrator.vibrate(vibrationEffect)
-    lastPlayed = waveform
+    synchronized(vibratorLock) {
+      vibrator.vibrate(vibrationEffect)
+      lastPlayed = waveform
+    }
     return waveform
+  }
+
+  @RequiresPermission(Manifest.permission.VIBRATE)
+  private fun cancelIfLastPlayed(waveform: Waveform) = synchronized(vibratorLock) {
+    if (lastPlayed === waveform) {
+      lastPlayed = null
+      vibrator.cancel()
+    }
   }
 
   /**
@@ -214,7 +224,7 @@ internal class DefaultAndroidHapticExecutor(
     private const val MAX_AMPLITUDE = 255
 
     // Executors share the app's vibrator, so an older one must not cancel a newer one's waveform.
-    @Volatile
+    private val vibratorLock = Any()
     private var lastPlayed: Waveform? = null
   }
 }
