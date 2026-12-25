@@ -21,16 +21,30 @@ import kotlin.time.Duration
  * iOS Core Haptics parameters.
  * These parameters are ignored on Android.
  *
+ * Only [sharpness] affects playback. The other properties were never read and are removed in 2.0.
+ *
  * @property sharpness Sharpness of the haptic from 0.0 (dull) to 1.0 (sharp)
- * @property attackTime ADSR attack time
- * @property decayTime ADSR decay time
- * @property releaseTime ADSR release time
- * @property sustained Whether the haptic is sustained
+ * @property attackTime Has no effect
+ * @property decayTime Has no effect
+ * @property releaseTime Has no effect
+ * @property sustained Has no effect
  */
-public data class IosHapticParameters(
+public data class IosHapticParameters
+@Deprecated(INERT_PARAMETERS_MESSAGE)
+constructor(
   val sharpness: Float = 0.5f,
+  @Deprecated(INERT_PARAMETERS_MESSAGE)
   val attackTime: Duration? = null,
+  @Deprecated(INERT_PARAMETERS_MESSAGE)
   val decayTime: Duration? = null,
+  @Deprecated(INERT_PARAMETERS_MESSAGE)
   val releaseTime: Duration? = null,
+  @Deprecated(INERT_PARAMETERS_MESSAGE)
   val sustained: Boolean? = null,
-)
+) {
+  @Suppress("DEPRECATION")
+  public constructor(sharpness: Float) : this(sharpness, null, null, null, null)
+}
+
+private const val INERT_PARAMETERS_MESSAGE =
+  "Only sharpness affects playback. The other parameters are removed in 2.0; pass sharpness alone."

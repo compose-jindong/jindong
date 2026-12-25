@@ -128,6 +128,7 @@ final class io.github.compose.jindong.core.model/HapticPattern { // io.github.co
 
 final class io.github.compose.jindong.core.model/IosHapticParameters { // io.github.compose.jindong.core.model/IosHapticParameters|null[0]
     constructor <init>(kotlin/Float = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin/Boolean? = ...) // io.github.compose.jindong.core.model/IosHapticParameters.<init>|<init>(kotlin.Float;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.Boolean?){}[0]
+    constructor <init>(kotlin/Float) // io.github.compose.jindong.core.model/IosHapticParameters.<init>|<init>(kotlin.Float){}[0]
 
     final val attackTime // io.github.compose.jindong.core.model/IosHapticParameters.attackTime|{}attackTime[0]
         final fun <get-attackTime>(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.attackTime.<get-attackTime>|<get-attackTime>(){}[0]

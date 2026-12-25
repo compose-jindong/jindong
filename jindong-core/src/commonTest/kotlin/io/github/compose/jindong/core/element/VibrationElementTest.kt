@@ -65,7 +65,7 @@ class VibrationElementTest :
     }
 
     test("collectEvents should include iOS parameters when provided") {
-      val iosParams = IosHapticParameters(sustained = true)
+      val iosParams = IosHapticParameters(sharpness = 0.9f)
       val element = VibrationElement(
         durationMs = 100,
         intensity = HapticIntensity.HIGH,

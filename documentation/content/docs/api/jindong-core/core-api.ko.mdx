@@ -153,6 +153,8 @@ haptic(duration: Duration, intensity: HapticIntensity)
 haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
 ```
 
+`IosHapticParameters`에서 재생에 영향을 주는 값은 `sharpness`뿐입니다. 다른 파라미터는 아무 효과가 없어 사용이 중단(deprecated)되었으며 2.0에서 제거됩니다.
+
 ### delay
 
 이벤트 사이에 쉬는 시간을 넣습니다.
