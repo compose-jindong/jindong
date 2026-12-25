@@ -99,7 +99,7 @@ class PatternElementTest :
     }
 
     test("collectEvents should preserve all event properties") {
-      val iosParams = IosHapticParameters(sharpness = 0.8f, sustained = true)
+      val iosParams = IosHapticParameters(sharpness = 0.8f)
       val event = ScheduledHapticEvent(
         startTimeMs = 25,
         durationMs = 150,
@@ -118,7 +118,6 @@ class PatternElementTest :
           durationMs shouldBe 150
           intensity.value shouldBe 0.6f
           iosParameters?.sharpness shouldBe 0.8f
-          iosParameters?.sustained shouldBe true
         }
       }
     }

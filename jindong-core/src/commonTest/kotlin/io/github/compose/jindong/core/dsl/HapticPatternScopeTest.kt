@@ -172,7 +172,7 @@ class HapticPatternScopeTest :
     }
 
     test("buildHapticPattern should preserve iOS parameters") {
-      val iosParams = IosHapticParameters(sharpness = 0.8f, sustained = true)
+      val iosParams = IosHapticParameters(sharpness = 0.8f)
       val pattern = buildHapticPattern {
         haptic(100.ms, HapticIntensity.STRONG, iosParams)
       }

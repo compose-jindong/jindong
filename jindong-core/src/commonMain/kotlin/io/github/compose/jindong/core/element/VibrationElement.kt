@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:Suppress("DEPRECATION")
+
 package io.github.compose.jindong.core.element
 
 import io.github.compose.jindong.core.model.HapticIntensity
@@ -27,7 +29,7 @@ import io.github.compose.jindong.core.model.ScheduledHapticEvent
  *
  * @property durationMs Duration of the haptic event in milliseconds
  * @property intensity Vibration intensity level
- * @property iosParameters iOS Core Haptics parameters (ignored on Android)
+ * @property iosParameters Legacy sharpness holder
  */
 class VibrationElement(
   val durationMs: Long,

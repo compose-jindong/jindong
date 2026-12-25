@@ -251,25 +251,13 @@ final class io.github.compose.jindong.core.model/HapticPattern { // io.github.co
 }
 
 final class io.github.compose.jindong.core.model/IosHapticParameters { // io.github.compose.jindong.core.model/IosHapticParameters|null[0]
-    constructor <init>(kotlin/Float = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin/Boolean? = ...) // io.github.compose.jindong.core.model/IosHapticParameters.<init>|<init>(kotlin.Float;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.Boolean?){}[0]
+    constructor <init>(kotlin/Float = ...) // io.github.compose.jindong.core.model/IosHapticParameters.<init>|<init>(kotlin.Float){}[0]
 
-    final val attackTime // io.github.compose.jindong.core.model/IosHapticParameters.attackTime|{}attackTime[0]
-        final fun <get-attackTime>(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.attackTime.<get-attackTime>|<get-attackTime>(){}[0]
-    final val decayTime // io.github.compose.jindong.core.model/IosHapticParameters.decayTime|{}decayTime[0]
-        final fun <get-decayTime>(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.decayTime.<get-decayTime>|<get-decayTime>(){}[0]
-    final val releaseTime // io.github.compose.jindong.core.model/IosHapticParameters.releaseTime|{}releaseTime[0]
-        final fun <get-releaseTime>(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.releaseTime.<get-releaseTime>|<get-releaseTime>(){}[0]
     final val sharpness // io.github.compose.jindong.core.model/IosHapticParameters.sharpness|{}sharpness[0]
         final fun <get-sharpness>(): kotlin/Float // io.github.compose.jindong.core.model/IosHapticParameters.sharpness.<get-sharpness>|<get-sharpness>(){}[0]
-    final val sustained // io.github.compose.jindong.core.model/IosHapticParameters.sustained|{}sustained[0]
-        final fun <get-sustained>(): kotlin/Boolean? // io.github.compose.jindong.core.model/IosHapticParameters.sustained.<get-sustained>|<get-sustained>(){}[0]
 
     final fun component1(): kotlin/Float // io.github.compose.jindong.core.model/IosHapticParameters.component1|component1(){}[0]
-    final fun component2(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.component2|component2(){}[0]
-    final fun component3(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.component3|component3(){}[0]
-    final fun component4(): kotlin.time/Duration? // io.github.compose.jindong.core.model/IosHapticParameters.component4|component4(){}[0]
-    final fun component5(): kotlin/Boolean? // io.github.compose.jindong.core.model/IosHapticParameters.component5|component5(){}[0]
-    final fun copy(kotlin/Float = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin.time/Duration? = ..., kotlin/Boolean? = ...): io.github.compose.jindong.core.model/IosHapticParameters // io.github.compose.jindong.core.model/IosHapticParameters.copy|copy(kotlin.Float;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.time.Duration?;kotlin.Boolean?){}[0]
+    final fun copy(kotlin/Float = ...): io.github.compose.jindong.core.model/IosHapticParameters // io.github.compose.jindong.core.model/IosHapticParameters.copy|copy(kotlin.Float){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.compose.jindong.core.model/IosHapticParameters.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.compose.jindong.core.model/IosHapticParameters.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.compose.jindong.core.model/IosHapticParameters.toString|toString(){}[0]

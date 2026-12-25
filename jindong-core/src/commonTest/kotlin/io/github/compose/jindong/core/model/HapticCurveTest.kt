@@ -19,7 +19,6 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
-import kotlin.time.Duration.Companion.milliseconds
 
 private fun rise(): HapticCurve = HapticCurve(
   listOf(
@@ -112,7 +111,7 @@ class HapticCurveTest :
       }
     }
 
-    test("changing only legacy ADSR parameters preserves an explicit common sharpness") {
+    test("a legacy iOS parameter overrides sharpness only when its value changes") {
       val legacy = ScheduledHapticEvent(0L, 100L, HapticIntensity.MEDIUM, IosHapticParameters(sharpness = 0.2f))
       val upgraded = legacy.copy(eventType = HapticEventType.CONTINUOUS, sharpness = 0.9f)
       val rich = ScheduledHapticEvent(
@@ -124,14 +123,10 @@ class HapticCurveTest :
         sharpness = 0.9f,
       )
       upgraded shouldBe rich
-      val parameters = upgraded.iosParameters!!.copy(attackTime = 10.milliseconds, releaseTime = 20.milliseconds)
-      upgraded.copy(iosParameters = parameters).sharpness shouldBe 0.9f
-      upgraded.copy(iosParameters = parameters) shouldBe rich.copy(iosParameters = parameters)
-      legacy.copy(iosParameters = parameters).sharpness shouldBe 0.2f
-      legacy.copy(iosParameters = parameters.copy(sharpness = 0.7f)).sharpness shouldBe 0.7f
+      legacy.copy(iosParameters = IosHapticParameters(sharpness = 0.7f)).sharpness shouldBe 0.7f
       ScheduledHapticEvent(0L, 100L, HapticIntensity.MEDIUM)
         .copy(eventType = HapticEventType.CONTINUOUS, sharpness = 0.9f)
-        .copy(iosParameters = IosHapticParameters(attackTime = 10.milliseconds))
+        .copy(iosParameters = IosHapticParameters())
         .sharpness shouldBe 0.9f
     }
 

@@ -15,22 +15,12 @@
  */
 package io.github.compose.jindong.core.model
 
-import kotlin.time.Duration
-
 /**
- * iOS Core Haptics parameters.
- * These parameters are ignored on Android.
+ * Legacy holder for the sharpness of a `haptic` event.
  *
  * @property sharpness Sharpness of the haptic from 0.0 (dull) to 1.0 (sharp)
- * @property attackTime ADSR attack time
- * @property decayTime ADSR decay time
- * @property releaseTime ADSR release time
- * @property sustained Whether the haptic is sustained
  */
+@Deprecated("Use continuous(duration, intensity, sharpness) or the sharpness of ScheduledHapticEvent instead.")
 public data class IosHapticParameters(
   val sharpness: Float = 0.5f,
-  val attackTime: Duration? = null,
-  val decayTime: Duration? = null,
-  val releaseTime: Duration? = null,
-  val sustained: Boolean? = null,
 )
