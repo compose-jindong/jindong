@@ -49,7 +49,7 @@ class JindongContractTest :
           val duration by durationMs
           CompositionLocalProvider(LocalHapticExecutor provides recorder) {
             // duration shapes the pattern but is not a key, so changing it must not fire.
-            Jindong(key) {
+            Jindong(key, playOnInitialComposition = true) {
               Haptic(duration.ms)
             }
           }
@@ -89,7 +89,7 @@ class JindongContractTest :
           val key by triggerKey
           val duration by durationMs
           CompositionLocalProvider(LocalHapticExecutor provides recorder) {
-            Jindong(key) {
+            Jindong(key, playOnInitialComposition = true) {
               Haptic(duration.ms)
             }
           }

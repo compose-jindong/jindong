@@ -154,7 +154,7 @@ val rise = hapticCurve {
     point(80.ms, 0.8f)
     point(300.ms, 0f)
 }
-Jindong(trigger, playOnInitialComposition = false) {
+Jindong(trigger) {
     Repeat(3) {
         Transient(HapticIntensity.STRONG, sharpness = 0.9f)
         Delay(80.ms)

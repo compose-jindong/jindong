@@ -102,10 +102,9 @@ fun PresetGalleryScreen(modifier: Modifier = Modifier) {
 
   // Preview and playback share the preset value, including its trailing silence.
   val current = remember(playName) { presets.firstOrNull { it.name == playName } }
-  if (current != null) {
-    Jindong(playTrigger, playName) {
-      Clip(current.toPattern())
-    }
+  // Keep Jindong mounted: mounting it on the first Play would make that play an entry, which is silent.
+  Jindong(playTrigger, playName) {
+    if (current != null) Clip(current.toPattern())
   }
 }
 
@@ -272,5 +271,5 @@ private fun RichFeedbackSection() {
     PlayButton(onClick = { playTrigger++ }, text = "Play ${preset.name}")
   }
 
-  Jindong(playTrigger, playOnInitialComposition = false) { Clip(pattern) }
+  Jindong(playTrigger) { Clip(pattern) }
 }

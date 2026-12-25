@@ -6,7 +6,7 @@ description: Start haptic branches together and preserve their longest duration.
 `Parallel` starts every direct child at the same timeline position. Its duration is the maximum complete child duration, including silence. A 100ms branch beside a 150ms branch lasts 150ms.
 
 ```kotlin
-Jindong(trigger, playOnInitialComposition = false) {
+Jindong(trigger) {
     Parallel {
         Continuous(150.ms, sharpness = 0.3f)
         Sequence {

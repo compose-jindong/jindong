@@ -162,8 +162,7 @@ describe("hapticCode", () => {
 
   test("enter plays on entry", () => {
     const c = hapticCode("SuccessHaptic", "enter");
-    expect(c).toContain("Jindong(Unit) {\n    Clip(SuccessHaptic)\n}");
-    expect(c).not.toContain("playOnInitialComposition");
+    expect(c).toContain("Jindong(Unit, playOnInitialComposition = true) {\n    Clip(SuccessHaptic)\n}");
     expect(c).not.toContain("remember");
   });
 
