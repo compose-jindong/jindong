@@ -1,0 +1,142 @@
+---
+title: 반응형 계약
+description: Jindong이 언제 재생하고 어떤 값을 읽는지 정하는 규칙
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+# 반응형 계약
+
+`Jindong`은 키가 바뀔 때 재생하며, 기본적으로 진입할 때는 재생하지 않습니다. 키가 하나라도 바뀌면 content를 컴파일해 재생하고, 이전 재생은 취소합니다. 어떤 값을 읽고 언제 재생하는지는 세 가지 규칙으로 정해집니다.
+
+## 규칙 1: content의 값은 컴파일 시점에 고정됩니다
+
+키가 바뀌면 `Jindong`은 content 블록을 패턴으로 한 번 컴파일하고 재생합니다. 컴파일은 한 번에 패턴을 만들고 바로 해제되는 컴포지션에서 실행되므로 리컴포지션이 일어나지 않습니다. 블록이 읽는 상태 값은 그 컴파일 시점에 한 번만 읽으며, 그 뒤에 저절로 갱신되지 않습니다.
+
+```kotlin
+var level by remember { mutableStateOf(1) }
+
+// `level`은 키가 마지막으로 바뀌었을 때 한 번 읽습니다.
+Jindong(trigger) {
+    RepeatWithIndex(level) { index ->
+        Haptic(50.ms)
+    }
+}
+```
+
+`level`은 바뀌었지만 `trigger`가 바뀌지 않았다면, 재생되는 패턴은 `trigger`가 마지막으로 바뀌었을 때의 `level`을 유지합니다.
+
+## 규칙 2: 키가 재생을 시작합니다
+
+재생은 키가 바뀔 때 시작됩니다. 값이 바뀔 때 재생해야 한다면 그 값을 키에 넣으세요. 패턴의 모양만 정하는 값은 블록 안에서 파라미터로 사용합니다.
+
+키는 비교할 값이지 Boolean 조건이 아닙니다. `false → true`와 `true → false` 모두 재생을 시작합니다. 조건이 true로 바뀔 때만 햅틱을 울리려면 content 안에서 조건을 확인하세요.
+
+```kotlin
+Jindong(success) {
+    if (success) Haptic(100.ms)
+}
+```
+
+이 코드는 진입할 때 `success`가 이미 true여도 재생하지 않습니다. `playOnInitialComposition = true`를 지정하면 초깃값이 true일 때 진입하면서 재생합니다.
+
+이 차이는 연속으로 바뀌는 입력에서 가장 중요합니다. 슬라이더 값을 키로 넘기면 드래그하는 단계마다 진동이 울립니다.
+
+```kotlin
+// 드래그하는 동안 값이 바뀔 때마다 울립니다.
+Jindong(sliderValue) {
+    Haptic((sliderValue * 100).toInt().ms)
+}
+```
+
+같은 값을 파라미터로 쓰면 단계마다 울리지 않고 다음 재생의 모양만 정합니다.
+
+```kotlin
+// `commit`이 바뀔 때 sliderValue를 읽으며, 드래그 중에는 울리지 않습니다.
+Jindong(commit) {
+    Haptic((sliderValue * 100).toInt().ms)
+}
+```
+
+값이 패턴의 모양도 정하고, 바뀔 때 다시 재생하게도 하려면 키로 넘기고 블록 안에서도 읽으세요.
+
+```kotlin
+Jindong(level) {
+    RepeatWithIndex(level) { index ->
+        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.1f))
+    }
+}
+```
+
+<Callout type="info">
+미리 만든 패턴도 같은 규칙을 따릅니다. `Clip`은 컴파일 시점에 패턴을 고정하므로, 패턴이 바뀔 때 다시 재생하려면 `Jindong(pattern) { Clip(pattern) }`처럼 패턴을 키로 넘기세요. 자세한 내용은 [Clip](/docs/api/jindong-compose/composable-dsl/clip)을 참고하세요.
+</Callout>
+
+## 규칙 3: 취소 후 재시작은 최선을 다하지만 보장하지는 않습니다
+
+키가 바뀌면 진행 중인 재생을 취소한 뒤 새 재생을 시작합니다. 매니저가 상태 잠금으로 순서를 지키므로, 키가 빠르게 연달아 바뀌어도 차례대로 취소되고 마지막 재생이 남습니다.
+
+하지만 취소가 정확한 시점에 끝난다고 보장할 수는 없습니다. Android의 `Vibrator.cancel()`과 iOS의 `CHHapticPatternPlayer.stop`은 하드웨어가 실제로 멈춘 시점을 알려주지 않습니다. 그래서 이전 재생과 새 재생이 몇 밀리초 동안 물리적으로 겹칠 수 있습니다. 키를 빠르게 바꾸는 패턴에서는 두 재생이 깔끔하게 끊긴다고 가정하지 마세요.
+
+## 재생 소유권
+
+기본 executor는 각자 현재 재생 세션을 소유합니다. 코루틴이 취소되거나, 키가 바뀌거나,
+컴포지션에서 벗어나면 그 세션의 네이티브 효과를 취소합니다. 새 재생을 시작하면 이전 세션을
+먼저 취소합니다. 나중에 이전 핸들을 취소해도 새 재생은 취소되지 않습니다.
+
+`JindongProvider`는 플랫폼 컨텍스트가 바뀌면 이전 executor를 해제하고, Provider가 컴포지션에서
+벗어나면 현재 executor를 해제합니다. 해제된 executor는 새 재생을 거부합니다.
+`HapticManager.release()`를 호출한 뒤에는 다시 초기화할 수 있습니다.
+
+진동이 없는 타임라인은 네이티브 효과를 시작하지 않고 논리 길이만큼 기다립니다. 빈 타임라인은
+바로 끝납니다. 완료 시점은 추정값이며, 하드웨어가 실제로 멈춘 시점을 측정한 것이 아닙니다.
+
+## 키 고르기
+
+| 값의 역할 | 넣는 곳 | 효과 |
+|-------|---------------|--------|
+| 바뀔 때 재생해야 함 | 키 | 바뀔 때마다 재생 |
+| 패턴의 모양을 정하고 다음 재생 때 읽음 | 블록 안의 파라미터 | 키가 바뀔 때까지 고정 |
+| 모양도 정하고 재생도 해야 함 | 키로 넘기고 블록에서도 읽음 | 바뀔 때마다 새 값으로 재생 |
+
+## 첫 재생
+
+기본적으로 `Jindong`은 진입할 때 재생하지 않습니다. 처음 키 값은 재생 없이 기준값으로만 쓰입니다.
+
+```kotlin
+Jindong(clickCount) {
+    Clip(pattern)
+}
+```
+
+이렇게 하면 `clickCount`가 0으로 시작할 때 진동하지 않고, 숫자가 바뀔 때 재생합니다. 키가 바뀌면 현재 content를 컴파일해 한 번 재생합니다. 키가 아닌 값은 키가 바뀔 때까지 고정됩니다. 옵션만 바꾸면 컴파일도 재생도 다시 하지 않습니다.
+
+`Jindong`이 컴포지션에서 벗어났다가 다시 진입하면 첫 재생 정책이 다시 적용됩니다. 벗어난 동안 바뀐 값은 다시 재생하지 않습니다. 이 옵션은 임시 컴포지션 상태를 사용하므로 다음 진입까지 유지되지 않습니다.
+
+### 진입할 때 재생하기
+
+키가 바뀔 때뿐 아니라 진입할 때마다 재생하려면 `playOnInitialComposition = true`를 지정하세요.
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Clip(pattern)
+}
+```
+
+이 옵션이 없으면 키가 상수이거나 없을 때 재생이 시작되지 않습니다. `Jindong`이 트리거와 동시에 컴포지션에 처음 진입할 때도 재생하지 않습니다. 그 트리거 값이 기준값이 되기 때문입니다.
+
+```kotlin
+// 첫 탭에서는 재생하지 않습니다. Jindong이 taps가 이미 1인 상태로 컴포지션에 진입합니다.
+if (taps > 0) {
+    Jindong(taps) { Clip(pattern) }
+}
+
+// 탭할 때마다 재생합니다.
+Jindong(taps) { Clip(pattern) }
+```
+
+## 함께 보기
+
+- [Jindong API](/docs/api/jindong-compose/jindong)
+- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
+- [빠른 시작](/docs/guide/quick-start)

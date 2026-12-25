@@ -27,7 +27,7 @@ content/docs/
 | Code | Language | Status |
 |------|----------|--------|
 | `en` | English | Default |
-| `ko` | Korean | Accepting contributions |
+| `ko` | Korean | Available |
 | `zh` | Chinese | Accepting contributions |
 | `ja` | Japanese | Accepting contributions |
 
@@ -59,6 +59,7 @@ cp content/docs/guide/getting-started.mdx content/docs/guide/getting-started.ko.
 2. Translate `title` and `description`
 3. Translate all content
 4. Keep code examples unchanged (unless comments need translation)
+5. Keep links as `/docs/...`. The site adds the language prefix.
 
 **Example:**
 
@@ -129,11 +130,11 @@ To enable a new language:
 2. Add the language code to the `languages` array:
 
 ```typescript
-export const i18n = defineI18n({
+export const i18n: I18nConfig = {
   defaultLanguage: "en",
   languages: ["en", "ko"], // Add your language code
   hideLocale: "default-locale",
-});
+};
 ```
 
 3. Add the language name to `languageNames`:

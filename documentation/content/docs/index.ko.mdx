@@ -1,0 +1,30 @@
+---
+title: Jindong
+description: Compose Multiplatform을 위한 선언형 햅틱 피드백 라이브러리
+---
+
+# Jindong (진동)
+
+Compose Runtime으로 만든, Compose Multiplatform용 선언형 햅틱 피드백 라이브러리입니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms)
+    Delay(50.ms)
+    Haptic(50.ms, HapticIntensity.STRONG)
+}
+```
+
+## 시작하기
+
+<Cards>
+  <Card title="왜 Jindong인가" href="/docs/guide/why-jindong">
+    Jindong을 만든 이유와 장점을 알아봅니다.
+  </Card>
+  <Card title="빠른 시작" href="/docs/guide/quick-start">
+    몇 분 만에 첫 패턴을 만들어 봅니다.
+  </Card>
+  <Card title="API 레퍼런스" href="/docs/api/jindong-compose/jindong">
+    전체 API 문서를 살펴봅니다.
+  </Card>
+</Cards>

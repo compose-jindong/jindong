@@ -1,0 +1,106 @@
+---
+title: Clip
+description: 미리 만든 패턴을 타임라인에 배치하는 DSL 함수
+---
+
+# Clip
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+미리 만든 `HapticPattern`을 타임라인의 현재 위치에 배치합니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.Clip(pattern: HapticPattern)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `pattern` | `HapticPattern` | 타임라인에 배치할, 미리 만든 패턴 |
+
+## 설명
+
+`Clip`은 완성된 패턴을 인라인 노드 옆에 배치합니다. `buildHapticPattern`으로 만들거나 변환한 `HapticPattern` 값을 컴포저블 DSL과 이어 주는 함수입니다. 클립의 이벤트는 앞에 있는 노드만큼 뒤로 밀리므로, 다른 노드처럼 자기 위치를 기준으로 예약됩니다.
+
+```kotlin
+val heartbeat = buildHapticPattern {
+    haptic(60.ms)
+    delay(80.ms)
+    haptic(40.ms)
+}
+
+Jindong(trigger) {
+    Clip(heartbeat)
+    Delay(200.ms)
+    Haptic(60.ms, HapticIntensity.MEDIUM)
+}
+```
+
+## 값 고정과 재실행
+
+클립은 컴파일 시점에 `pattern`을 고정합니다. `Jindong`은 리컴포지션 없이 content를 한 번에 컴파일하므로([반응형 계약](/docs/guide/reactive-contract) 참고), 상태에 있는 패턴만 바꿔서는 클립이 갱신되지 않습니다. 패턴이 바뀔 때 반영하려면 패턴을 키로 넘기세요.
+
+```kotlin
+Jindong(pattern) { Clip(pattern) }
+```
+
+`HapticPattern`은 이벤트와 논리 길이를 비교합니다. 끝의 무진동 길이만 바뀌어도 키가 바뀌어 재생이 시작됩니다.
+
+<Callout type="warning">
+`Clip` 호출을 생략하려고 `Jindong(pattern, vararg keys)` 오버로드를 추가하지 마세요. `Jindong(p) { ... }`는 `p`를 키로 받는 기존 `vararg keys` 오버로드로 해석됩니다. 컴파일은 되지만 `p`가 아니라 람다를 재생합니다. 패턴 값을 넣을 때는 `Jindong(pattern) { Clip(pattern) }` 형태를 사용하세요.
+</Callout>
+
+## 사용법
+
+### 패턴 변환과 함께 쓰기
+
+클립은 새 `HapticPattern` 값을 반환하는 패턴 변환 함수와 잘 어울립니다.
+
+```kotlin
+val base = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(50.ms)
+}
+
+Jindong(speed) {
+    Clip(base.timeStretch(1f / speed))
+}
+```
+
+### 여러 화면에서 패턴 재사용하기
+
+```kotlin
+private val confirm = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(100.ms)
+}
+
+@Composable
+fun SaveButton(saved: Boolean) {
+    Jindong(saved) {
+        if (saved) Clip(confirm)
+    }
+}
+```
+
+## 참고 사항
+
+- 패턴은 매 프레임이 아니라 노드를 삽입할 때 고정됩니다.
+- 앞에 있는 `Delay`와 `Haptic` 노드만큼 클립의 시작 시각이 밀립니다.
+- `HapticPattern`은 구조적으로 비교하며, 키를 비교할 때도 이 방식을 씁니다.
+- Clip은 끝의 무진동 구간과 delay만 있는 패턴도 보존합니다.
+- 빈 패턴(`HapticPattern.Empty`)은 이벤트가 없고 길이가 0입니다.
+
+## 함께 보기
+
+- [반응형 계약](/docs/guide/reactive-contract)
+- [Sequence](/docs/api/jindong-compose/composable-dsl/sequence)
+- [Core API](/docs/api/jindong-core/core-api)

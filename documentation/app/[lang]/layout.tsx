@@ -1,29 +1,18 @@
 import type { ReactNode } from "react";
-import { RootProvider } from "fumadocs-ui/provider";
-import { i18n } from "@/lib/i18n";
-import { notFound } from "next/navigation";
+import { RootDocument, siteMetadata } from "@/components/root-document";
+import { translatedLanguages } from "@/lib/i18n";
 
-export default async function LangLayout({
-  params,
-  children,
-}: {
-  params: Promise<{ lang: string }>;
-  children: ReactNode;
-}) {
-  const { lang } = await params;
+type Props = { params: Promise<{ lang: string }>; children: ReactNode };
 
-  if (!i18n.languages.includes(lang)) {
-    notFound();
-  }
-
-  return (
-    <RootProvider i18n={{ locale: lang }}>{children}</RootProvider>
-  );
+export async function generateMetadata({ params }: Props) {
+  return siteMetadata((await params).lang);
 }
 
-export function generateStaticParams(): { lang: string }[] {
-  // Generate params for all non-default languages
-  return i18n.languages
-    .filter((lang: string) => lang !== i18n.defaultLanguage)
-    .map((lang: string) => ({ lang }));
+export default async function Layout({ params, children }: Props) {
+  const { lang } = await params;
+  return <RootDocument lang={lang}>{children}</RootDocument>;
+}
+
+export function generateStaticParams() {
+  return translatedLanguages.map((lang) => ({ lang }));
 }

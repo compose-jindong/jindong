@@ -1,0 +1,40 @@
+---
+title: Parallel
+description: 여러 햅틱 갈래를 함께 시작하고 가장 긴 길이를 유지합니다.
+---
+
+`Parallel`은 모든 직계 자식을 타임라인의 같은 위치에서 시작합니다. 전체 길이는 무진동 구간까지 포함한 자식 길이 중 가장 긴 값입니다. 100ms 갈래와 150ms 갈래를 나란히 두면 길이는 150ms입니다.
+
+```kotlin
+Jindong(trigger) {
+    Parallel {
+        Continuous(150.ms, sharpness = 0.3f)
+        Sequence {
+            Transient(sharpness = 0.9f)
+            Delay(80.ms)
+            Transient(sharpness = 0.9f)
+        }
+    }
+}
+```
+
+갈래 안의 이벤트에 시간 차를 두려면 `Sequence`를 사용하세요. 직계 자식으로 둔 `Delay`는 최대 길이에만 반영되며 형제를 늦추지 않습니다. transient는 논리 길이가 0인 이벤트로 추가됩니다.
+
+Kotlin 빌더도 같은 규칙을 따릅니다.
+
+```kotlin
+val pattern = buildHapticPattern {
+    parallel {
+        continuous(150.ms, sharpness = 0.3f)
+        sequence {
+            transient(sharpness = 0.9f)
+            delay(80.ms)
+            transient(sharpness = 0.9f)
+        }
+    }
+}
+```
+
+공통 타임라인은 각 이벤트와 이벤트별 곡선을 그대로 유지합니다. 겹치는 이벤트를 어떻게 재생할지는 네이티브 executor가 정합니다. Android는 가장 큰 세기와 그 이벤트의 sharpness를 사용하며, 세기가 같으면 입력 순서를 따릅니다. 세기가 교차하는 지점은 1ms 격자에서 나눕니다. 근사 처리에 관한 정보는 `executor.diagnose(pattern)`으로 확인할 수 있습니다.
+
+Android의 직렬 믹싱은 직렬 구간 100,000개와 활성 이벤트 방문 1,000,000회로 제한됩니다. 둘 중 하나라도 넘는 계획은 지원하지 않는 것으로 보고합니다. 이 제한은 계획 작업의 양을 제한할 뿐, 특정 기기의 지연 시간을 보장하지 않습니다.

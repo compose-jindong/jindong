@@ -1,0 +1,224 @@
+---
+title: Jindong
+description: 햅틱 패턴을 정의하고 실행하는 핵심 컴포저블
+---
+
+# Jindong
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong`
+</Callout>
+
+햅틱 패턴을 정의하고, 키가 바뀔 때 실행하는 핵심 컴포저블입니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun Jindong(
+    vararg keys: Any?,
+    content: @Composable JindongScope.() -> Unit
+)
+
+@Composable
+fun Jindong(
+    vararg keys: Any?,
+    playOnInitialComposition: Boolean,
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `keys` | `vararg Any?` | 바뀌면 다시 실행하는 키 |
+| `playOnInitialComposition` | `Boolean` | 두 번째 오버로드에서 첫 재생 여부를 명시합니다. 생략하면 `false`로 동작합니다. |
+| `content` | `@Composable JindongScope.() -> Unit` | 햅틱 패턴을 정의하는 DSL 블록 |
+
+## 설명
+
+두 오버로드 모두 `Jindong`이 컴포지션에 진입할 때와 키가 바뀔 때 content를 컴파일합니다. 기본적으로 키가 바뀔 때만 재생하고, 컴포지션에 진입할 때는 재생하지 않습니다.
+
+```kotlin
+Jindong(trigger) {
+    Haptic(100.ms)
+}
+```
+
+키가 바뀔 때마다 현재 content를 컴파일해 한 번 재생합니다. 진입할 때도 재생하려면 `playOnInitialComposition = true`를 지정하세요. 이 옵션만 바꾸면 컴파일도 재생도 하지 않습니다. 컴포지션에서 벗어났다가 다시 진입하면 첫 재생 정책이 다시 적용됩니다.
+
+키가 바뀌면 `LaunchedEffect`처럼 재생을 취소하고 다시 시작합니다. `LaunchedEffect`와 달리 `Jindong`은 기본적으로 첫 진입을 건너뜁니다.
+
+키는 Boolean 조건이 아니라 값의 변화를 감지합니다. Boolean 키는 `false → true`와 `true → false`에서 모두 실행됩니다. 한쪽 상태에서만 햅틱을 울려야 한다면 content 블록 안에 조건을 넣으세요.
+
+### 키로 실행하기
+
+```kotlin
+var count by remember { mutableStateOf(0) }
+
+// count가 바뀌면 실행
+Jindong(count) {
+    Haptic(100.ms)
+}
+```
+
+키를 여러 개 넘기면 하나라도 바뀔 때 실행합니다.
+```kotlin
+// key1이나 key2 중 하나라도 바뀌면 실행
+Jindong(key1, key2) {
+    Haptic(100.ms)
+}
+```
+
+### 진입할 때 바로 실행하기
+
+컴포저블이 컴포지션에 진입할 때 한 번 재생하려면 상수 키와 `playOnInitialComposition = true`를 함께 사용합니다.
+
+```kotlin
+@Composable
+fun WelcomeScreen() {
+    // 화면이 나타날 때 한 번 실행
+    Jindong(Unit, playOnInitialComposition = true) {
+        Haptic(100.ms, HapticIntensity.MEDIUM)
+    }
+
+    Text("Welcome!")
+}
+```
+
+다음과 같은 경우에 유용합니다.
+- 화면 진입 피드백
+- 처음 인사하는 햅틱
+- 한 번만 울리는 알림
+
+이 옵션이 없으면 `Jindong(Unit)`이나 키 없는 호출은 키가 바뀌지 않으므로 재생되지 않습니다.
+
+### 패턴 컴파일
+
+content 블록은 예약된 이벤트를 담은 `HapticPattern`으로 컴파일됩니다. 그다음 `LocalHapticExecutor`로 제공된 `HapticExecutor`가 패턴을 실행합니다.
+
+### 반응형 계약
+
+`Jindong`은 세 가지 규칙에 따라 값을 읽고 재생을 시작합니다.
+
+1. `content` 안에서 읽은 값은 컴파일 시점에 고정됩니다. 블록은 키가 바뀔 때마다 한 번 컴파일되고 리컴포지션되지 않으므로, 상태 값도 한 번만 읽습니다.
+2. 키가 재생을 시작합니다. 바뀔 때 재생해야 하는 값은 `keys`에 넣고, 패턴의 모양만 정하는 값은 블록 안에서 파라미터로 사용하세요.
+3. 취소 후 재시작은 최선을 다하지만 보장하지는 않습니다. 키가 바뀌면 진행 중인 재생을 먼저 취소하지만, 플랫폼의 정지 호출은 완료 시점을 알려주지 않으므로 잠시 물리적으로 겹칠 수 있습니다.
+
+값이 패턴의 모양도 정하고, 바뀔 때 다시 재생하게도 하려면 키로 넘기고 블록 안에서도 읽으세요. 미리 만든 패턴은 키로 넘기고 `Clip`으로 배치합니다.
+
+```kotlin
+Jindong(pattern) { Clip(pattern) }
+```
+
+자세한 설명은 [반응형 계약](/docs/guide/reactive-contract)을 참고하세요.
+
+## 사용법
+
+### 기본 사용법
+
+```kotlin
+@Composable
+fun BasicHaptic() {
+    var trigger by remember { mutableStateOf(0) }
+
+    Jindong(trigger) {
+        Haptic(100.ms)
+    }
+
+    Button(onClick = { trigger++ }) {
+        Text("Trigger")
+    }
+}
+```
+
+### 복잡한 패턴
+
+```kotlin
+@Composable
+fun ComplexHaptic(trigger: Int) {
+    Jindong(trigger) {
+        Haptic(100.ms, HapticIntensity.MEDIUM)
+        Delay(50.ms)
+        Repeat(3) {
+            Haptic(50.ms, HapticIntensity.STRONG)
+            Delay(30.ms)
+        }
+    }
+}
+```
+
+### 조건에 따른 content
+
+```kotlin
+@Composable
+fun ConditionalHaptic(success: Boolean, trigger: Int) {
+    Jindong(trigger, success) {
+        if (success) {
+            Haptic(100.ms, HapticIntensity.MEDIUM)
+        } else {
+            Repeat(3) {
+                Haptic(50.ms, HapticIntensity.HIGH)
+                Delay(50.ms)
+            }
+        }
+    }
+}
+```
+
+### 동적 패턴
+
+```kotlin
+@Composable
+fun DynamicHaptic(intensity: Int, trigger: Int) {
+    Jindong(trigger, intensity) {
+        RepeatWithIndex(intensity) { index ->
+            val fade = HapticIntensity.Custom(1.0f - (index * 0.1f))
+            Haptic(50.ms, fade)
+            Delay(30.ms)
+        }
+    }
+}
+```
+
+## 요구 사항
+
+`Jindong`은 `JindongProvider` 안에서 사용해야 합니다.
+
+```kotlin
+JindongProvider {
+    Jindong(trigger) {
+        // ...
+    }
+}
+```
+
+Provider가 없으면 `LocalHapticExecutor.current`에서 오류가 발생합니다.
+
+## 사용할 수 있는 DSL 함수
+
+`JindongScope` 안에서 다음 함수를 사용할 수 있습니다.
+
+| 함수 | 설명 |
+|----------|-------------|
+| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | 진동을 울립니다 |
+| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | 패턴을 잠시 쉽니다 |
+| [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | 이벤트를 순서대로 묶습니다 |
+| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | 내용을 N번 반복합니다 |
+| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | 인덱스를 받아 반복합니다 |
+| [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) | 미리 만든 패턴을 타임라인에 배치합니다 |
+
+## 참고 사항
+
+- 키는 `LaunchedEffect`의 키처럼 비교하지만, 기본적으로 진입할 때는 재생하지 않습니다.
+- 패턴은 비동기로 실행됩니다.
+- content 블록은 키가 바뀔 때마다 한 번 컴파일됩니다.
+- 플랫폼별 실행은 자동으로 처리됩니다.
+
+## 함께 보기
+
+- [반응형 계약](/docs/guide/reactive-contract)
+- [JindongProvider](/docs/api/jindong-compose/jindong-provider)
+- [JindongScope](/docs/api/jindong-compose/jindong-scope)
+- [빠른 시작](/docs/guide/quick-start)

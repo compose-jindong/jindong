@@ -1,0 +1,239 @@
+---
+title: 시작하기
+description: Jindong 설치 및 설정 가이드
+---
+
+# 시작하기
+
+Kotlin Multiplatform 프로젝트에 Jindong을 추가하는 방법을 안내합니다.
+
+## 모듈 구성
+
+Jindong은 용도에 맞게 고를 수 있도록 두 모듈로 나뉘어 있습니다.
+
+| 모듈 | 설명 | Compose 필요 여부 |
+|--------|-------------|------------------|
+| `jindong-compose` | Compose Runtime을 사용하는 선언형 DSL | 필요 |
+| `jindong-core` | Compose 의존성이 없는 Core API | 필요 없음 |
+
+### 어떤 모듈을 써야 하나요?
+
+- **Compose Multiplatform 사용자**: `jindong-compose`를 사용하세요(대부분의 사용자에게 권장).
+- **Compose를 쓰지 않는 프로젝트**: `jindong-core`를 사용하세요.
+- **둘 다 필요한 경우**: `jindong-compose`만 추가하면 됩니다. `jindong-core`가 함께 포함됩니다.
+
+```
+jindong-compose ──depends on──▶ jindong-core
+```
+
+## 요구 사항
+
+### 플랫폼 요구 사항
+
+| 플랫폼 | 최소 버전 |
+|----------|-----------------|
+| Android | API 26 |
+| iOS | iOS 15 |
+
+### 프로젝트 요구 사항
+
+- iOS 타깃이 있는 Kotlin Multiplatform 프로젝트: Kotlin 2.4.0 이상
+- Android 전용 프로젝트: Kotlin 2.3.0 이상
+- Compose Multiplatform(`jindong-compose`를 쓰는 경우)
+
+## 설치
+
+### Compose Multiplatform 프로젝트(권장)
+
+`build.gradle.kts`에 `jindong-compose`를 추가합니다.
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.github.compose-jindong:jindong-compose:<version>")
+        }
+    }
+}
+```
+
+### Compose를 쓰지 않는 프로젝트
+
+Compose Runtime을 쓰지 않는다면 `jindong-core`를 추가합니다.
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("io.github.compose-jindong:jindong-core:<version>")
+        }
+    }
+}
+```
+
+## 이전 버전에서 마이그레이션
+
+<Callout type="warn">
+**호환되지 않는 변경**: 하나였던 `jindong` 모듈이 `jindong-compose`와 `jindong-core`로 나뉘었습니다.
+</Callout>
+
+### 의존성 변경
+
+```diff
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+-           implementation("io.github.compose-jindong:jindong:<version>")
++           implementation("io.github.compose-jindong:jindong-compose:<version>")
+        }
+    }
+}
+```
+
+### import 경로
+
+**좋은 소식**: Compose 사용자는 import 경로를 바꾸지 않아도 됩니다.
+
+| API | 패키지 | 변경 여부 |
+|-----|---------|----------|
+| Compose API | `io.github.compose.jindong.*` | 변경 없음 |
+| Compose DSL | `io.github.compose.jindong.dsl.*` | 변경 없음 |
+| Core API | `io.github.compose.jindong.core.*` | 새로 추가 |
+
+## 플랫폼 설정
+
+### Android
+
+`AndroidManifest.xml`에 진동 권한을 추가합니다.
+
+```xml
+<uses-permission android:name="android.permission.VIBRATE" />
+```
+
+### iOS
+
+추가 설정이 필요 없습니다. 앱의 배포 타깃을 iOS 15 이상으로 설정하세요.
+
+<Callout type="warn">
+모든 iOS 기기가 햅틱 피드백을 지원하지는 않습니다. Jindong은 햅틱을 지원하지 않는 기기에서도 문제없이 동작합니다.
+</Callout>
+
+## 기본 설정(Compose)
+
+### 1. JindongProvider로 감싸기
+
+햅틱 피드백을 사용하려면 앱 콘텐츠를 `JindongProvider`로 감쌉니다.
+
+```kotlin
+@Composable
+fun App() {
+    JindongProvider {
+        // 앱 콘텐츠
+        MainScreen()
+    }
+}
+```
+
+Provider는 다음 일을 합니다.
+- 플랫폼에 맞는 `HapticExecutor`를 만듭니다.
+- 컴포지션 트리 전체에서 쓸 수 있게 합니다.
+- 리소스를 자동으로 정리합니다.
+
+### 2. Jindong 사용하기
+
+이제 컴포지션 어디서나 `Jindong`을 사용할 수 있습니다.
+
+```kotlin
+@Composable
+fun MainScreen() {
+    var tapCount by remember { mutableStateOf(0) }
+
+    Jindong(tapCount) {
+        Haptic(100.ms)
+    }
+
+    Button(onClick = { tapCount++ }) {
+        Text("Tap for haptic")
+    }
+}
+```
+
+## 기본 설정(Core API)
+
+Compose를 쓰지 않는 프로젝트에서는 `HapticManager`와 `buildHapticPattern`을 사용합니다.
+
+```kotlin
+import io.github.compose.jindong.core.*
+import io.github.compose.jindong.core.dsl.*
+import io.github.compose.jindong.core.ms
+
+// 패턴 만들기
+val pattern = buildHapticPattern {
+    haptic(100.ms)
+    delay(50.ms)
+    haptic(100.ms)
+}
+
+// 실행 (일시 중단 함수)
+suspend fun triggerHaptic() {
+    pattern.play()
+}
+
+// 또는 기다리지 않고 실행
+fun triggerHapticAsync() {
+    pattern.playAsync()
+}
+```
+
+자세한 내용은 [Core API 가이드](/docs/api/jindong-core/core-api)를 참고하세요.
+
+## 설치 확인하기
+
+간단한 테스트로 제대로 동작하는지 확인합니다.
+
+```kotlin
+@Composable
+fun HapticTest() {
+    var trigger by remember { mutableStateOf(0) }
+
+    JindongProvider {
+        Jindong(trigger) {
+            Haptic(100.ms, HapticIntensity.STRONG)
+        }
+
+        Button(onClick = { trigger++ }) {
+            Text("Test Haptic")
+        }
+    }
+}
+```
+
+실제 기기에서 실행한 뒤 버튼을 눌러 보세요. 에뮬레이터와 시뮬레이터에서는 햅틱이 동작하지 않습니다. 햅틱이 한 번 느껴지면 정상입니다.
+
+## 문제 해결
+
+### Android에서 햅틱이 울리지 않을 때
+
+- `VIBRATE` 권한을 선언했는지 확인하세요.
+- 실제 기기에서 테스트하세요.
+  + 기기에 진동 하드웨어가 있는지 확인하세요.
+
+### iOS에서 햅틱이 울리지 않을 때
+
+- 실제 기기에서 테스트하세요.
+  + 시뮬레이터는 햅틱을 지원하지 않습니다.
+- 배포 타깃이 iOS 15 이상인지 확인하세요.
+- 일부 오래된 기기에는 햅틱 하드웨어가 없습니다.
+
+### 컴파일 오류가 날 때
+
+- Kotlin 버전이 호환되는지 확인하세요.
+- Compose Runtime이 다른 의존성과 충돌하지 않는지 확인하세요.
+- Gradle 설정이 올바른지 확인하세요.
+
+## 다음 단계
+
+- [빠른 시작](/docs/guide/quick-start) - 첫 햅틱 패턴 만들기
+- [API 레퍼런스](/docs/api/jindong-compose/jindong) - 사용할 수 있는 모든 API 살펴보기
+- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic) - DSL 기본 요소 배우기
+- [Core API 가이드](/docs/api/jindong-core/core-api) - Compose 없이 햅틱 사용하기

@@ -1,0 +1,175 @@
+---
+title: Sequence
+description: 이벤트를 순서대로 묶는 DSL 함수
+---
+
+# Sequence
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+햅틱 이벤트를 묶어 하나씩 차례로 실행합니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.Sequence(
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `content` | `@Composable JindongScope.() -> Unit` | 차례로 실행할 패턴 |
+
+## 설명
+
+`Sequence`는 햅틱 이벤트를 하나의 순차 블록으로 묶습니다. `Jindong` 최상위의 이벤트도 이미 차례로 실행되지만, `Sequence`는 다음과 같은 경우에 유용합니다.
+
+1. 복잡한 패턴을 정리할 때
+2. 재사용할 수 있는 패턴 묶음을 만들 때
+3. `Repeat`이나 다른 구조 안에 중첩할 때
+
+## 사용법
+
+### 기본 사용법
+
+```kotlin
+Jindong(trigger) {
+    Sequence {
+        Haptic(50.ms)
+        Delay(30.ms)
+        Haptic(50.ms)
+    }
+}
+```
+
+### Repeat 안에서 사용하기
+
+가장 흔한 사용법으로, 반복 안의 패턴을 정리합니다.
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Sequence {
+            Haptic(50.ms)
+            Delay(30.ms)
+            Haptic(30.ms)
+            Delay(50.ms)
+        }
+    }
+}
+```
+
+### 패턴 정리하기
+
+관련 있는 이벤트를 묶으면 읽기 쉬워집니다.
+
+```kotlin
+Jindong(trigger) {
+    // 도입
+    Sequence {
+        Haptic(30.ms, HapticIntensity.LIGHT)
+        Delay(30.ms)
+    }
+
+    // 메인 패턴
+    Sequence {
+        Repeat(2) {
+            Haptic(50.ms, HapticIntensity.MEDIUM)
+            Delay(40.ms)
+        }
+    }
+
+    // 마무리
+    Sequence {
+        Haptic(100.ms, HapticIntensity.STRONG)
+    }
+}
+```
+
+## 예제
+
+### 두 번 탭 시퀀스
+
+```kotlin
+Jindong(trigger) {
+    Repeat(2) {
+        Sequence {
+            Haptic(40.ms)
+            Delay(40.ms)
+        }
+    }
+    Delay(100.ms)
+    Haptic(80.ms)  // 확인
+}
+```
+
+### 경고 패턴
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Sequence {
+            // 주의를 끄는 날카로운 진동
+            Haptic(20.ms, HapticIntensity.HIGH)
+            Delay(20.ms)
+            Haptic(40.ms, HapticIntensity.MEDIUM)
+            Delay(100.ms)
+        }
+    }
+}
+```
+
+### 복잡한 리듬
+
+```kotlin
+Jindong(trigger) {
+    // 패턴 A
+    Sequence {
+        Haptic(50.ms)
+        Delay(25.ms)
+        Haptic(50.ms)
+        Delay(50.ms)
+    }
+
+    // 패턴 B
+    Sequence {
+        Haptic(100.ms)
+        Delay(50.ms)
+    }
+
+    // 패턴 A 반복
+    Sequence {
+        Haptic(50.ms)
+        Delay(25.ms)
+        Haptic(50.ms)
+    }
+}
+```
+
+## 언제 사용하나요
+
+| 상황 | Sequence를 쓰나요? |
+|----------|---------------|
+| 단순한 패턴 | 필요 없음 |
+| 코드 정리 | 선택 사항(가독성을 위해) |
+| Repeat 안 | 권장 |
+| 중첩 구조 | 권장 |
+
+## 참고 사항
+
+- `Sequence`는 타이밍을 바꾸지 않습니다.
+- 주된 용도는 코드 정리입니다.
+- 안에 있는 이벤트도 밖에 있을 때처럼 차례로 실행됩니다.
+- 패턴을 더 읽기 쉽게 만들 때 유용합니다.
+
+## 함께 보기
+
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)
+- [RepeatWithIndex](/docs/api/jindong-compose/composable-dsl/repeat-with-index)
+- [Haptic](/docs/api/jindong-compose/composable-dsl/haptic)

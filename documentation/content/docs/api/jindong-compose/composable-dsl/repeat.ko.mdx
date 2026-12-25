@@ -1,0 +1,178 @@
+---
+title: Repeat
+description: 내용을 N번 반복하는 DSL 함수
+---
+
+# Repeat
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+content 블록을 지정한 횟수만큼 반복합니다.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.Repeat(
+    count: Int,
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `count` | `Int` | 반복 횟수 |
+| `content` | `@Composable JindongScope.() -> Unit` | 반복할 패턴 |
+
+## 설명
+
+`Repeat`은 content를 여러 번 재생합니다. 블록 자체는 한 번만 컴포즈되므로, 반복마다 값이 달라야 하면 `RepeatWithIndex`를 사용하세요. 앞의 반복이 끝나면 다음 반복이 시작되므로 패턴이 차례로 이어집니다.
+
+## 사용법
+
+### 기본 사용법
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(50.ms)
+    }
+    // 다음과 같음: Haptic → Haptic → Haptic
+}
+```
+
+### Delay와 함께 쓰기
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(50.ms)
+        Delay(30.ms)
+    }
+    // 패턴: Haptic-Delay-Haptic-Delay-Haptic-Delay
+}
+```
+
+### 중첩 반복
+
+```kotlin
+Jindong(trigger) {
+    Repeat(2) {
+        Repeat(3) {
+            Haptic(30.ms)
+            Delay(20.ms)
+        }
+        Delay(100.ms)
+    }
+}
+```
+
+## 예제
+
+### 세 번 탭
+
+```kotlin
+Jindong(trigger) {
+    Repeat(3) {
+        Haptic(40.ms, HapticIntensity.MEDIUM)
+        Delay(40.ms)
+    }
+}
+```
+
+### 오류 경고
+
+```kotlin
+Jindong(error) {
+    Repeat(3) {
+        Haptic(80.ms, HapticIntensity.HIGH)
+        Delay(50.ms)
+    }
+}
+```
+
+### 알림 진동
+
+```kotlin
+Jindong(notification) {
+    Repeat(2) {
+        Haptic(100.ms)
+        Delay(100.ms)
+    }
+}
+```
+
+### 복잡한 패턴
+
+```kotlin
+Jindong(trigger) {
+    // 도입: 한 번 탭
+    Haptic(50.ms)
+    Delay(100.ms)
+
+    // 메인: 반복 패턴
+    Repeat(4) {
+        Haptic(30.ms, HapticIntensity.LIGHT)
+        Delay(30.ms)
+        Haptic(50.ms, HapticIntensity.STRONG)
+        Delay(50.ms)
+    }
+
+    // 마무리: 길게
+    Delay(100.ms)
+    Haptic(200.ms, HapticIntensity.MEDIUM)
+}
+```
+
+## 시간 계산
+
+전체 길이는 `count × (content 길이)`입니다.
+
+```kotlin
+Repeat(3) {
+    Haptic(50.ms)   // 50ms
+    Delay(30.ms)    // 30ms
+}
+// 합계: 3 × 80ms = 240ms
+```
+
+## RepeatWithIndex와 비교
+
+반복 내용이 모두 같으면 `Repeat`을 사용합니다.
+
+```kotlin
+// 매번 같은 패턴 - Repeat 사용
+Repeat(5) {
+    Haptic(50.ms)
+    Delay(30.ms)
+}
+```
+
+반복마다 내용이 달라야 하면 `RepeatWithIndex`를 사용합니다.
+
+```kotlin
+// 매번 세기가 다름 - RepeatWithIndex 사용
+RepeatWithIndex(5) { index ->
+    val fade = HapticIntensity.Custom(1.0f - index * 0.2f)
+    Haptic(50.ms, fade)
+    Delay(30.ms)
+}
+```
+
+## 참고 사항
+
+- `count`가 0이면 아무것도 출력하지 않습니다.
+- `count`가 음수이면 `IllegalArgumentException`이 발생합니다(0 이상이어야 합니다).
+- 반복은 차례로 실행됩니다.
+- content 블록은 한 번만 컴포즈되고, 그 이벤트가 `count`번 반복됩니다.
+- 모든 반복의 패턴은 같습니다.
+
+## 함께 보기
+
+- [RepeatWithIndex](/docs/api/jindong-compose/composable-dsl/repeat-with-index)
+- [Sequence](/docs/api/jindong-compose/composable-dsl/sequence)
+- [Haptic](/docs/api/jindong-compose/composable-dsl/haptic)
