@@ -4,6 +4,7 @@
     "---",
     "---jindong-core---",
     "jindong-core/core-api",
+    "jindong-core/pattern-transforms",
     "jindong-core/haptic-intensity",
     "---jindong-compose---",
     "jindong-compose/jindong",

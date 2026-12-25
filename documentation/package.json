@@ -16,10 +16,10 @@
     "fumadocs-ui": "15.2.9",
     "geist": "^1.5.1",
     "lucide-react": "^0.562.0",
-    "next": "^15.3.3",
+    "next": "^15.5.29",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.5",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
@@ -30,6 +30,9 @@
     "@types/react-dom": "^19.1.5",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3"
+  },
+  "resolutions": {
+    "postcss": "^8.5.23"
   },
   "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
 }
