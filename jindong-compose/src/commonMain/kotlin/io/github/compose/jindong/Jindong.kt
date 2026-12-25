@@ -26,6 +26,7 @@ import io.github.compose.jindong.core.element.SequenceElement
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.executor.LocalHapticExecutor
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Composable that compiles the haptic pattern in [content] and plays it when [keys] change.
@@ -105,7 +106,15 @@ fun Jindong(
   SideEffect { entry.hasCommitted = true }
 
   LaunchedEffect(*keys) {
-    if (shouldPlay) executor.execute(pattern)
+    if (shouldPlay) {
+      try {
+        executor.execute(pattern)
+      } catch (cancellation: CancellationException) {
+        throw cancellation
+      } catch (_: Exception) {
+        // Missing feedback must not crash the UI. HapticHandle.failure reports the cause.
+      }
+    }
   }
 }
 

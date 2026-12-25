@@ -60,7 +60,7 @@ fun JindongProvider(
 internal fun ProvideHapticExecutor(executor: HapticExecutor, content: @Composable () -> Unit) {
   DisposableEffect(executor) {
     onDispose {
-      executor.release()
+      runCatching { executor.release() }
     }
   }
 

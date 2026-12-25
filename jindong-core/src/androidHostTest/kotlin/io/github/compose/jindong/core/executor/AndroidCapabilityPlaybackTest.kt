@@ -27,7 +27,6 @@ import io.github.compose.jindong.core.model.HapticEventType
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -146,10 +145,12 @@ class AndroidCapabilityPlaybackTest {
   }
 
   @Test
-  fun `native start errors stop partial playback and propagate before returning a handle`() {
+  fun `native start errors stop partial playback and are reported by an inactive handle`() {
     val executor = DefaultAndroidHapticExecutor(context)
     vibrator.failStart = true
-    shouldThrow<IllegalStateException> { executor.executeAsync(curved) }.message shouldBe "native start failed"
+    val failed = executor.executeAsync(curved)
+    failed.isActive shouldBe false
+    failed.failure?.message shouldBe "native start failed"
     vibrator.stopped shouldBe true
     vibrator.cancelCount shouldBe 1
     vibrator.failStart = false

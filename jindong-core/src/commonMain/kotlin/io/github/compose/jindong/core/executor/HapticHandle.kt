@@ -39,7 +39,7 @@ interface HapticHandle {
    */
   val isActive: Boolean
 
-  /** Native playback or completion cleanup failure, retained after cancellation; null on success. */
+  /** Native start, playback, or completion cleanup failure, retained after cancellation; null on success. */
   val failure: Throwable?
     get() = null
 }
