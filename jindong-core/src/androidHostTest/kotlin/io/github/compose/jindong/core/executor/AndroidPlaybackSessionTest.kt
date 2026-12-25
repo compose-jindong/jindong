@@ -94,6 +94,19 @@ class AndroidPlaybackSessionTest {
   }
 
   @Test
+  fun `cancelling one executor does not stop a newer waveform from another`() = runTest {
+    val job = launch(start = CoroutineStart.UNDISPATCHED) {
+      DefaultAndroidHapticExecutor(context, testTimeSource).execute(pattern)
+    }
+    val newer = DefaultAndroidHapticExecutor(context, testTimeSource).executeAsync(pattern)
+    job.cancel()
+    job.join()
+    vibrator.isVibrating shouldBe true
+    newer.cancel()
+    vibrator.isVibrating shouldBe false
+  }
+
+  @Test
   fun `release stops playback and disallows reuse`() {
     val executor = DefaultAndroidHapticExecutor(context)
     val handle = executor.executeAsync(pattern)

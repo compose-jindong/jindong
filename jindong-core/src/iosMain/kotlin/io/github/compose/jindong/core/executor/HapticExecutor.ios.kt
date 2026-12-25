@@ -65,19 +65,17 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
       return@start NativePlayback(pattern.rawSpanMs())
     }
     if (!isSupported) return@start null
-    val hapticPattern = checkNotNull(pattern.toCHHapticPattern())
-    val currentEngine = ensureEngine()
+    val hapticPattern = pattern.toCHHapticPattern() ?: return@start null
+    val currentEngine = ensureEngine() ?: return@start null
 
     memScoped {
       val errorPtr = alloc<ObjCObjectVar<NSError?>>()
       val player = currentEngine.createPlayerWithPattern(hapticPattern, errorPtr.ptr)
-      check(player != null && errorPtr.value == null) {
-        "Could not create haptic player: ${errorPtr.value?.localizedDescription}"
-      }
+      if (player == null || errorPtr.value != null) return@start null
       val started = player.startAtTime(0.0, errorPtr.ptr)
       if (!started || errorPtr.value != null) {
         player.stopAtTime(0.0, null)
-        error("Could not start haptic player: ${errorPtr.value?.localizedDescription}")
+        return@start null
       }
       NativePlayback(pattern.playbackDurationMs()) { player.stopAtTime(0.0, null) }
     }
@@ -89,14 +87,12 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
     oldEngine?.let(::disposeEngine)
   }
 
-  private fun ensureEngine(): CHHapticEngine {
+  private fun ensureEngine(): CHHapticEngine? {
     engine?.let { return it }
     return memScoped {
       val errorPtr = alloc<ObjCObjectVar<NSError?>>()
       val newEngine = CHHapticEngine(errorPtr.ptr)
-      check(errorPtr.value == null) {
-        "Could not create haptic engine: ${errorPtr.value?.localizedDescription}"
-      }
+      if (errorPtr.value != null) return null
       newEngine.stoppedHandler = { _ -> invalidateEngine(newEngine) }
       newEngine.resetHandler = { invalidateEngine(newEngine) }
       engine = newEngine
@@ -104,7 +100,7 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
       if (!started || errorPtr.value != null) {
         engine = null
         disposeEngine(newEngine)
-        error("Could not start haptic engine: ${errorPtr.value?.localizedDescription}")
+        return null
       }
       newEngine
     }
@@ -114,7 +110,7 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
     if (engine === stoppedEngine) {
       engine = null
       try {
-        sessions.cancel()
+        sessions.cancelNative()
       } finally {
         disposeEngine(stoppedEngine)
       }
@@ -142,10 +138,7 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
         parameters = emptyList<Any>(),
         error = errorPtr.ptr,
       )
-      check(errorPtr.value == null) {
-        "Could not create haptic pattern: ${errorPtr.value?.localizedDescription}"
-      }
-      pattern
+      if (errorPtr.value != null) null else pattern
     }
   }
 

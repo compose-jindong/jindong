@@ -25,6 +25,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import platform.CoreHaptics.CHHapticPatternKeyEvent
 import platform.CoreHaptics.CHHapticPatternKeyEventDuration
 import platform.CoreHaptics.CHHapticPatternKeyPattern
@@ -35,7 +36,7 @@ import kotlin.time.TestTimeSource
 class IosSilentPatternTest :
   FunSpec({
     test("all-zero pattern skips native conversion and returns cancellable silence") {
-      val executor = DefaultIosHapticExecutor()
+      val executor = DefaultIosHapticExecutor(TestTimeSource())
       val pattern = HapticPattern(listOf(event(20, 30, 0f), event(100, 50, 0f)))
 
       with(executor) { pattern.toCHHapticPattern().shouldBeNull() }
@@ -60,7 +61,7 @@ class IosSilentPatternTest :
     test("silent execute waits without creating a native player") {
       @OptIn(ExperimentalCoroutinesApi::class)
       runTest {
-        val executor = DefaultIosHapticExecutor()
+        val executor = DefaultIosHapticExecutor(testTimeSource)
         val silence = HapticPattern(listOf(event(0, 100, 0f)))
         with(executor) { silence.toCHHapticPattern().shouldBeNull() }
         executor.execute(silence)

@@ -24,8 +24,28 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   private val lock = PlaybackLock()
   private var current: Session? = null
   private var released = false
+  private var lockDepth = 0
+  private val endedWaiters = mutableListOf<CompletableDeferred<Unit>>()
 
-  fun <T> withLock(action: () -> T): T = lock.withLock(action)
+  // A waiter can resume inline and start playback, so resume it only after the outermost lock is released.
+  fun <T> withLock(action: () -> T): T {
+    var toResume = emptyList<CompletableDeferred<Unit>>()
+    try {
+      return lock.withLock {
+        lockDepth++
+        try {
+          action()
+        } finally {
+          if (--lockDepth == 0) {
+            toResume = endedWaiters.toList()
+            endedWaiters.clear()
+          }
+        }
+      }
+    } finally {
+      toResume.forEach { it.complete(Unit) }
+    }
+  }
 
   fun start(playback: () -> NativePlayback?): Session = withLock {
     check(!released) { "HapticExecutor has been released" }
@@ -34,8 +54,9 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     Session(native?.durationMs ?: 0L, native?.stop).also { current = it }
   }
 
-  fun cancel() = withLock {
-    current?.cancel()
+  /** Cancels the current session only if it started a native effect; a silent one keeps waiting. */
+  fun cancelNative() = withLock {
+    current?.takeIf { it.hasNativeEffect }?.cancel()
   }
 
   fun release(dispose: () -> Unit) = withLock {
@@ -55,12 +76,16 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   ) : HapticHandle {
     private val expiry = HandleExpiry(durationMs, timeSource)
     private val finished = CompletableDeferred<Unit>()
+    private var ended = false
+
+    internal val hasNativeEffect: Boolean get() = stop != null
 
     override val isActive: Boolean
-      get() = withLock { current === this && !finished.isCompleted && !expiry.isExpired }
+      get() = withLock { current === this && !ended && !expiry.isExpired }
 
     override fun cancel() = withLock {
-      if (!finished.isCompleted) {
+      if (!ended) {
+        ended = true
         val stopNative = stop
         stop = null
         val ownsPlayback = current === this
@@ -68,7 +93,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
         try {
           if (ownsPlayback) stopNative?.invoke()
         } finally {
-          finished.complete(Unit)
+          endedWaiters += finished
         }
       }
     }

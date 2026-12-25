@@ -20,6 +20,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.time.Duration.Companion.milliseconds
@@ -107,11 +108,37 @@ class PlaybackSessionsTest :
       val sessions = PlaybackSessions()
       var stops = 0
       val old = sessions.start { NativePlayback(1000) { stops++ } }
-      sessions.cancel()
+      sessions.cancelNative()
       old.isActive shouldBe false
       stops shouldBe 1
       sessions.start { NativePlayback(1000) }.isActive shouldBe true
       sessions.release { }
+    }
+
+    test("engine invalidation leaves a silent session waiting") {
+      val sessions = PlaybackSessions()
+      val silent = sessions.start { NativePlayback(1000) }
+      sessions.cancelNative()
+      silent.isActive shouldBe true
+      silent.cancel()
+    }
+
+    test("a waiter that resumes inline cannot start playback inside a replacement") {
+      runTest {
+        val events = mutableListOf<String>()
+        val sessions = PlaybackSessions()
+        val first = sessions.start { NativePlayback(1000) { events += "stop first" } }
+        var fromWaiter: HapticHandle? = null
+        launch(Dispatchers.Unconfined) {
+          first.awaitCompletion()
+          fromWaiter = sessions.start { NativePlayback(1000) { events += "stop waiter's" } }
+        }
+        val replacement = sessions.start { NativePlayback(1000) { events += "stop replacement" } }
+        events shouldBe listOf("stop first", "stop replacement")
+        replacement.isActive shouldBe false
+        fromWaiter!!.isActive shouldBe true
+        fromWaiter!!.cancel()
+      }
     }
 
     test("release is idempotent and rejects later playback") {
