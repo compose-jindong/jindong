@@ -22,14 +22,14 @@ Jindong provides a declarative DSL for haptic feedback in Compose Multiplatform 
 **Jindong[tɕindooŋ] (진동)** is the Korean word for "vibration". We chose this name to reflect the library's core purpose, as it's a familiar term for the Korean creators of this library.
 
 ```kotlin
-Jindong(trigger, playOnInitialComposition = false) {
+Jindong(trigger) {
     Haptic(100.ms)
     Delay(50.ms)
     Haptic(50.ms, HapticIntensity.STRONG)
 }
 ```
 
-`Jindong` plays on entry by default to preserve existing behavior. Set `playOnInitialComposition = false` to wait for the first key change, as above. `Jindong(Unit) { ... }` keeps its existing screen-entry playback.
+`Jindong` plays when a key changes, not when it enters the composition. To also play on entry, set `playOnInitialComposition = true`, as in `Jindong(Unit, playOnInitialComposition = true) { ... }`.
 
 ## Features
 
@@ -79,7 +79,7 @@ fun App() {
     var count by remember { mutableStateOf(0) }
 
     JindongProvider {
-        Jindong(count, playOnInitialComposition = false) {
+        Jindong(count) {
             Haptic(100.ms)
         }
 

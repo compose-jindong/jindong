@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 # The Reactive Contract
 
-`Jindong` plays on entry by default, as with `LaunchedEffect`. A change to any key compiles and plays its content, cancelling the previous playback. Three rules describe which values it reads and when it fires.
+`Jindong` plays when a key changes and stays silent on entry by default. A change to any key compiles and plays its content, cancelling the previous playback. Three rules describe which values it reads and when it fires.
 
 ## Rule 1: values in content are frozen at compile time
 
@@ -30,15 +30,15 @@ If `level` changes but `trigger` does not, the played pattern keeps the `level` 
 
 A key change is what fires playback. Put a value in the keys exactly when its change should play. Values that only shape the pattern belong inside the block as parameters.
 
-A key is a value to compare, not a Boolean condition. Both `false → true` and `true → false` trigger playback. To emit haptics only on changes to a true condition, suppress entry playback and check the condition inside the content:
+A key is a value to compare, not a Boolean condition. Both `false → true` and `true → false` trigger playback. To emit haptics only on changes to a true condition, check the condition inside the content:
 
 ```kotlin
-Jindong(success, playOnInitialComposition = false) {
+Jindong(success) {
     if (success) Haptic(100.ms)
 }
 ```
 
-This call stays silent on entry even if `success` is already true. Without the option, a true initial value plays on entry.
+This call stays silent on entry even if `success` is already true. With `playOnInitialComposition = true`, a true initial value plays on entry.
 
 The distinction matters most with continuous input. A slider value passed as a key fires a vibration on every drag step:
 
@@ -101,27 +101,39 @@ finish immediately. Completion remains an estimate; these checks do not measure 
 
 ## Initial playback
 
-By default, `Jindong` plays once on entry. This preserves existing behavior, including `Jindong(Unit)` and calls without keys.
-
-### Avoiding entry playback
-
-For feedback tied to user input, set `playOnInitialComposition = false`. The initial key values then establish a baseline without playback:
+By default, `Jindong` does not play on entry. The initial key values establish a baseline without playback:
 
 ```kotlin
-Jindong(clickCount, playOnInitialComposition = false) {
+Jindong(clickCount) {
     Clip(pattern)
 }
 ```
 
-This avoids vibrating when `clickCount` starts at zero and plays when the counter changes. Later key changes compile the current content and play once. Non-key values stay frozen until a key changes. Changing only the option does not compile or play again.
+This avoids vibrating when `clickCount` starts at zero and plays when the counter changes. Key changes compile the current content and play once. Non-key values stay frozen until a key changes. Changing only the option does not compile or play again.
 
 After `Jindong` leaves and re-enters composition, the initial policy applies again. Changes while it is absent are not replayed. The option uses temporary composition state and does not persist across entries.
 
-With the option set to false, constant or absent keys never trigger playback. Conditional entry still uses the selected policy: omitted or true plays on each entry, while false waits for a later key change.
+### Playing on entry
 
-### Future 2.x default
+Set `playOnInitialComposition = true` to play on each entry as well as on key changes:
 
-Changing the default to false is deferred to a separate breaking change for 2.x. This addition preserves both the existing function symbols and entry behavior. Use the explicit false option now when entry playback is unwanted.
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Clip(pattern)
+}
+```
+
+Without this option, constant or absent keys never trigger playback. A `Jindong` that first enters composition together with its trigger is also silent, because that trigger value is its baseline:
+
+```kotlin
+// Silent on the first tap: Jindong enters composition with taps already at 1.
+if (taps > 0) {
+    Jindong(taps) { Clip(pattern) }
+}
+
+// Plays on every tap.
+Jindong(taps) { Clip(pattern) }
+```
 
 ## See also
 

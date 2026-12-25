@@ -1,6 +1,6 @@
 ---
 title: Migrating to 2.0
-description: Logical timelines, common transient and continuous events, and normalized curves
+description: Initial playback, logical timelines, common transient and continuous events, and normalized curves
 ---
 
 # Migrating to 2.0
@@ -9,6 +9,25 @@ This checkout uses `2.0.0-SNAPSHOT`. No release publication is part of this chan
 The development line requires Android API 26 and compiles against API 36. It builds with Kotlin 2.4.21.
 Kotlin Multiplatform projects with iOS targets need Kotlin 2.4.0 or later, and Android-only projects need Kotlin 2.3.0 or later.
 iOS apps need a deployment target of iOS 15 or later, the Kotlin/Native 2.4 minimum.
+
+## Initial playback
+
+`Jindong` no longer plays when it enters composition. It plays only when a key changes.
+This changes behavior without a compile error, so check these calls:
+
+| 1.x call | In 2.0 |
+|----------|--------|
+| `Jindong(Unit) { ... }` or no keys, for entry feedback | Never plays. Add `playOnInitialComposition = true`. |
+| `if (visible) Jindong(key) { ... }`, expected to play on appearance | Silent on entry. Add `playOnInitialComposition = true`, or keep `Jindong` in composition and check the condition inside its content. |
+| `Jindong(count) { ... }`, for taps or state changes | Plays on each change, and no longer vibrates when the screen opens. |
+
+To keep the 1.x behavior for a call, set the option explicitly:
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Haptic(100.ms)
+}
+```
 
 ## Pattern values and compatibility
 
