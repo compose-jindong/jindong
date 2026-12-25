@@ -211,15 +211,14 @@ val composedPattern = buildHapticPattern {
 }
 ```
 
-포함한 패턴의 시간이 겹쳐도 세기를 더하지 않습니다. 진동 모터 하나는 한 번에 하나의
-진폭만 재생하므로, 매 순간 활성 이벤트 중 가장 강한 것을 재생합니다.
+포함한 패턴은 앞 요소가 끝난 뒤에 시작하므로 서로 겹치지 않습니다.
 
 ```kotlin
 val composed = buildHapticPattern {
-    include(strongPattern)  // 예: 0-100ms, HIGH
-    include(softPattern)    // 예: 50-150ms, LIGHT
+    include(strongPattern)  // 100ms, HIGH
+    include(softPattern)    // 100ms, LIGHT
 }
-// 0-100ms는 HIGH로 재생하고(겹치는 구간에서 더 강함), 이어서 100-150ms는 LIGHT로 재생합니다.
+// 0-100ms는 HIGH로 재생하고, 이어서 100-200ms는 LIGHT로 재생합니다.
 ```
 
 ## 예제

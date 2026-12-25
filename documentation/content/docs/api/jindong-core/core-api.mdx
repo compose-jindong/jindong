@@ -211,15 +211,14 @@ val composedPattern = buildHapticPattern {
 }
 ```
 
-If included patterns overlap in time, they are not summed. A single vibration motor
-plays one amplitude at a time, so at each instant the strongest active event wins:
+Each included pattern starts when the previous element ends, so included patterns do not overlap:
 
 ```kotlin
 val composed = buildHapticPattern {
-    include(strongPattern)  // e.g. 0-100ms at HIGH
-    include(softPattern)    // e.g. 50-150ms at LIGHT
+    include(strongPattern)  // 100ms at HIGH
+    include(softPattern)    // 100ms at LIGHT
 }
-// 0-100ms plays at HIGH (it dominates the overlap), then 100-150ms plays at LIGHT.
+// 0-100ms plays at HIGH, then 100-200ms plays at LIGHT.
 ```
 
 ## Examples

@@ -50,7 +50,7 @@ A clip captures its `pattern` at compile time. Because `Jindong` compiles conten
 Jindong(pattern) { Clip(pattern) }
 ```
 
-`HapticPattern` is a data class, so the key comparison is structural: an equal pattern does not re-fire, a different one does.
+Keys are compared with `==`. Two separate `buildHapticPattern` calls produce unequal patterns even when their events are the same, so keep a pattern in a top-level value or in `remember`. A pattern rebuilt on every recomposition fires each time.
 
 <Callout type="warning">
 Do not add a `Jindong(pattern, vararg keys)` overload to skip the `Clip` call. `Jindong(p) { ... }` resolves to the existing `vararg keys` overload with `p` as a key, which compiles but plays the lambda instead of `p`. The `Jindong(pattern) { Clip(pattern) }` idiom is the supported way to embed a value.
@@ -95,7 +95,7 @@ fun SaveButton(saved: Boolean) {
 
 - The pattern is captured when the node is inserted, not on every frame
 - Preceding `Delay` and `Haptic` nodes shift the clip's start time
-- `HapticPattern` equality is structural, which drives key comparison
+- Reuse the same `HapticPattern` instance to avoid replaying an unchanged pattern
 - An empty pattern (`HapticPattern.Empty`) places nothing
 
 ## See Also

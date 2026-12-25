@@ -130,11 +130,11 @@ Jindong을 프로젝트에 추가하세요.
 2. `languages` 배열에 언어 코드를 추가합니다.
 
 ```typescript
-export const i18n = defineI18n({
+export const i18n: I18nConfig = {
   defaultLanguage: "en",
   languages: ["en", "ko"], // 언어 코드를 추가하세요
   hideLocale: "default-locale",
-});
+};
 ```
 
 3. `languageNames`에 언어 이름을 추가합니다.
