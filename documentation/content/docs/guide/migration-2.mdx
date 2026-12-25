@@ -18,7 +18,7 @@ This changes behavior without a compile error, so check these calls:
 | 1.x call | In 2.0 |
 |----------|--------|
 | `Jindong(Unit) { ... }` or no keys, for entry feedback | Never plays. Add `playOnInitialComposition = true`. |
-| `if (visible) Jindong(key) { ... }`, expected to play on appearance | Silent on entry. Add `playOnInitialComposition = true`, or keep `Jindong` in composition and check the condition inside its content. |
+| `if (visible) Jindong(key) { ... }`, expected to play on appearance | Silent on entry. Add `playOnInitialComposition = true`, or keep `Jindong` in composition with the condition as a key: `Jindong(key, visible) { if (visible) { ... } }`. |
 | `Jindong(count) { ... }`, for taps or state changes | Plays on each change, and no longer vibrates when the screen opens. |
 
 To keep the 1.x behavior for a call, set the option explicitly:
