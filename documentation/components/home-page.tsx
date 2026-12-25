@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Code2, Heart, Sparkles, Layers, Zap, Lightbulb, Rocket, Blocks, Activity, Waves } from "lucide-react";
+import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import logo from "@/app/assets/logo.png";
 
 // --- Components ---
 
-function Hero() {
+function Hero({ lang }: { lang: string }) {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 200]);
   const y2 = useTransform(scrollY, [0, 500], [0, -150]);
@@ -82,7 +84,7 @@ function Hero() {
 
           <div className="flex gap-4 mt-4">
             <Link
-              href="/docs/guide/quick-start"
+              href={localizePath("/docs/guide/quick-start", lang)}
               prefetch={true}
               className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-teal-600 px-8 font-medium text-white transition-all hover:bg-teal-500 hover:shadow-[0_0_40px_-10px_rgba(13,148,136,0.6)] dark:bg-teal-500 dark:hover:bg-teal-400"
             >
@@ -92,7 +94,7 @@ function Hero() {
             </Link>
             
             <Link
-              href="/docs/api/jindong-compose/jindong"
+              href={localizePath("/docs/api/jindong-compose/jindong", lang)}
                className="inline-flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 font-medium text-zinc-900 transition-all hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
             >
               API Reference
@@ -209,12 +211,12 @@ function CopyIcon() {
 
 // --- Main Page ---
 
-export function HomePage() {
+export function HomePage({ lang }: { lang: string }) {
   return (
     <main className="min-h-screen bg-white text-zinc-950 dark:bg-black dark:text-zinc-50">
       <header className="fixed top-0 z-50 w-full border-b border-zinc-200 bg-white/50 backdrop-blur-xl dark:border-white/5 dark:bg-black/50">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
+          <Link href={localizePath("/", lang)} className="flex items-center gap-2 font-bold text-xl tracking-tight">
             <Image
               src={logo}
               alt="Jindong"
@@ -224,15 +226,16 @@ export function HomePage() {
             />
             <span>Jindong</span>
           </Link>
-          <nav className="flex items-center gap-6">
-            <Link href="/docs" className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">Docs</Link>
+          <nav className="flex items-center gap-3 sm:gap-6">
+            <Link href={localizePath("/docs", lang)} className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">Docs</Link>
             <Link href="https://github.com/compose-jindong/jindong" className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">GitHub</Link>
+            <LanguageSwitcher opensDown />
             <ThemeToggle />
           </nav>
         </div>
       </header>
 
-      <Hero />
+      <Hero lang={lang} />
       
       <section className="relative z-10 py-24">
         <div className="container mx-auto px-4">
@@ -279,7 +282,7 @@ export function HomePage() {
           </div>
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-3">
             <Link
-              href="/docs/guide/thinking-declarative"
+              href={localizePath("/docs/guide/thinking-declarative", lang)}
               className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
             >
               <div className="mb-4 inline-flex rounded-lg bg-teal-50 p-3 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400">
@@ -293,7 +296,7 @@ export function HomePage() {
               </p>
             </Link>
             <Link
-              href="/docs/guide/quick-start"
+              href={localizePath("/docs/guide/quick-start", lang)}
               className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
             >
               <div className="mb-4 inline-flex rounded-lg bg-lime-50 p-3 text-lime-600 dark:bg-lime-900/20 dark:text-lime-400">
@@ -307,7 +310,7 @@ export function HomePage() {
               </p>
             </Link>
             <Link
-              href="/docs/api/composable-dsl/haptic"
+              href={localizePath("/docs/api/jindong-compose/composable-dsl/haptic", lang)}
               className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
             >
               <div className="mb-4 inline-flex rounded-lg bg-indigo-50 p-3 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">

@@ -2,10 +2,11 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useParams, usePathname } from "next/navigation";
-import { i18n, languageNames } from "@/lib/i18n";
+import { i18n, languageNames, localizePath } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { Globe } from "lucide-react";
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ opensDown = false }: { opensDown?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const params = useParams();
@@ -41,11 +42,7 @@ export function LanguageSwitcher() {
       }
     }
 
-    // Add new locale prefix (or none for default)
-    if (locale === i18n.defaultLanguage) {
-      return `${basePath}${path}`;
-    }
-    return `${basePath}/${locale}${path}`;
+    return `${basePath}${localizePath(path, locale)}`;
   };
 
   // Hide switcher if only one language
@@ -55,13 +52,20 @@ export function LanguageSwitcher() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-2 py-1.5 rounded-md hover:bg-fd-accent text-fd-muted-foreground hover:text-fd-foreground transition-colors"
+        aria-label={languageNames[currentLang] || currentLang}
+        aria-expanded={isOpen}
+        className="flex items-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md hover:bg-fd-accent text-fd-muted-foreground hover:text-fd-foreground transition-colors"
       >
         <Globe className="size-4" />
-        <span className="text-sm">{languageNames[currentLang] || currentLang}</span>
+        <span className={cn("text-sm", opensDown && "hidden sm:inline")}>
+          {languageNames[currentLang] || currentLang}
+        </span>
       </button>
       {isOpen && (
-        <div className="absolute left-0 bottom-full mb-1 bg-fd-popover border rounded-md shadow-lg min-w-[120px] z-50">
+        <div className={cn(
+            "absolute bg-fd-popover border rounded-md shadow-lg min-w-[120px] z-50",
+            opensDown ? "right-0 top-full mt-1" : "left-0 bottom-full mb-1",
+          )}>
           {i18n.languages.map((lang) => (
             <a
               key={lang}

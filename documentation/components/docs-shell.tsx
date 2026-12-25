@@ -1,15 +1,16 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
 import { baseOptions } from "@/app/layout.config";
+import { localizePath } from "@/lib/i18n";
 import { source } from "@/lib/source";
-import { i18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
-export default function Layout({ children }: { children: ReactNode }) {
+export function DocsShell({ lang, children }: { lang: string; children: ReactNode }) {
   return (
     <DocsLayout
-      tree={source.pageTree[i18n.defaultLanguage]}
+      tree={source.pageTree[lang]}
       {...baseOptions}
+      nav={{ ...baseOptions.nav, url: localizePath("/", lang) }}
       sidebar={{ footer: <LanguageSwitcher /> }}
     >
       <div className="relative isolate min-h-screen">
