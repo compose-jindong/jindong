@@ -130,11 +130,11 @@ To enable a new language:
 2. Add the language code to the `languages` array:
 
 ```typescript
-export const i18n = defineI18n({
+export const i18n: I18nConfig = {
   defaultLanguage: "en",
   languages: ["en", "ko"], // Add your language code
   hideLocale: "default-locale",
-});
+};
 ```
 
 3. Add the language name to `languageNames`:

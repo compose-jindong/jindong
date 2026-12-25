@@ -79,4 +79,4 @@ CLAUDE.md
 openspec/
 docs/
 !documentation/content/docs/
-!documentation/app/docs/
+!documentation/app/**/docs/
