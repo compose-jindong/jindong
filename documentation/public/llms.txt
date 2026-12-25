@@ -17,30 +17,38 @@ Jindong provides a declarative DSL for haptic feedback in Compose Multiplatform 
 - [Why Jindong?](https://compose-jindong.github.io/jindong/docs/guide/why-jindong): Explains the motivation for creating Jindong, identifying the problems with imperative platform-specific haptic APIs. It highlights key benefits like readability, state integration, and cross-platform consistency.
 - [Getting Started](https://compose-jindong.github.io/jindong/docs/guide/getting-started): Step-by-step instructions for installing Jindong in your Compose Multiplatform project. Covers Gradle dependency configuration, platform-specific permission requirements (Android), and basic setup.
 - [Quick Start](https://compose-jindong.github.io/jindong/docs/guide/quick-start): A fast-track guide to your first haptic pattern. Shows how to set up the `JindongProvider` and use the `Jindong` composable to trigger simple feedback on button clicks.
+- [The Reactive Contract](https://compose-jindong.github.io/jindong/docs/guide/reactive-contract): Defines when `Jindong` plays and which values it reads. Covers trigger keys, values frozen at compile time, cancellation, and initial playback.
+- [Migrating to 2.0](https://compose-jindong.github.io/jindong/docs/guide/migration-2): Source, ABI, and behavior changes from 1.x.
+- [Android Playback](https://compose-jindong.github.io/jindong/docs/guide/android-playback): How a pattern maps to envelope, primitive, or waveform effects on Android, including limits and approximations.
+- [iOS Playback](https://compose-jindong.github.io/jindong/docs/guide/ios-playback): How a pattern maps to Core Haptics, including device limits and diagnostics.
 
 ### API Reference
 
 #### Core
 
-- [JindongProvider](https://compose-jindong.github.io/jindong/docs/api/core/jindong-provider): The root composable required to use Jindong. It provides the `HapticExecutor` to the component tree, managing the lifecycle of haptic engines on Android and iOS.
-- [Jindong](https://compose-jindong.github.io/jindong/docs/api/core/jindong): The primary entry point for defining haptic patterns. It functions similarly to `LaunchedEffect`, executing the defined pattern whenever its key parameters change.
-- [HapticIntensity](https://compose-jindong.github.io/jindong/docs/api/core/haptic-intensity): A type-safe value class for defining vibration strength. Supports standard presets (`LIGHT`, `MEDIUM`, `STRONG`, `HIGH`) and custom normalized values (`Custom(0.0f..1.0f)`).
-- [JindongScope](https://compose-jindong.github.io/jindong/docs/api/core/jindong-scope): The receiver scope for the `Jindong` content block. It restricts available functions to valid DSL operations like `Haptic`, `Delay`, and `Repeat`.
+- [Core API](https://compose-jindong.github.io/jindong/docs/api/jindong-core/core-api): Build and play patterns without Compose using `buildHapticPattern`, `HapticManager`, `play()`, and `playAsync()`. Includes `transient`, `continuous`, curves, and pattern transforms.
+- [JindongProvider](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong-provider): The root composable required to use Jindong. It provides the `HapticExecutor` to the component tree, managing the lifecycle of haptic engines on Android and iOS.
+- [Jindong](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong): The primary entry point for defining haptic patterns. It plays the pattern when a key changes. `playOnInitialComposition` controls whether it also plays when it enters composition.
+- [HapticIntensity](https://compose-jindong.github.io/jindong/docs/api/jindong-core/haptic-intensity): A type-safe value class for defining vibration strength. Supports standard presets (`LIGHT`, `MEDIUM`, `STRONG`, `HIGH`) and custom normalized values (`Custom(0.0f..1.0f)`).
+- [JindongScope](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong-scope): The receiver scope for the `Jindong` content block. It restricts available functions to valid DSL operations like `Haptic`, `Delay`, and `Repeat`.
 
 #### Composable DSL
 
-- [Haptic](https://compose-jindong.github.io/jindong/docs/api/composable-dsl/haptic): The fundamental atomic operation. Emits a vibration for a specific duration and intensity. It handles platform-specific implementation details (e.g., `VibrationEffect` on Android, `CHHapticEvent` on iOS).
-- [Delay](https://compose-jindong.github.io/jindong/docs/api/composable-dsl/delay): Inserts a pause in the haptic pattern. Essential for creating rhythmic patterns or separating distinct haptic events.
-- [Repeat](https://compose-jindong.github.io/jindong/docs/api/composable-dsl/repeat): A control flow structure to repeat a block of haptic operations a specified number of times. Useful for creating consistent pulsing effects or notifications.
-- [RepeatWithIndex](https://compose-jindong.github.io/jindong/docs/api/composable-dsl/repeat-with-index): Similar to `Repeat`, but provides the current iteration index to the content block. Allows for dynamic patterns like ramping intensity up or down (e.g., fade-in/fade-out).
-- [Sequence](https://compose-jindong.github.io/jindong/docs/api/composable-dsl/sequence): Explicitly groups operations to run sequentially. While all operations in `Jindong` are sequential by default, this can be useful for logical grouping or code organization.
+- [Haptic](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/haptic): The fundamental atomic operation. Emits a vibration for a specific duration and intensity. It handles platform-specific implementation details (e.g., `VibrationEffect` on Android, `CHHapticEvent` on iOS). The same page covers `Transient` (a single impact) and `Continuous` (positive-duration feedback with sharpness and curves).
+- [Delay](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/delay): Inserts a pause in the haptic pattern. Essential for creating rhythmic patterns or separating distinct haptic events.
+- [Repeat](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/repeat): A control flow structure to repeat a block of haptic operations a specified number of times. Useful for creating consistent pulsing effects or notifications.
+- [RepeatWithIndex](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/repeat-with-index): Similar to `Repeat`, but provides the current iteration index to the content block. Allows for dynamic patterns like ramping intensity up or down (e.g., fade-in/fade-out).
+- [Sequence](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/sequence): Explicitly groups operations to run sequentially. While all operations in `Jindong` are sequential by default, this can be useful for logical grouping or code organization.
+- [Parallel](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/parallel): Starts every direct child at the same time. The longest child determines the duration.
+- [Clip](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/composable-dsl/clip): Places a prebuilt `HapticPattern` on the timeline.
 
 ### Contributing
 
 - [Documentation Guide](https://compose-jindong.github.io/jindong/docs/contributing/documentation): Guidelines for contributing to the documentation. Explains the directory structure, MDX usage, and how to verify changes locally.
+- [Translations](https://compose-jindong.github.io/jindong/docs/contributing/translations): How to add or update a translated page.
 
 
 ## Resources
 
 - [GitHub Repository](https://github.com/compose-jindong/jindong): The source code, issue tracker, and release notes.
-- [Maven Central](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong): Artifact details for dependency management.
+- [Maven Central](https://central.sonatype.com/namespace/io.github.compose-jindong): Artifact details for dependency management.

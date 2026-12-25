@@ -307,7 +307,7 @@ export function HomePage() {
               </p>
             </Link>
             <Link
-              href="/docs/api/composable-dsl/haptic"
+              href="/docs/api/jindong-compose/composable-dsl/haptic"
               className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
             >
               <div className="mb-4 inline-flex rounded-lg bg-indigo-50 p-3 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">
