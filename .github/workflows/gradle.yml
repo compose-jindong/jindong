@@ -8,9 +8,9 @@ name: Jindong CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "2.x" ]
   pull_request:
-    branches: [ "main", "feature/**" ]
+    branches: [ "main", "2.x", "feature/**" ]
   workflow_call:
 
 permissions:

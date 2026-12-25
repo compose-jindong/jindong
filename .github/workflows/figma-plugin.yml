@@ -2,13 +2,13 @@ name: Figma Plugin
 
 on:
   push:
-    branches: [main]
+    branches: [main, 2.x]
     paths:
       - 'figma-plugin/**'
       - '.github/workflows/figma-plugin.yml'
       - 'jindong-core/build.gradle.kts'
   pull_request:
-    branches: [main, 'feature/**']
+    branches: [main, 2.x, 'feature/**']
     paths:
       - 'figma-plugin/**'
       - '.github/workflows/figma-plugin.yml'

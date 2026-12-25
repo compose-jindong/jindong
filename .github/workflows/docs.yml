@@ -7,7 +7,7 @@ on:
       - 'documentation/**'
       - '.github/workflows/docs.yml'
   pull_request:
-    branches: [main, 'feature/**']
+    branches: [main, 2.x, 'feature/**']
     paths:
       - 'documentation/**'
       - '.github/workflows/docs.yml'
