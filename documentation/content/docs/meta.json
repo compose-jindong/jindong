@@ -14,6 +14,7 @@
     "api/jindong-compose/composable-dsl/haptic",
     "api/jindong-compose/composable-dsl/delay",
     "api/jindong-compose/composable-dsl/sequence",
+    "api/jindong-compose/composable-dsl/parallel",
     "api/jindong-compose/composable-dsl/repeat",
     "api/jindong-compose/composable-dsl/repeat-with-index",
     "api/jindong-compose/composable-dsl/clip",
