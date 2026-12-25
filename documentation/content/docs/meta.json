@@ -6,6 +6,7 @@
     "...guide",
     "---Core---",
     "api/jindong-core/core-api",
+    "api/jindong-core/pattern-transforms",
     "api/jindong-core/haptic-intensity",
     "---Compose---",
     "api/jindong-compose/jindong",

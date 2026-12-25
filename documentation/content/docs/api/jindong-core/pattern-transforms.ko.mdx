@@ -1,0 +1,110 @@
+---
+title: 패턴 변환
+description: 햅틱 패턴의 세기와 속도를 바꾸고, 뒤집고, 이어 붙이기
+---
+
+# 패턴 변환
+
+<Callout type="info">
+**모듈**: `jindong-core` | **패키지**: `io.github.compose.jindong.core.model`
+</Callout>
+
+`HapticPattern`은 불변 값입니다. 변환 함수는 원본을 그대로 두고 새 패턴을 반환하므로, 기본 패턴 하나로 여러 변형을 만들 수 있습니다.
+
+| 함수 | 결과 |
+|----------|--------|
+| `scaleIntensity(factor)` | 모든 세기에 `factor`를 곱합니다 |
+| `timeStretch(factor)` | 모든 시작 시각과 길이에 `factor`를 곱합니다 |
+| `reversed()` | 타임라인을 뒤집습니다 |
+| `a then b`, `a + b` | `a` 다음에 `b`를 재생합니다 |
+| `repeated(times)` | 패턴을 `times`번 이어서 재생합니다 |
+
+아래 예제는 모두 이 패턴을 사용합니다.
+
+```kotlin
+import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.model.*
+import io.github.compose.jindong.core.ms
+
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)  // 0-60ms
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)  // 140-180ms
+}
+```
+
+## scaleIntensity
+
+```kotlin
+heartbeat.scaleIntensity(0.5f)  // 0.75 → 0.375, 0.5 → 0.25
+heartbeat.scaleIntensity(2f)    // 둘 다 1.0이 됨
+```
+
+결과가 1.0을 넘으면 1.0이 됩니다. 음수를 넘기면 `IllegalArgumentException`이 발생합니다.
+
+## timeStretch
+
+```kotlin
+heartbeat.timeStretch(2f)    // 절반 속도: 0-120ms, 280-360ms
+heartbeat.timeStretch(0.5f)  // 두 배 속도: 0-30ms, 70-90ms
+```
+
+`factor`는 0보다 커야 합니다. 시각은 밀리초 단위로 반올림하므로, 값이 작으면 이벤트가 0ms로 줄어 진동하지 않을 수 있습니다.
+
+## reversed
+
+```kotlin
+heartbeat.reversed()  // 0-40ms는 MEDIUM, 120-180ms는 STRONG
+```
+
+이벤트의 순서가 뒤집힙니다. 각 이벤트의 길이와 세기는 그대로입니다.
+
+## then과 plus
+
+```kotlin
+val fading = heartbeat then heartbeat.scaleIntensity(0.5f)
+val same = heartbeat + heartbeat.scaleIntensity(0.5f)
+// 두 번째 패턴은 180ms에 시작합니다.
+```
+
+## repeated
+
+```kotlin
+heartbeat.repeated(3)  // 0ms, 180ms, 360ms에 시작
+```
+
+`repeated(0)`은 `HapticPattern.Empty`를 반환합니다. 음수를 넘기면 `IllegalArgumentException`이 발생합니다.
+
+## 패턴 사이에 간격 두기
+
+패턴은 마지막 진동에서 끝납니다. `then`과 `repeated`는 패턴 끝에 있는 `delay`를 유지하지 않으므로, 다음 패턴이 바로 시작됩니다.
+
+간격을 두려면 빌더에서 패턴을 조합하세요.
+
+```kotlin
+val spaced = buildHapticPattern {
+    repeat(3) {
+        include(heartbeat)
+        delay(200.ms)
+    }
+}
+// 0ms, 380ms, 760ms에 시작합니다.
+```
+
+## 변환한 패턴 재생하기
+
+Core API에서는 결과에 `play()`를 호출합니다. Compose에서는 `Clip`으로 배치하고, 패턴의 모양을 정하는 값을 키로 넘깁니다.
+
+```kotlin
+Jindong(speed) {
+    Clip(heartbeat.timeStretch(1f / speed))
+}
+```
+
+`speed`가 바뀌면 패턴을 새로 만들어 재생합니다. 키의 동작은 [반응형 계약](/docs/guide/reactive-contract)에서 설명합니다.
+
+## 함께 보기
+
+- [Core API](/docs/api/jindong-core/core-api)
+- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
+- [HapticIntensity](/docs/api/jindong-core/haptic-intensity)
