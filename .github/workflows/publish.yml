@@ -42,7 +42,7 @@ jobs:
     name: Release build and publish
     needs: verify
     runs-on: macOS-latest
-    # The plugin waits up to 60 minutes for Maven Central after the upload.
+    # Includes up to 60 minutes of waiting for Maven Central (SONATYPE_CLOSE_TIMEOUT_SECONDS).
     timeout-minutes: 120
     steps:
       - name: Check out code
