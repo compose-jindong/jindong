@@ -40,7 +40,7 @@ class JindongReactiveTest :
         setContent {
           val count by countState
           CompositionLocalProvider(LocalHapticExecutor provides recorder) {
-            Jindong(count) {
+            Jindong(count, playOnInitialComposition = true) {
               RepeatWithIndex(count) {
                 Haptic(50.ms)
               }

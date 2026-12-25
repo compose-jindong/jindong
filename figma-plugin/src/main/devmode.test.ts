@@ -56,7 +56,7 @@ describe("Dev Mode codegen", () => {
     writeLink(button, { schema: 1, cardId: "9:1", trigger: "enter" });
     const results = await generate({ node: button, language: "jindong" });
     expect(results.map((r) => r.title)).toEqual(["Haptic", "Pattern", "Setup"]);
-    expect(results[0].code).toContain("Jindong(Unit) {\n    Clip(SuccessHaptic)\n}");
+    expect(results[0].code).toContain("Jindong(Unit, playOnInitialComposition = true) {\n    Clip(SuccessHaptic)\n}");
   });
 
   test("the tap counter is named after the linked layer", async () => {

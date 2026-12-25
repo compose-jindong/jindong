@@ -28,7 +28,7 @@ internal fun TapTriggerGolden() {
 internal fun EnterTriggerGolden() {
     // Call inside JindongProvider { ... }
     // Plays when this screen enters the composition
-    Jindong(Unit) {
+    Jindong(Unit, playOnInitialComposition = true) {
         Clip(TriggerGoldenHaptic)
     }
 }

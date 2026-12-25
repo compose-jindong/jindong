@@ -38,7 +38,7 @@ import kotlinx.coroutines.test.runTest
 
 class JindongInitialPlaybackTest :
   FunSpec({
-    test("a Boolean key preserves initial playback and plays on changes in either direction") {
+    test("a Boolean key stays silent on entry and plays on changes in either direction") {
       runComposeUiTest {
         val recorder = RecordingHapticExecutor()
         val trigger = mutableStateOf(false)
@@ -49,13 +49,13 @@ class JindongInitialPlaybackTest :
         }
 
         waitForIdle()
-        recorder.executedPatterns.size shouldBe 1
+        recorder.executedPatterns.size shouldBe 0
         trigger.value = true
         waitForIdle()
-        recorder.executedPatterns.size shouldBe 2
+        recorder.executedPatterns.size shouldBe 1
         trigger.value = false
         waitForIdle()
-        recorder.executedPatterns.size shouldBe 3
+        recorder.executedPatterns.size shouldBe 2
       }
     }
 
@@ -89,7 +89,7 @@ class JindongInitialPlaybackTest :
             }
 
             waitForIdle()
-            recorder.executedPatterns.size shouldBe if (playInitially == false) 0 else 1
+            recorder.executedPatterns.size shouldBe 0
           }
         }
       }
@@ -197,7 +197,7 @@ class JindongInitialPlaybackTest :
             }
           }
 
-          val initialCount = if (playInitially == false) 0 else 1
+          val initialCount = if (playInitially == true) 1 else 0
           waitForIdle()
           recorder.executedPatterns.size shouldBe initialCount
           trigger.value = 1

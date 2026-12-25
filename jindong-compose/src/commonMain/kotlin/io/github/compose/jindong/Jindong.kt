@@ -30,8 +30,8 @@ import kotlin.coroutines.EmptyCoroutineContext
 /**
  * Composable that compiles the haptic pattern in [content] and plays it when [keys] change.
  *
- * Like [LaunchedEffect], playback starts on first entry and a change to any key recompiles and
- * plays the pattern, cancelling the previous playback. The reactive behavior follows three rules.
+ * Entering composition does not play. A change to any key recompiles and plays the pattern,
+ * cancelling the previous playback. The reactive behavior follows three rules.
  *
  * 1. Values read inside [content] are frozen at compile time. The pattern is compiled once per key
  *    change through a single-shot composition that never recomposes (see [compilePattern]), so a
@@ -49,7 +49,7 @@ import kotlin.coroutines.EmptyCoroutineContext
  * ```
  * var count by remember { mutableStateOf(0) }
  *
- * Jindong(count, playOnInitialComposition = false) {
+ * Jindong(count) {
  *     Haptic(100.ms)
  *     Haptic(50.ms, intensity = HapticIntensity.STRONG)
  * }
@@ -66,18 +66,18 @@ import kotlin.coroutines.EmptyCoroutineContext
  * Jindong(pattern) { Clip(pattern) }
  * ```
  *
- * Initial playback remains enabled for compatibility. To wait for the first key change, use
- * `playOnInitialComposition = false`, as in the counter example above. Keys detect value changes,
- * not truth: both `false` to `true` and `true` to `false` trigger playback.
+ * To also play on entry, use `playOnInitialComposition = true`. Without it, constant or absent keys
+ * never play. Keys detect value changes, not truth: both `false` to `true` and `true` to `false`
+ * trigger playback.
  *
- * @param keys Keys that trigger re-execution when changed (like [LaunchedEffect])
+ * @param keys Keys that trigger playback when changed
  * @param content DSL block defining the haptic pattern
  */
 @Composable
 fun Jindong(
   vararg keys: Any?,
   content: @Composable JindongScope.() -> Unit,
-) = Jindong(*keys, playOnInitialComposition = true, content = content)
+) = Jindong(*keys, playOnInitialComposition = false, content = content)
 
 /**
  * Compiles [content] and plays it when [keys] change, with an explicit initial playback policy.

@@ -136,7 +136,7 @@ export function hapticCodeParts(
         body: [
           "// Call inside JindongProvider { ... }",
           "// Plays when this screen enters the composition",
-          "Jindong(Unit) {",
+          "Jindong(Unit, playOnInitialComposition = true) {",
           clip,
           "}",
         ].join("\n"),

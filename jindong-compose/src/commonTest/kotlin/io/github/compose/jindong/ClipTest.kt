@@ -71,7 +71,7 @@ class ClipTest :
         setContent {
           val pattern by patternState
           CompositionLocalProvider(LocalHapticExecutor provides recorder) {
-            Jindong(pattern) {
+            Jindong(pattern, playOnInitialComposition = true) {
               Clip(pattern)
             }
           }
