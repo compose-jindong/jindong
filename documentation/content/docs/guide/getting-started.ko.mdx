@@ -33,11 +33,12 @@ jindong-compose ──depends on──▶ jindong-core
 | 플랫폼 | 최소 버전 |
 |----------|-----------------|
 | Android | API 26 |
-| iOS | iOS 13 |
+| iOS | iOS 15 |
 
 ### 프로젝트 요구 사항
 
-- Kotlin 2.0 이상
+- iOS 타깃이 있는 Kotlin Multiplatform 프로젝트: Kotlin 2.4.0 이상
+- Android 전용 프로젝트: Kotlin 2.3.0 이상
 - Compose Multiplatform(`jindong-compose`를 쓰는 경우)
 
 ## 설치
@@ -111,7 +112,7 @@ kotlin {
 
 ### iOS
 
-추가 설정이 필요 없습니다. Core Haptics는 iOS 13 이상에서 사용할 수 있습니다.
+추가 설정이 필요 없습니다. 앱의 배포 타깃을 iOS 15 이상으로 설정하세요.
 
 <Callout type="warn">
 모든 iOS 기기가 햅틱 피드백을 지원하지는 않습니다. Jindong은 햅틱을 지원하지 않는 기기에서도 문제없이 동작합니다.
@@ -221,7 +222,7 @@ fun HapticTest() {
 
 - 실제 기기에서 테스트하세요.
   + 시뮬레이터는 햅틱을 지원하지 않습니다.
-- 배포 타깃이 iOS 13 이상인지 확인하세요.
+- 배포 타깃이 iOS 15 이상인지 확인하세요.
 - 일부 오래된 기기에는 햅틱 하드웨어가 없습니다.
 
 ### 컴파일 오류가 날 때

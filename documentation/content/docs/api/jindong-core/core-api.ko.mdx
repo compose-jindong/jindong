@@ -54,6 +54,58 @@ val alertPattern = buildHapticPattern {
 }
 ```
 
+## transient, continuous 피드백, 곡선
+
+공통 DSL은 고정된 세기와 sharpness, 그리고 세기와 sharpness의 선형 곡선을 지원합니다.
+
+```kotlin
+val rise = hapticCurve {
+    point(0.ms, 0f)
+    point(80.ms, 0.8f)
+    point(300.ms, 0f)
+}
+val feedback = buildHapticPattern {
+    repeat(3) {
+        transient(HapticIntensity.STRONG, sharpness = 0.9f)
+        delay(80.ms)
+    }
+    continuous(300.ms, intensityCurve = rise, sharpness = 0.6f)
+}
+```
+
+이 패턴은 0ms, 80ms, 160ms에 타격이 있고, 이어서 240ms부터 540ms까지 continuous 피드백이 이어집니다.
+transient는 논리 타임라인을 진행시키지 않습니다. 실제 펄스 길이는 백엔드에 따라 다릅니다.
+continuous 피드백에는 양수 길이가 필요합니다. sharpness는 원하는 질감을 정규화한 값이며, Hz 단위의 주파수가 아닙니다.
+
+곡선은 대응하는 고정 값을 대체합니다. 제어점은 이벤트 시작을 기준으로 한 시각과 `0..1` 범위의 절댓값을 사용합니다.
+곡선 값과 sharpness는 유한해야 합니다. 곡선에는 점이 두 개 이상 필요하며, 0ms에서 시작해 이벤트 길이에서 끝나야 합니다.
+반올림한 점의 시각은 계속 증가해야 합니다. 패턴마다 이벤트는 최대 10,000개, 제어점은 최대 100,000개까지 허용합니다.
+
+곡선과 이벤트는 불변 값입니다. `include`, 반복, `then`, `Clip`은 그 속성을 보존합니다.
+`scaleIntensity`는 세기 곡선에 배율을 적용하고 범위 안으로 보정합니다. `timeStretch`는 곡선의 절대 시각을 조정하며, 반올림 후 겹치는 점이 있으면 거부합니다.
+`reversed`는 이벤트 안의 곡선도 뒤집습니다.
+
+## 패턴 길이
+
+`HapticPattern.durationMs`에는 끝의 무진동 구간이 포함됩니다. 빌더는 전체 길이를 넘기고, `include`와 변환 함수는 그 길이를 보존합니다.
+delay만 있는 패턴은 이벤트가 없어도 길이가 양수일 수 있습니다.
+
+```kotlin
+val tick = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+}
+check(tick.durationMs == 100L)
+val sameEventsWithMoreSilence = tick.copy(durationMs = 150L)
+```
+
+동등성 비교에는 이벤트와 길이가 포함됩니다. 이벤트만으로 만들면 가장 늦게 끝나는 이벤트의 종료 시각이 기본 길이입니다.
+끝에 무진동 구간이 있는 타임라인을 만들 때는 `HapticPattern(events, durationMs = ...)`로 길이를 넘기세요.
+
+길이 입력은 유한하고 음수가 아니어야 합니다. 가장 가까운 밀리초로 반올림하며, 0.5밀리초는 올립니다.
+공통 변환 함수 `Duration.toHapticMilliseconds()`가 이 규칙을 적용합니다. 진동은 최소 1ms여야 하고, 0 delay는 허용합니다.
+소스와 ABI 변경은 [2.0으로 마이그레이션](/docs/guide/migration-2)을 참고하세요.
+
 ## 패턴 실행하기
 
 ### 일시 중단 함수(권장)
@@ -150,8 +202,30 @@ HapticManager.initialize(applicationContext)
 ```kotlin
 haptic(duration: Duration)
 haptic(duration: Duration, intensity: HapticIntensity)
-haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
+haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?) // 기존 방식
 ```
+
+`IosHapticParameters`는 사용이 중단(deprecated)되었습니다. sharpness를 지정하려면 `continuous`를 사용하세요.
+
+### transient와 continuous
+
+```kotlin
+fun transient(
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+)
+
+fun continuous(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+    intensityCurve: HapticCurve? = null,
+    sharpnessCurve: HapticCurve? = null,
+)
+```
+
+재사용할 곡선은 `io.github.compose.jindong.core.dsl`의 `hapticCurve { point(time: Duration, value: Float) }`로 만듭니다.
+직접 생성하려면 `io.github.compose.jindong.core.model`의 `HapticCurve`와 `HapticControlPoint`를 사용할 수도 있습니다.
 
 ### delay
 

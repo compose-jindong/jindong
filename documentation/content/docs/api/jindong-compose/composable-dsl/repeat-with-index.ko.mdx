@@ -25,7 +25,7 @@ fun JindongScope.RepeatWithIndex(
 
 | 파라미터 | 타입 | 설명 |
 |-----------|------|-------------|
-| `count` | `Int` | 반복 횟수 |
+| `count` | `Int` | 반복 횟수(0~10,000) |
 | `content` | `@Composable JindongScope.(index: Int) -> Unit` | 0부터 시작하는 인덱스를 받는 패턴 |
 
 ## 설명
@@ -167,7 +167,8 @@ RepeatWithIndex(5) { i -> Haptic((50 + i * 10).ms) }
 
 - 인덱스는 0부터 시작합니다(0~count-1).
 - 반복마다 별도의 노드를 만듭니다.
-- `count`가 0 이하이면 아무것도 출력하지 않습니다.
+- `count`가 0이면 아무것도 출력하지 않습니다.
+- `count`가 음수이거나 10,000을 넘으면 `IllegalArgumentException`이 발생합니다.
 - 인덱스는 content 블록 안의 어떤 식에서도 쓸 수 있습니다.
 
 ## 함께 보기

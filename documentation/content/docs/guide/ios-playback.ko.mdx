@@ -1,0 +1,27 @@
+---
+title: iOS 재생
+description: Core Haptics 이벤트, 독립적인 곡선, 재생 완료
+---
+
+iOS executor는 공통 `transient`와 `continuous` 이벤트를 Core Haptics로 재생합니다. 애플리케이션은 Android와 같은 Kotlin 패턴을 사용합니다.
+
+곡선을 넘기면 대응하는 고정 값을 대체합니다. 세기 곡선은 기본 세기 1에 곱하는 제어를 사용하고, sharpness 곡선은 기본 sharpness 0에 더하는 제어를 사용합니다. 곡선이 있는 이벤트는 저마다 별도의 플레이어를 쓰므로 다른 이벤트를 바꾸지 않습니다. 값이 일정한 이벤트는 플레이어 하나를 공유합니다.
+
+공통 엔진 시작 시각을 정하기 전에 플레이어를 먼저 만듭니다. 플레이어는 그 시계를 기준으로 10ms 뒤에 시작하며, 이 예약 여유 시간을 진단 정보에 보고합니다. 30초를 넘는 continuous 이벤트는 작성한 타임라인을 옮기지 않고 나눕니다. 나눈 경계에서 진동이 다시 시작될 수 있다는 점도 진단 정보에 보고합니다.
+
+세션은 모든 네이티브 플레이어가 완료되고, 끝의 무진동 구간을 포함한 논리 타임라인이 끝날 때까지 유지됩니다. 마지막 transient는 논리 길이가 0이어도 끝까지 재생됩니다. 정상적으로 완료되면 콜백을 분리합니다. 취소, 교체, 엔진 재설정, 해제가 일어나면 세션이 소유한 모든 플레이어를 중지하며, 이전 콜백은 새 세션에 영향을 줄 수 없습니다. 중단된 UI 피드백은 자동으로 다시 재생하지 않습니다.
+
+```kotlin
+val diagnostics = rememberHapticPlaybackDiagnostics(pattern)
+// diagnostics.backend, capabilities, approximations, logicalDurationMs,
+// estimatedNativeDurationMs, unsupportedReason
+
+Jindong(trigger) {
+    Clip(pattern)
+}
+```
+
+네이티브 재생이 실패하면 `Jindong`은 햅틱을 건너뛰므로 UI가 크래시하지 않습니다. 원인을 찾으려면 `playAsync()`를 호출하고 `HapticHandle.failure`를 확인하세요. 시작할 때의 실패와 재생 중의 실패를 모두 보고합니다. `play()`처럼 일시 중단하는 재생은 같은 실패를 예외로 던집니다.
+재설정이나 중지 콜백 도중 플레이어 취소나 엔진 해제가 실패해도 같은 경로로 전달됩니다. 정리가 끝난 뒤에 기다리던 호출자가 재개됩니다.
+재생과 정리가 모두 실패하면 재생 오류가 주 오류로 남고, 정리 오류는 억제된 예외(suppressed exception)로 보존됩니다.
+지원하지 않는 기기에서는 지원하지 않는다는 계획이 만들어집니다. 시뮬레이터의 계획·어댑터·콜백 테스트는 예약과 소유권을 검증합니다. 실제 촉감을 평가하려면 iPhone이 필요합니다.

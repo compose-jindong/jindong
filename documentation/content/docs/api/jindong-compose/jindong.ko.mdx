@@ -33,24 +33,22 @@ fun Jindong(
 | 파라미터 | 타입 | 설명 |
 |-----------|------|-------------|
 | `keys` | `vararg Any?` | 바뀌면 다시 실행하는 키 |
-| `playOnInitialComposition` | `Boolean` | 두 번째 오버로드에서 첫 재생 여부를 명시합니다. 생략하면 `true`로 동작합니다. |
+| `playOnInitialComposition` | `Boolean` | 두 번째 오버로드에서 첫 재생 여부를 명시합니다. 생략하면 `false`로 동작합니다. |
 | `content` | `@Composable JindongScope.() -> Unit` | 햅틱 패턴을 정의하는 DSL 블록 |
 
 ## 설명
 
-두 오버로드 모두 `Jindong`이 컴포지션에 진입할 때와 키가 바뀔 때 content를 컴파일합니다. 호환성을 위해 진입할 때 재생하는 동작은 기본으로 켜져 있습니다.
-
-사용자 입력 전에 진동하지 않게 하려면 첫 재생을 명시적으로 끄세요.
+두 오버로드 모두 `Jindong`이 컴포지션에 진입할 때와 키가 바뀔 때 content를 컴파일합니다. 기본적으로 키가 바뀔 때만 재생하고, 컴포지션에 진입할 때는 재생하지 않습니다.
 
 ```kotlin
-Jindong(trigger, playOnInitialComposition = false) {
+Jindong(trigger) {
     Haptic(100.ms)
 }
 ```
 
-이후 키가 바뀌면 현재 content를 컴파일해 한 번 재생합니다. 이 옵션만 바꾸면 컴파일도 재생도 하지 않습니다. 컴포지션에서 벗어났다가 다시 진입하면 첫 재생 정책이 다시 적용됩니다.
+키가 바뀔 때마다 현재 content를 컴파일해 한 번 재생합니다. 진입할 때도 재생하려면 `playOnInitialComposition = true`를 지정하세요. 이 옵션만 바꾸면 컴파일도 재생도 하지 않습니다. 컴포지션에서 벗어났다가 다시 진입하면 첫 재생 정책이 다시 적용됩니다.
 
-키가 바뀌면 `LaunchedEffect`처럼 재생을 취소하고 다시 시작합니다. `Jindong(Unit)`을 포함한 기존 호출은 진입할 때 재생하는 동작을 유지합니다.
+키가 바뀌면 `LaunchedEffect`처럼 재생을 취소하고 다시 시작합니다. `LaunchedEffect`와 달리 `Jindong`은 기본적으로 첫 진입을 건너뜁니다.
 
 키는 Boolean 조건이 아니라 값의 변화를 감지합니다. Boolean 키는 `false → true`와 `true → false`에서 모두 실행됩니다. 한쪽 상태에서만 햅틱을 울려야 한다면 content 블록 안에 조건을 넣으세요.
 
@@ -59,8 +57,8 @@ Jindong(trigger, playOnInitialComposition = false) {
 ```kotlin
 var count by remember { mutableStateOf(0) }
 
-// 진입할 때는 재생하지 않고 count가 바뀌면 실행
-Jindong(count, playOnInitialComposition = false) {
+// count가 바뀌면 실행
+Jindong(count) {
     Haptic(100.ms)
 }
 ```
@@ -75,13 +73,13 @@ Jindong(key1, key2) {
 
 ### 진입할 때 바로 실행하기
 
-컴포저블이 컴포지션에 진입할 때 한 번 재생하려면 상수 키를 사용합니다.
+컴포저블이 컴포지션에 진입할 때 한 번 재생하려면 상수 키와 `playOnInitialComposition = true`를 함께 사용합니다.
 
 ```kotlin
 @Composable
 fun WelcomeScreen() {
     // 화면이 나타날 때 한 번 실행
-    Jindong(Unit) {
+    Jindong(Unit, playOnInitialComposition = true) {
         Haptic(100.ms, HapticIntensity.MEDIUM)
     }
 
@@ -94,7 +92,7 @@ fun WelcomeScreen() {
 - 처음 인사하는 햅틱
 - 한 번만 울리는 알림
 
-`playOnInitialComposition = false`일 때 `Jindong(Unit)`이나 키 없는 호출은 키가 바뀌지 않으므로 재생되지 않습니다.
+이 옵션이 없으면 `Jindong(Unit)`이나 키 없는 호출은 키가 바뀌지 않으므로 재생되지 않습니다.
 
 ### 패턴 컴파일
 
@@ -125,7 +123,7 @@ Jindong(pattern) { Clip(pattern) }
 fun BasicHaptic() {
     var trigger by remember { mutableStateOf(0) }
 
-    Jindong(trigger, playOnInitialComposition = false) {
+    Jindong(trigger) {
         Haptic(100.ms)
     }
 
@@ -213,7 +211,7 @@ Provider가 없으면 `LocalHapticExecutor.current`에서 오류가 발생합니
 
 ## 참고 사항
 
-- 키는 `LaunchedEffect`의 키와 똑같이 동작합니다.
+- 키는 `LaunchedEffect`의 키처럼 비교하지만, 기본적으로 진입할 때는 재생하지 않습니다.
 - 패턴은 비동기로 실행됩니다.
 - content 블록은 키가 바뀔 때마다 한 번 컴파일됩니다.
 - 플랫폼별 실행은 자동으로 처리됩니다.

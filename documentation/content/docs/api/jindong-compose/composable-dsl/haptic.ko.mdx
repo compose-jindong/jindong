@@ -1,6 +1,6 @@
 ---
 title: Haptic
-description: 진동 이벤트를 만드는 DSL 함수
+description: 길이가 정해진 진동, transient 타격, continuous 햅틱 곡선
 ---
 
 # Haptic
@@ -124,6 +124,53 @@ Jindong(trigger) {
     }
 }
 ```
+
+## Transient와 Continuous
+
+다음 Compose 함수로 공통 이벤트 모델을 사용할 수 있습니다.
+
+```kotlin
+@Composable
+fun JindongScope.Transient(
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+)
+
+@Composable
+fun JindongScope.Continuous(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+    intensityCurve: HapticCurve? = null,
+    sharpnessCurve: HapticCurve? = null,
+)
+```
+
+두 함수 모두 `io.github.compose.jindong.dsl`에 있습니다. 함께 쓸 곡선은 `io.github.compose.jindong.core.dsl.hapticCurve`로 만듭니다.
+
+```kotlin
+val rise = hapticCurve {
+    point(0.ms, 0f)
+    point(80.ms, 0.8f)
+    point(300.ms, 0f)
+}
+Jindong(trigger) {
+    Repeat(3) {
+        Transient(HapticIntensity.STRONG, sharpness = 0.9f)
+        Delay(80.ms)
+    }
+    Continuous(300.ms, intensityCurve = rise, sharpness = 0.6f)
+}
+```
+
+transient의 논리 길이는 0입니다. 타격 사이를 떨어뜨리려면 `Delay`를 사용하세요.
+continuous 이벤트에는 양수 길이가 필요합니다. 곡선은 대응하는 고정 값을 대체하며, 이벤트 길이에서 끝나야 합니다.
+sharpness와 곡선의 값은 유한하고 `0..1` 안에 있어야 합니다.
+Core DSL도 같은 검증을 적용하고 같은 컴파일 결과를 만듭니다.
+
+`Haptic`, `Clip`과 마찬가지로 값은 패턴을 컴파일할 때 고정됩니다.
+값이 바뀔 때 패턴도 갱신해야 한다면 `Jindong`의 키에 그 값을 넣으세요.
+곡선과 호환성 규칙은 [2.0으로 마이그레이션](/docs/guide/migration-2)을 참고하세요.
 
 ## 플랫폼별 동작
 

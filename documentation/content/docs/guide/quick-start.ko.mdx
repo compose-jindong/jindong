@@ -24,7 +24,7 @@ fun App() {
 
     JindongProvider {
         // count가 바뀌면 햅틱 실행
-        Jindong(count, playOnInitialComposition = false) {
+        Jindong(count) {
             Haptic(100.ms)
         }
 
@@ -37,7 +37,7 @@ fun App() {
 
 이게 전부입니다! 버튼을 누를 때마다 100ms 동안 햅틱이 울립니다.
 
-`false`를 명시하면 화면에 진입할 때 재생하지 않습니다. 이 옵션을 생략하면 `Jindong`은 기존 동작대로 키가 바뀔 때뿐 아니라 진입할 때도 재생합니다.
+화면이 처음 나타날 때는 아무것도 재생하지 않습니다. `Jindong`은 키가 바뀔 때까지 기다립니다.
 
 ## 기본 개념 이해하기
 
@@ -62,7 +62,7 @@ Jindong(key1, key2, ...) {
 ```
 
 - `LaunchedEffect`처럼 키가 바뀌면 재생을 취소하고 다시 시작합니다.
-- 기본적으로 진입할 때 재생합니다. 입력을 기다리려면 `playOnInitialComposition = false`를 사용하세요.
+- 기본적으로 진입할 때는 재생하지 않습니다. 진입할 때도 재생하려면 `playOnInitialComposition = true`를 사용하세요.
 - 키가 하나라도 바뀌면 실행합니다.
 - content 블록에서 패턴을 정의합니다.
 
@@ -133,13 +133,13 @@ Jindong(trigger) {
 
 ### 화면 진입 피드백
 
-화면에 진입할 때 햅틱을 재생하려면 상수 키를 사용합니다.
+화면에 진입할 때 햅틱을 재생하려면 상수 키와 `playOnInitialComposition = true`를 함께 사용합니다.
 
 ```kotlin
 @Composable
 fun WelcomeScreen() {
     // 화면이 나타날 때 한 번 실행
-    Jindong(Unit) {
+    Jindong(Unit, playOnInitialComposition = true) {
         Haptic(100.ms, HapticIntensity.MEDIUM)
     }
 
@@ -154,7 +154,7 @@ fun WelcomeScreen() {
 fun TapButton() {
     var taps by remember { mutableStateOf(0) }
 
-    Jindong(taps, playOnInitialComposition = false) {
+    Jindong(taps) {
         Haptic(50.ms, HapticIntensity.LIGHT)
     }
 
@@ -236,10 +236,10 @@ fun HeartbeatHaptic(trigger: Int) {
 
 | 패턴 | 키 | 코드 |
 |---------|-----|------|
-| 화면 진입 | `Jindong(Unit)` | `Haptic(100.ms)` |
-| 한 번 탭 | `Jindong(count, playOnInitialComposition = false)` | `Haptic(50.ms)` |
-| 두 번 탭 | `Jindong(count, playOnInitialComposition = false)` | `Repeat(2) { Haptic(40.ms); Delay(40.ms) }` |
-| 길게 누르기 | `Jindong(count, playOnInitialComposition = false)` | `Haptic(200.ms, HapticIntensity.MEDIUM)` |
+| 화면 진입 | `Jindong(Unit, playOnInitialComposition = true)` | `Haptic(100.ms)` |
+| 한 번 탭 | `Jindong(count)` | `Haptic(50.ms)` |
+| 두 번 탭 | `Jindong(count)` | `Repeat(2) { Haptic(40.ms); Delay(40.ms) }` |
+| 길게 누르기 | `Jindong(count)` | `Haptic(200.ms, HapticIntensity.MEDIUM)` |
 | 성공 | `Jindong(success)` | `if (success) { Haptic(50.ms); Delay(50.ms); Haptic(100.ms) }` |
 | 오류 | `Jindong(error)` | `if (error) { Repeat(3) { Haptic(80.ms); Delay(50.ms) } }` |
 
