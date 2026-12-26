@@ -76,6 +76,14 @@ class IosEngineIdleTest :
       fixture.executor.release()
     }
 
+    test("a pattern of the longest possible duration does not overflow the idle delay") {
+      val fixture = IdleFixture()
+      val silence = ScheduledHapticEvent(Long.MAX_VALUE - 1, 1L, HapticIntensity.Custom(0f))
+      fixture.executor.executeAsync(HapticPattern(pulse().events + silence))
+      fixture.timers.last().first shouldBe Long.MAX_VALUE
+      fixture.executor.release()
+    }
+
     test("cancelling a long playback starts the idle delay at once") {
       val fixture = IdleFixture()
       fixture.executor.executeAsync(pulse(durationMs = 20_000L)).cancel()

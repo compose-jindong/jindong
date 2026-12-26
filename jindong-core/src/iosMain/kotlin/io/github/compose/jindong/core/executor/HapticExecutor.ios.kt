@@ -109,7 +109,7 @@ internal class DefaultIosHapticExecutor(
   private fun stopEngineWhenIdle(busyMs: Long = 0L) {
     val idleEngine = engine ?: return
     val use = ++lastEngineUse
-    scheduleIdleStop(busyMs + ENGINE_IDLE_STOP_DELAY_MS) {
+    scheduleIdleStop(busyMs.coerceAtMost(Long.MAX_VALUE - ENGINE_IDLE_STOP_DELAY_MS) + ENGINE_IDLE_STOP_DELAY_MS) {
       sessions.withLock {
         if (use == lastEngineUse && engine === idleEngine) {
           engine = null
