@@ -34,12 +34,18 @@ interface HapticHandle {
    *
    * Android completion is estimated from the selected native playback duration. Core Haptics
    * waits for every advanced player to finish, including the hardware-defined transient pulse.
+   * On iOS this is also `true` while the haptic engine starts, before the vibration begins.
    * Both platforms preserve trailing logical silence. Native scheduling may introduce jitter.
    * [cancel] flips this to `false` immediately; an empty or unsupported pattern ends immediately.
    */
   val isActive: Boolean
 
-  /** Native start, playback, or completion cleanup failure, retained after cancellation; null on success. */
+  /**
+   * Native start, playback, or completion cleanup failure, retained after cancellation; null on success.
+   *
+   * On iOS the haptic engine starts in the background, so its start failure can appear after
+   * [HapticExecutor.executeAsync] returns.
+   */
   val failure: Throwable?
     get() = null
 }

@@ -328,7 +328,7 @@ private class IosFixture(clock: TestTimeSource = TestTimeSource()) {
   val callbacks = mutableListOf<() -> Unit>()
   val driver = FakeIosDriver()
   val engine: FakeIosEngine get() = driver.engines.first()
-  val executor = DefaultIosHapticExecutor(clock, driver) { callbacks += it }
+  val executor = DefaultIosHapticExecutor(clock, driver, enqueueCallback = { callbacks += it }, enqueueEngineStart = { it() })
   init {
     driver.engines += FakeIosEngine()
   }
