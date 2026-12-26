@@ -55,7 +55,7 @@ import io.github.compose.jindong.sample.theme.JindongTheme
 
 /**
  * Home / Device Capability hub (handoff 00). Reads live [rememberHapticCapabilities] into three
- * badges, then lists the seven feature modules. When the device lacks amplitude control on Android,
+ * badges, then lists the feature modules. When the device lacks amplitude control on Android,
  * modules 02 and 05 carry a warn caption because their intensity steps will feel identical.
  */
 @Composable
