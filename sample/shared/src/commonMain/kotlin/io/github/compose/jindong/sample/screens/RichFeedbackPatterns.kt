@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.sample.screens
 
+import io.github.compose.jindong.core.HapticPresets
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.dsl.hapticCurve
 import io.github.compose.jindong.core.model.HapticIntensity
@@ -66,4 +67,13 @@ internal val richFeedbackPresets: List<RichFeedbackPreset> = listOf(
   RichFeedbackPreset("Correct", correctFeedback),
   RichFeedbackPreset("Celebration", celebrationFeedback),
   RichFeedbackPreset("Error", errorFeedback),
+)
+
+internal val semanticPresets: List<RichFeedbackPreset> = listOf(
+  RichFeedbackPreset("Success", HapticPresets.Success),
+  RichFeedbackPreset("Warning", HapticPresets.Warning),
+  RichFeedbackPreset("Error", HapticPresets.Error),
+  RichFeedbackPreset("Selection", HapticPresets.Selection),
+  RichFeedbackPreset("Light impact", HapticPresets.LightImpact),
+  RichFeedbackPreset("Heavy impact", HapticPresets.HeavyImpact),
 )
