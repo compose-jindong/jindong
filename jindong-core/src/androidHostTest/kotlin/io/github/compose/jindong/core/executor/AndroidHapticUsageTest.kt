@@ -21,6 +21,7 @@ import android.os.Build
 import android.os.VibrationAttributes
 import android.os.Vibrator
 import androidx.test.core.app.ApplicationProvider
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.HapticManager
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.ms
@@ -96,6 +97,15 @@ class AndroidHapticUsageTest {
     } shouldBe expected
   }
 
+  @OptIn(ExperimentalJindongApi::class)
+  @Test
+  fun `the realtime player uses the usage of its executor`() {
+    val executor = createHapticExecutor(context, HapticUsage.Alarm)
+    executor.createPlayer().start(0.5f)
+    lastVibration() shouldBe expected.getValue(HapticUsage.Alarm)
+    executor.release()
+  }
+
   @Test
   fun `manager usage set before the first haptic applies and survives release`() {
     HapticManager.setUsage(HapticUsage.Alarm)
@@ -147,7 +157,7 @@ class AndroidHapticUsageTest {
 
   /** The `VibrationAttributes` usage on API 33 and later, otherwise the `AudioAttributes` usage. */
   private fun lastVibration(): Int {
-    vibrator.pattern.isNotEmpty() shouldBe true
+    (vibrator.milliseconds > 0 || vibrator.pattern?.isNotEmpty() == true) shouldBe true
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return vibrator.audioAttributesFromLastVibration?.usage ?: 0
     val attributes = vibrator.vibrationAttributesFromLastVibration as VibrationAttributes
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return attributes.usage

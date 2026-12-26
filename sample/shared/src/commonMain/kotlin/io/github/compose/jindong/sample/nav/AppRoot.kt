@@ -29,6 +29,7 @@ import io.github.compose.jindong.sample.screens.HomeScreen
 import io.github.compose.jindong.sample.screens.IntensityLabScreen
 import io.github.compose.jindong.sample.screens.PresetGalleryScreen
 import io.github.compose.jindong.sample.screens.ReactiveScreen
+import io.github.compose.jindong.sample.screens.RealtimeScreen
 import io.github.compose.jindong.sample.screens.RepeatScreen
 import io.github.compose.jindong.sample.screens.RepeatWithIndexScreen
 import io.github.compose.jindong.sample.screens.SingleHapticScreen
@@ -73,6 +74,7 @@ fun AppRoot(hapticSettings: @Composable () -> Unit) {
         Screen.Reactive -> ReactiveScreen()
         Screen.Algebra -> AlgebraScreen()
         Screen.Animation -> AnimationScreen()
+        Screen.Realtime -> RealtimeScreen()
       }
     }
   }

@@ -59,6 +59,10 @@ public final class io/github/compose/jindong/RememberHapticExecutorKt {
 	public static final fun rememberHapticExecutor (Landroidx/compose/runtime/Composer;I)Lio/github/compose/jindong/core/executor/HapticExecutor;
 }
 
+public final class io/github/compose/jindong/RememberHapticPlayerKt {
+	public static final fun rememberHapticPlayer (Landroidx/compose/runtime/Composer;I)Lio/github/compose/jindong/core/executor/HapticPlayer;
+}
+
 public final class io/github/compose/jindong/animation/AnimateToWithHapticsKt {
 	public static final fun animateToWithHaptics (Landroidx/compose/animation/core/Animatable;FLio/github/compose/jindong/core/executor/HapticExecutor;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun animateToWithHaptics$default (Landroidx/compose/animation/core/Animatable;FLio/github/compose/jindong/core/executor/HapticExecutor;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;

@@ -23,16 +23,21 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.TimeSource
 
 /** Uses one capability-selected native effect per playback. Requires the VIBRATE permission. */
 @RequiresApi(Build.VERSION_CODES.O)
 internal class DefaultAndroidHapticExecutor(
   context: Context,
-  timeSource: TimeSource = TimeSource.Monotonic,
+  private val timeSource: TimeSource = TimeSource.Monotonic,
+  private val realtimeDispatcher: CoroutineDispatcher = Dispatchers.Default,
   @Volatile override var usage: HapticUsage = HapticUsage.Touch,
 ) : UsageAwareExecutor {
   private val sessions = PlaybackSessions(timeSource)
@@ -118,6 +123,11 @@ internal class DefaultAndroidHapticExecutor(
     }
   }
 
+  @ExperimentalJindongApi
+  override fun createPlayer(): HapticPlayer = RealtimeHapticPlayer(sessions, timeSource, realtimeDispatcher) { target ->
+    if (isSupported) AndroidRealtimeOutput(target, hasAmplitudeControl, timeSource, VibratorMotor()) else null
+  }
+
   @RequiresPermission(Manifest.permission.VIBRATE)
   override fun release() = sessions.release { }
 
@@ -155,6 +165,41 @@ internal class DefaultAndroidHapticExecutor(
     val builder = VibrationEffect.startComposition()
     for (step in steps) builder.addPrimitive(step.primitive.id, step.scale, step.delayMs)
     return builder.compose()
+  }
+
+  private inner class VibratorMotor : AndroidRealtimeMotor {
+    private var playing: VibrationEffect? = null
+    private var lastSeen: VibrationEffect? = synchronized(vibratorLock) { lastPlayed }
+
+    override fun vibrate(amplitude: Int, durationMs: Long) = synchronized(vibratorLock) {
+      if (lastPlayed !== lastSeen) throw CancellationException("Another executor has used the vibrator")
+      val effect = VibrationEffect.createOneShot(durationMs, amplitude)
+      try {
+        if (lastPlayed !== playing) stopLastPlayed()
+        vibrator.vibrateWithUsage(effect, usage)
+      } catch (failure: Exception) {
+        try {
+          vibrator.cancel()
+        } catch (stopError: Throwable) {
+          failure.addSuppressed(stopError)
+        }
+        throw failure
+      }
+      lastPlayed = effect
+      lastVibrator = vibrator
+      lastSeen = effect
+      playing = effect
+    }
+
+    override fun silence() = synchronized(vibratorLock) {
+      if (playing != null && lastPlayed === playing) {
+        lastPlayed = null
+        lastVibrator = null
+        lastSeen = null
+        playing = null
+        vibrator.cancel()
+      }
+    }
   }
 
   private companion object {

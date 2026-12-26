@@ -272,6 +272,8 @@ private class StartEngine(private val driver: StartDriver) : IosHapticEngine {
   override fun createPlayer(plan: IosPlayerPlan): IosHapticPlayer = object : IosHapticPlayer {
     override var onCompletion: (Throwable?) -> Unit = { }
 
+    override fun sendControls(controls: IosHapticControls) = Unit
+
     override fun start(timeSeconds: Double) {
       played += plan.events.size
       if (driver.completeOnStart) onCompletion(null)

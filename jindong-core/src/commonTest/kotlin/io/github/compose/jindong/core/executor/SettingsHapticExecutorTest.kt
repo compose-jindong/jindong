@@ -17,6 +17,7 @@
 
 package io.github.compose.jindong.core.executor
 
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.dsl.hapticCurve
@@ -35,6 +36,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
+import kotlin.time.TestTimeSource
 
 private val pulse = buildHapticPattern {
   haptic(60.ms, HapticIntensity.HIGH)
@@ -42,6 +44,7 @@ private val pulse = buildHapticPattern {
 }
 private val disabled = HapticSettings(isEnabled = false)
 
+@OptIn(ExperimentalJindongApi::class)
 class SettingsHapticExecutorTest :
   FunSpec({
     test("default settings pass the pattern through unchanged") {
@@ -205,6 +208,40 @@ class SettingsHapticExecutorTest :
       handle.failure shouldBe failure
     }
 
+    test("a realtime player follows the settings") {
+      val native = RecordingPlayer()
+      val delegate = object : HapticExecutor by MotorHapticExecutor() {
+        override fun createPlayer(): HapticPlayer = native
+      }
+      val executor = SettingsHapticExecutor(delegate, HapticSettings(intensityScale = 0.5f))
+      val player = executor.createPlayer()
+      player.start(0.8f)
+      executor.settings = HapticSettings(intensityScale = 1f)
+      player.update(2f, 0.3f)
+      native.intensities shouldBe listOf(0.4f, 0.5f)
+
+      executor.settings = disabled
+      player.isActive shouldBe false
+      player.start(0.8f)
+      player.isActive shouldBe false
+      executor.settings = HapticSettings()
+      player.isActive shouldBe false
+      player.start(0.8f)
+      native.intensities shouldBe listOf(0.4f, 0.5f, 0.8f)
+    }
+
+    test("a realtime player replaces a muted pattern") {
+      val delegate = object : HapticExecutor by MotorHapticExecutor() {
+        override fun createPlayer(): HapticPlayer = RecordingPlayer()
+      }
+      val executor = SettingsHapticExecutor(delegate, disabled, TestTimeSource())
+      val handle = executor.executeAsync(pulse)
+      executor.settings = HapticSettings()
+      handle.isActive shouldBe true
+      executor.createPlayer().start(0.5f)
+      handle.isActive shouldBe false
+    }
+
     test("a usage change reaches the wrapped executor") {
       val delegate = object : UsageAwareExecutor, HapticExecutor by MotorHapticExecutor() {
         override var usage = HapticUsage.Touch
@@ -219,3 +256,23 @@ class SettingsHapticExecutorTest :
       }
     }
   })
+
+@OptIn(ExperimentalJindongApi::class)
+private class RecordingPlayer : HapticPlayer {
+  val intensities = mutableListOf<Float>()
+  override var isActive = false
+    private set
+
+  override fun start(intensity: Float, sharpness: Float) {
+    intensities += intensity
+    isActive = true
+  }
+
+  override fun update(intensity: Float, sharpness: Float) {
+    intensities += intensity
+  }
+
+  override fun stop() {
+    isActive = false
+  }
+}

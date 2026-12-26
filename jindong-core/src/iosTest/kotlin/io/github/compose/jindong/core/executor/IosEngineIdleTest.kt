@@ -197,6 +197,8 @@ private class IdleEngine(private val fixture: IdleFixture) : IosHapticEngine {
   override fun createPlayer(plan: IosPlayerPlan): IosHapticPlayer = object : IosHapticPlayer {
     override var onCompletion: (Throwable?) -> Unit = { }
 
+    override fun sendControls(controls: IosHapticControls) = Unit
+
     override fun start(timeSeconds: Double) {
       check(!fixture.failPlay) { "player start failed" }
       duringPlay()

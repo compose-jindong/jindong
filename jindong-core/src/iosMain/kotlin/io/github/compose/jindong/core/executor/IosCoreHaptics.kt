@@ -26,6 +26,7 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
 import platform.CoreHaptics.CHHapticAdvancedPatternPlayerProtocol
+import platform.CoreHaptics.CHHapticDynamicParameter
 import platform.CoreHaptics.CHHapticDynamicParameterIDHapticIntensityControl
 import platform.CoreHaptics.CHHapticDynamicParameterIDHapticSharpnessControl
 import platform.CoreHaptics.CHHapticEngine
@@ -38,6 +39,7 @@ import platform.CoreHaptics.CHHapticEventTypeHapticTransient
 import platform.CoreHaptics.CHHapticParameterCurve
 import platform.CoreHaptics.CHHapticParameterCurveControlPoint
 import platform.CoreHaptics.CHHapticPattern
+import platform.CoreHaptics.CHHapticTimeImmediate
 import platform.Foundation.NSError
 
 internal interface IosHapticDriver {
@@ -57,6 +59,7 @@ internal interface IosHapticEngine {
 internal interface IosHapticPlayer {
   var onCompletion: (Throwable?) -> Unit
   fun start(timeSeconds: Double)
+  fun sendControls(controls: IosHapticControls)
   fun stop()
 }
 
@@ -127,6 +130,13 @@ private class CoreHapticsPlayer(private val native: CHHapticAdvancedPatternPlaye
     }
   }
 
+  override fun sendControls(controls: IosHapticControls) = memScoped {
+    val error = alloc<ObjCObjectVar<NSError?>>()
+    check(native.sendParameters(controls.toDynamicParameters(), CHHapticTimeImmediate, error.ptr) && error.value == null) {
+      "Could not update haptic player: ${error.value?.localizedDescription}"
+    }
+  }
+
   override fun stop() = memScoped {
     val error = alloc<ObjCObjectVar<NSError?>>()
     check(native.cancelAndReturnError(error.ptr) && error.value == null) {
@@ -135,32 +145,43 @@ private class CoreHapticsPlayer(private val native: CHHapticAdvancedPatternPlaye
   }
 }
 
+private fun IosHapticControls.toDynamicParameters(): List<CHHapticDynamicParameter> = listOf(
+  CHHapticDynamicParameter(CHHapticDynamicParameterIDHapticIntensityControl, intensity, 0.0),
+  CHHapticDynamicParameter(CHHapticDynamicParameterIDHapticSharpnessControl, sharpness, 0.0),
+)
+
 internal fun IosPlayerPlan.toCHHapticPattern(): CHHapticPattern = memScoped {
   val error = alloc<ObjCObjectVar<NSError?>>()
-  val pattern = CHHapticPattern(
-    events = events.map { event ->
-      val parameters = listOf(
-        CHHapticEventParameter(CHHapticEventParameterIDHapticIntensity, event.intensity),
-        CHHapticEventParameter(CHHapticEventParameterIDHapticSharpness, event.sharpness),
-      )
-      if (event.eventType == HapticEventType.TRANSIENT) {
-        CHHapticEvent(CHHapticEventTypeHapticTransient, parameters, event.startTimeMs / 1000.0)
-      } else {
-        CHHapticEvent(CHHapticEventTypeHapticContinuous, parameters, event.startTimeMs / 1000.0, event.durationMs / 1000.0)
-      }
-    },
-    parameterCurves = curves.map { curve ->
-      CHHapticParameterCurve(
-        parameterID = when (curve.parameter) {
-          IosCurveParameter.INTENSITY -> CHHapticDynamicParameterIDHapticIntensityControl
-          IosCurveParameter.SHARPNESS -> CHHapticDynamicParameterIDHapticSharpnessControl
-        },
-        controlPoints = curve.points.map { CHHapticParameterCurveControlPoint(it.timeMs / 1000.0, it.value) },
-        relativeTime = curve.startTimeMs / 1000.0,
-      )
-    },
-    error = error.ptr,
-  )
+  val nativeEvents = events.map { event ->
+    val parameters = listOf(
+      CHHapticEventParameter(CHHapticEventParameterIDHapticIntensity, event.intensity),
+      CHHapticEventParameter(CHHapticEventParameterIDHapticSharpness, event.sharpness),
+    )
+    if (event.eventType == HapticEventType.TRANSIENT) {
+      CHHapticEvent(CHHapticEventTypeHapticTransient, parameters, event.startTimeMs / 1000.0)
+    } else {
+      CHHapticEvent(CHHapticEventTypeHapticContinuous, parameters, event.startTimeMs / 1000.0, event.durationMs / 1000.0)
+    }
+  }
+  // CHHapticPattern takes either dynamic parameters or curves, never both.
+  val pattern = if (initialControls != null) {
+    CHHapticPattern(events = nativeEvents, parameters = initialControls.toDynamicParameters(), error = error.ptr)
+  } else {
+    CHHapticPattern(
+      events = nativeEvents,
+      parameterCurves = curves.map { curve ->
+        CHHapticParameterCurve(
+          parameterID = when (curve.parameter) {
+            IosCurveParameter.INTENSITY -> CHHapticDynamicParameterIDHapticIntensityControl
+            IosCurveParameter.SHARPNESS -> CHHapticDynamicParameterIDHapticSharpnessControl
+          },
+          controlPoints = curve.points.map { CHHapticParameterCurveControlPoint(it.timeMs / 1000.0, it.value) },
+          relativeTime = curve.startTimeMs / 1000.0,
+        )
+      },
+      error = error.ptr,
+    )
+  }
   check(error.value == null) { "Could not create haptic pattern: ${error.value?.localizedDescription}" }
   pattern
 }

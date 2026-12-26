@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.executor
 
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.CompletableDeferred
@@ -26,6 +27,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
 /**
@@ -43,15 +45,19 @@ public class SettingsHapticExecutor(
   private val lock = PlaybackLock()
   private val playbacks = mutableListOf<Playback>()
   private var currentSettings = settings
+  private var livePlayer: SettingsHapticPlayer? = null
 
   /** Disabling mutes the running playback. Every other change applies from the next playback. */
   public var settings: HapticSettings
     get() = lock.withLock { currentSettings }
     set(value) {
+      var player: SettingsHapticPlayer? = null
       val muted = lock.withLock {
         currentSettings = value
+        if (!value.isEnabled) player = livePlayer
         if (value.isEnabled) emptyList() else playbacks.toList()
       }
+      player?.stop()
       muted.forEach { it.mute() }
     }
 
@@ -116,6 +122,13 @@ public class SettingsHapticExecutor(
     return playback
   }
 
+  /**
+   * While disabled, the player does not start. Disabling stops it, and it does not resume by itself.
+   * The intensity scale is read at each start.
+   */
+  @ExperimentalJindongApi
+  override fun createPlayer(): HapticPlayer = SettingsHapticPlayer(delegate.createPlayer())
+
   override fun release() {
     try {
       delegate.release()
@@ -139,8 +152,39 @@ public class SettingsHapticExecutor(
     return playback
   }
 
+  private fun endMuted() {
+    val replaced = lock.withLock {
+      playbacks.filter { it.muted.isCompleted }.also { playbacks -= it.toSet() }
+    }
+    replaced.forEach { it.ended.complete(Unit) }
+  }
+
   private fun forget(playback: Playback) {
     lock.withLock { playbacks -= playback }
+  }
+
+  @OptIn(ExperimentalJindongApi::class)
+  private inner class SettingsHapticPlayer(private val native: HapticPlayer) : HapticPlayer by native {
+    @Volatile
+    private var scale = 1f
+
+    override fun start(intensity: Float, sharpness: Float) {
+      if (intensity.isNaN() || sharpness.isNaN()) return
+      val settings = lock.withLock {
+        livePlayer = this
+        currentSettings
+      }
+      if (!settings.isEnabled) return
+      endMuted()
+      scale = settings.intensityScale
+      native.start(scaled(intensity), sharpness)
+      // Haptics may have been disabled while the delegate was starting.
+      if (!this@SettingsHapticExecutor.settings.isEnabled) native.stop()
+    }
+
+    override fun update(intensity: Float, sharpness: Float) = native.update(scaled(intensity), sharpness)
+
+    private fun scaled(intensity: Float) = intensity.coerceIn(0f, 1f) * scale
   }
 
   private inner class Playback(durationMs: Long, val audiblePattern: HapticPattern?) : HapticHandle {

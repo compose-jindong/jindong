@@ -7,6 +7,7 @@ public final class io/github/compose/jindong/test/RecordingHapticExecutor : io/g
 	public fun <init> ()V
 	public fun <init> (ZZZLkotlin/time/TimeSource;)V
 	public synthetic fun <init> (ZZZLkotlin/time/TimeSource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun createPlayer ()Lio/github/compose/jindong/core/executor/HapticPlayer;
 	public fun diagnose (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public fun execute (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun executeAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
