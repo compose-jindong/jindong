@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.compose.jindong.sample.components.JindongScaffold
 import io.github.compose.jindong.sample.screens.AlgebraScreen
+import io.github.compose.jindong.sample.screens.AnimationScreen
 import io.github.compose.jindong.sample.screens.HomeScreen
 import io.github.compose.jindong.sample.screens.IntensityLabScreen
 import io.github.compose.jindong.sample.screens.PresetGalleryScreen
@@ -71,6 +72,7 @@ fun AppRoot() {
         Screen.Preset -> PresetGalleryScreen()
         Screen.Reactive -> ReactiveScreen()
         Screen.Algebra -> AlgebraScreen()
+        Screen.Animation -> AnimationScreen()
       }
     }
   }
