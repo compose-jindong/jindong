@@ -398,7 +398,7 @@ class HapticRepository {
 |---------|----------|-------------|
 | Compose Runtime | 필요 없음 | 필요 |
 | 실행 방식 | 직접 호출(`play()`) | 키 기반(`LaunchedEffect`와 같음) |
-| 패턴 정의 | `buildHapticPattern {}` | `Jindong {}` 컴포저블 |
+| 패턴 정의 | `buildHapticPattern {}` | `Jindong(key) {}` 컴포저블 |
 | DSL 형태 | 일반 함수 | `@Composable` 함수 |
 | 사용하는 곳 | ViewModel, 서비스 | UI 컴포넌트 |
 

@@ -69,8 +69,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * ```
  *
  * To also play on entry, use `playOnInitialComposition = true`. Without it, constant or absent keys
- * never play. Keys detect value changes, not truth: both `false` to `true` and `true` to `false`
- * trigger playback.
+ * never play, and a call with no keys does not compile. Keys detect value changes, not truth: both
+ * `false` to `true` and `true` to `false` trigger playback.
  *
  * @param keys Keys that trigger playback when changed
  * @param content DSL block defining the haptic pattern
@@ -118,6 +118,16 @@ fun Jindong(
     }
   }
 }
+
+/** Catches a call without keys, which has nothing to trigger playback. */
+@Deprecated(
+  message = "Without keys nothing triggers playback, so this never plays. Pass a key that changes, " +
+    "or set playOnInitialComposition = true to play on entry.",
+  replaceWith = ReplaceWith("Jindong(Unit, playOnInitialComposition = true, content = content)"),
+  level = DeprecationLevel.ERROR,
+)
+@Composable
+fun Jindong(content: @Composable JindongScope.() -> Unit) = Jindong(Unit, content = content)
 
 private class JindongEntry {
   var hasCommitted = false
