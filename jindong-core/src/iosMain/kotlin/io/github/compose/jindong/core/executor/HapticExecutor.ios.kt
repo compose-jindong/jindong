@@ -208,3 +208,6 @@ internal class DefaultIosHapticExecutor(
  * @return IosHapticExecutor implementation
  */
 actual fun createHapticExecutor(context: Any?): HapticExecutor = DefaultIosHapticExecutor()
+
+/** Creates an iOS-specific [HapticExecutor]. iOS has no equivalent of [usage], so it has no effect. */
+actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor = DefaultIosHapticExecutor()

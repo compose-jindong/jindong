@@ -42,7 +42,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
 import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Haptic
@@ -68,6 +70,7 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
   var sgDur by remember { mutableIntStateOf(120) }
   var sgInt by remember { mutableFloatStateOf(0.5f) }
   var sgChip by remember { mutableStateOf("MEDIUM") }
+  var usage by remember { mutableStateOf(HapticUsage.Touch) }
   var playTrigger by remember { mutableIntStateOf(0) }
 
   val custom = sgChip == "CUSTOM"
@@ -174,6 +177,28 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
       }
     }
 
+    VGap(18.dp)
+
+    Text(
+      text = "Usage (Android)",
+      style = JindongTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+      color = colors.text2,
+      modifier = Modifier.padding(bottom = 11.dp),
+    )
+
+    FlowRow(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+      HapticUsage.entries.forEach { option ->
+        PresetChip(
+          label = option.name,
+          selected = usage == option,
+          onClick = { usage = option },
+        )
+      }
+    }
+
     VGap(26.dp)
 
     PlayButton(onClick = { playTrigger++ })
@@ -182,8 +207,10 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
   // Explicit-play: key only on playTrigger, so this stays an explicit-play screen (Reactive is the
   // auto-firing one). The block reads live sgDur/resolvedIntensity, so Play always uses the current
   // values. The timeline above is driven separately from state and stays live.
-  Jindong(playTrigger) {
-    Haptic(sgDur.ms, resolvedIntensity)
+  JindongProvider(usage = usage) {
+    Jindong(playTrigger) {
+      Haptic(sgDur.ms, resolvedIntensity)
+    }
   }
 }
 
