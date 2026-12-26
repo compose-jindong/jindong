@@ -13,6 +13,8 @@ Players are constructed before a common engine start time is chosen. They start 
 
 A session stays active until every native player completes and the logical timeline, including trailing silence, ends. A final transient is allowed to finish even when its logical duration is zero. Natural completion detaches callbacks. Cancellation, replacement, engine reset, and release stop all owned players; old callbacks cannot affect a replacement session. Interrupted UI feedback is not replayed automatically.
 
+The engine stops about one second after the last playback ends and starts again for the next one. Patterns played in quick succession share the running engine.
+
 ```kotlin
 val diagnostics = rememberHapticPlaybackDiagnostics(pattern)
 // diagnostics.backend, capabilities, approximations, logicalDurationMs,
