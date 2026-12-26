@@ -184,7 +184,7 @@ class SettingsHapticExecutorTest :
         val executor = SettingsHapticExecutor(motor, disabled)
         executor.diagnose(pulse) shouldBe HapticPlaybackDiagnostics(
           backend = HapticPlaybackBackend.SILENT,
-          capabilities = HapticDeviceCapabilities(supportsHaptics = true, supportsAmplitudeControl = false),
+          capabilities = HapticCapabilities(isSupported = true, hasAmplitudeControl = false),
           logicalDurationMs = 100L,
           estimatedNativeDurationMs = 0L,
         )

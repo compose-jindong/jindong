@@ -23,12 +23,12 @@ import io.kotest.matchers.shouldBe
 
 private fun waveformOnly(amplitude: Boolean) = AndroidPlaybackCapabilities(
   apiLevel = 26,
-  device = HapticDeviceCapabilities(true, amplitude),
+  device = HapticCapabilities(true, amplitude),
 )
 
 private val primitiveCapable = AndroidPlaybackCapabilities(
   apiLevel = 31,
-  device = HapticDeviceCapabilities(true, true),
+  device = HapticCapabilities(true, true),
   primitiveDurationsMs = mapOf(AndroidPrimitive.CLICK to 12, AndroidPrimitive.TICK to 5, AndroidPrimitive.LOW_TICK to 12),
 )
 

@@ -74,16 +74,16 @@ public final class io/github/compose/jindong/core/dsl/HapticPatternScopeKt {
 	public static final fun buildHapticPattern (Lkotlin/jvm/functions/Function1;)Lio/github/compose/jindong/core/model/HapticPattern;
 }
 
-public final class io/github/compose/jindong/core/executor/HapticDeviceCapabilities {
+public final class io/github/compose/jindong/core/executor/HapticCapabilities {
 	public fun <init> (ZZ)V
 	public final fun component1 ()Z
 	public final fun component2 ()Z
-	public final fun copy (ZZ)Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;
-	public static synthetic fun copy$default (Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;ZZILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;
+	public final fun copy (ZZ)Lio/github/compose/jindong/core/executor/HapticCapabilities;
+	public static synthetic fun copy$default (Lio/github/compose/jindong/core/executor/HapticCapabilities;ZZILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticCapabilities;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getSupportsAmplitudeControl ()Z
-	public final fun getSupportsHaptics ()Z
+	public final fun getHasAmplitudeControl ()Z
 	public fun hashCode ()I
+	public final fun isSupported ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -132,20 +132,20 @@ public final class io/github/compose/jindong/core/executor/HapticPlaybackBackend
 }
 
 public final class io/github/compose/jindong/core/executor/HapticPlaybackDiagnostics {
-	public fun <init> (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;JJLjava/util/List;Ljava/lang/String;)V
-	public synthetic fun <init> (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;JJLjava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticCapabilities;JJLjava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticCapabilities;JJLjava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;
-	public final fun component2 ()Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;
+	public final fun component2 ()Lio/github/compose/jindong/core/executor/HapticCapabilities;
 	public final fun component3 ()J
 	public final fun component4 ()J
 	public final fun component5 ()Ljava/util/List;
 	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;JJLjava/util/List;Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
-	public static synthetic fun copy$default (Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;JJLjava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
+	public final fun copy (Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticCapabilities;JJLjava/util/List;Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
+	public static synthetic fun copy$default (Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;Lio/github/compose/jindong/core/executor/HapticCapabilities;JJLjava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getApproximations ()Ljava/util/List;
 	public final fun getBackend ()Lio/github/compose/jindong/core/executor/HapticPlaybackBackend;
-	public final fun getCapabilities ()Lio/github/compose/jindong/core/executor/HapticDeviceCapabilities;
+	public final fun getCapabilities ()Lio/github/compose/jindong/core/executor/HapticCapabilities;
 	public final fun getEstimatedNativeDurationMs ()J
 	public final fun getLogicalDurationMs ()J
 	public final fun getUnsupportedReason ()Ljava/lang/String;

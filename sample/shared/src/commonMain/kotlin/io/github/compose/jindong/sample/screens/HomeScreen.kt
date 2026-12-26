@@ -41,7 +41,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import io.github.compose.jindong.HapticPlatform
 import io.github.compose.jindong.rememberHapticCapabilities
 import io.github.compose.jindong.sample.components.CapabilityBadge
 import io.github.compose.jindong.sample.components.JindongIcons
@@ -54,8 +53,8 @@ import io.github.compose.jindong.sample.theme.Dimens
 import io.github.compose.jindong.sample.theme.JindongTheme
 
 /**
- * Home / Device Capability hub (handoff 00). Reads live [rememberHapticCapabilities] into three
- * badges, then lists the feature modules. When the device lacks amplitude control on Android,
+ * Home / Device Capability hub (handoff 00). Reads live [rememberHapticCapabilities] into two
+ * badges, then lists the feature modules. When the device lacks amplitude control,
  * modules 02 and 05 carry a warn caption because their intensity steps will feel identical.
  */
 @Composable
@@ -66,8 +65,7 @@ fun HomeScreen(
 ) {
   val colors = JindongTheme.colors
   val caps = rememberHapticCapabilities()
-  val isAndroid = caps.platform == HapticPlatform.Android
-  val amplitudeFlat = isAndroid && !caps.hasAmplitudeControl
+  val amplitudeFlat = caps.isSupported && !caps.hasAmplitudeControl
 
   Column(modifier = modifier.fillMaxWidth()) {
     ScreenDescription(
@@ -95,23 +93,8 @@ fun HomeScreen(
       )
       CapabilityRow(
         key = "Amplitude control",
-        value =
-        when {
-          caps.platform == HapticPlatform.Ios -> "Continuous"
-          caps.hasAmplitudeControl -> "Yes"
-          else -> "No"
-        },
-        dotColor =
-        if (caps.platform == HapticPlatform.Ios || caps.hasAmplitudeControl) {
-          colors.ok
-        } else {
-          colors.warn
-        },
-      )
-      CapabilityRow(
-        key = "Platform",
-        value = if (isAndroid) "Android" else "iOS",
-        dotColor = colors.text3,
+        value = if (caps.hasAmplitudeControl) "Yes" else "No",
+        dotColor = if (caps.hasAmplitudeControl) colors.ok else colors.warn,
       )
     }
 
