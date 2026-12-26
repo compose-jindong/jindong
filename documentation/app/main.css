@@ -4,20 +4,15 @@
 
 @source "../node_modules/fumadocs-ui/dist/**/*.js";
 
-/*
- * Jindong Theme - Ethereal Digital Aesthetics
- *
- * A sophisticated dark theme with refined teal/mint accents.
- */
+/* Neutral surfaces with the signal orange of the logo as the only accent. */
 
 :root {
-  /* Vibrant teal-green primary from logo */
-  --fd-primary: 162 72% 46%;
-  --primary: 162 72% 46%;
+  --fd-primary: 13 92% 41%;
+  --primary: 13 92% 41%;
   --primary-foreground: 0 0% 100%;
 
   /* Ring color for focus states */
-  --ring: 162 72% 46%;
+  --ring: 13 92% 41%;
 }
 
 .dark {
@@ -31,8 +26,8 @@
   --fd-popover: 240 10% 3.9%;
   --fd-popover-foreground: 0 0% 98%;
 
-  --fd-primary: 160 84% 39%;
-  --fd-primary-foreground: 0 0% 100%;
+  --fd-primary: 12 100% 59%;
+  --fd-primary-foreground: 225 13% 12%;
 
   --fd-secondary: 240 3.7% 15.9%;
   --fd-secondary-foreground: 0 0% 98%;
@@ -46,9 +41,9 @@
   --fd-border: 240 3.7% 15.9%;
   --fd-input: 240 3.7% 15.9%;
 
-  --primary: 160 84% 39%;
-  --primary-foreground: 0 0% 100%;
-  --ring: 160 84% 39%;
+  --primary: 12 100% 59%;
+  --primary-foreground: 225 13% 12%;
+  --ring: 12 100% 59%;
 }
 
 @theme {
@@ -57,44 +52,18 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "SF Mono",
     Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Refined Teal palette */
-  --color-teal-50: #effefb;
-  --color-teal-100: #c8fff4;
-  --color-teal-200: #91feea;
-  --color-teal-300: #53f5dc;
-  --color-teal-400: #20e3c8;
-  --color-teal-500: #08c7ae;
-  --color-teal-600: #04a08f;
-  --color-teal-700: #088074;
-  --color-teal-800: #0c655e;
-  --color-teal-900: #0f534d;
-  --color-teal-950: #013330;
-
-  /* Refined Mint/Green */
-  --color-mint-50: #edfff7;
-  --color-mint-100: #d5ffed;
-  --color-mint-200: #aeffdc;
-  --color-mint-300: #70ffc4;
-  --color-mint-400: #2bfda4;
-  --color-mint-500: #00e687;
-  --color-mint-600: #00bf6d;
-  --color-mint-700: #009559;
-  --color-mint-800: #067549;
-  --color-mint-900: #07603e;
-  --color-mint-950: #003621;
-
-  /* Lime Accent */
-  --color-lime-50: #f7ffe5;
-  --color-lime-100: #ecffc7;
-  --color-lime-200: #d8ff95;
-  --color-lime-300: #bcfd58;
-  --color-lime-400: #a0f526;
-  --color-lime-500: #81dc07;
-  --color-lime-600: #63b002;
-  --color-lime-700: #4b8508;
-  --color-lime-800: #3e690d;
-  --color-lime-900: #355810;
-  --color-lime-950: #193102;
+  /* The orange of the string in the logo */
+  --color-signal-50: #fff3ef;
+  --color-signal-100: #ffe3da;
+  --color-signal-200: #ffc4b3;
+  --color-signal-300: #ff9a7d;
+  --color-signal-400: #ff7350;
+  --color-signal-500: #ff4b1f;
+  --color-signal-600: #c93208;
+  --color-signal-700: #a32a08;
+  --color-signal-800: #82240b;
+  --color-signal-900: #6a210e;
+  --color-signal-950: #3a0e04;
 
   --color-border: hsl(var(--fd-border));
   --color-background: hsl(var(--fd-background));
@@ -153,7 +122,7 @@ code, kbd, samp, pre {
 
 /* Utilities */
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-br from-teal-500 via-mint-400 to-lime-400 dark:from-teal-300 dark:via-mint-200 dark:to-lime-200;
+  @apply bg-clip-text text-transparent bg-gradient-to-br from-signal-600 to-signal-400 dark:from-signal-300 dark:to-signal-500;
 }
 
 /* Animations */
@@ -192,18 +161,18 @@ code, kbd, samp, pre {
 .fd-callout {
     @apply backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 border-l-4;
 }
-.fd-callout-info { @apply border-l-teal-500; }
+.fd-callout-info { @apply border-l-signal-500; }
 .fd-callout-warn { @apply border-l-amber-500; }
 .fd-callout-error { @apply border-l-red-500; }
-.fd-callout-tip { @apply border-l-lime-500; }
+.fd-callout-tip { @apply border-l-signal-500; }
 
 /* Refined typography for MDX */
 .prose blockquote {
-    @apply backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 not-italic border-l-4 border-l-teal-500/50 px-6 py-4 text-zinc-600 dark:text-zinc-300;
+    @apply backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 not-italic border-l-4 border-l-signal-500/50 px-6 py-4 text-zinc-600 dark:text-zinc-300;
 }
 
 .prose :not(pre) > code {
-    @apply rounded-md border border-teal-500/20 bg-teal-50/50 px-1.5 py-0.5 font-mono text-sm text-teal-700 dark:bg-teal-900/20 dark:text-teal-300;
+    @apply rounded-md border border-signal-500/20 bg-signal-50/50 px-1.5 py-0.5 font-mono text-sm text-signal-700 dark:bg-signal-900/20 dark:text-signal-300;
 }
 
 .prose pre {

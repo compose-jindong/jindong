@@ -89,7 +89,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
       
       <div className="absolute left-1/2 top-0 -z-10 -translate-x-1/2 blur-3xl xl:-top-6" aria-hidden="true">
         <div 
-          className="aspect-[1155/678] w-[72.1875rem] bg-gradient-to-tr from-teal-500 to-lime-500 opacity-20" 
+          className="aspect-[1155/678] w-[72.1875rem] bg-gradient-to-tr from-signal-500 to-signal-300 opacity-20" 
           style={{clipPath: "polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)"}}
         />
       </div>
@@ -99,9 +99,9 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-8 flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-1.5 text-sm font-medium text-teal-600 backdrop-blur-md dark:border-teal-400/20 dark:bg-teal-900/20 dark:text-teal-300"
+          className="mb-8 flex items-center gap-2 rounded-full border border-signal-500/30 bg-signal-500/10 px-4 py-1.5 text-sm font-medium text-signal-600 backdrop-blur-md dark:border-signal-400/20 dark:bg-signal-900/20 dark:text-signal-300"
         >
-          <span className="h-2 w-2 rounded-full bg-teal-500 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-signal-500 animate-pulse" />
           <span>{t.badge}</span>
         </motion.div>
 
@@ -109,7 +109,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="max-w-4xl bg-gradient-to-br from-teal-900 via-teal-800 to-teal-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent pb-6 leading-normal dark:from-white dark:via-teal-100 dark:to-teal-400 sm:text-7xl"
+          className="max-w-4xl bg-gradient-to-br from-zinc-950 to-zinc-700 bg-clip-text text-5xl font-bold tracking-tight text-transparent pb-6 leading-normal dark:from-white dark:to-zinc-400 sm:text-7xl"
         >
           {lang === "ko" ? (
             <>
@@ -144,8 +144,8 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
           <div className="group relative w-full max-w-2xl rounded-xl bg-gradient-to-b from-zinc-200 to-zinc-50 p-[1px] dark:from-zinc-700 dark:to-zinc-900">
              <div className="relative flex h-full w-full items-start justify-between rounded-xl bg-white px-6 py-4 dark:bg-zinc-950">
                 <code className="font-mono text-sm text-zinc-600 dark:text-zinc-400 text-left">
-                  <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-lime-600 dark:text-lime-400">"io.github.compose-jindong:jindong-core:&lt;version&gt;"</span>)</div>
-                  <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-lime-600 dark:text-lime-400">"io.github.compose-jindong:jindong-compose:&lt;version&gt;"</span>)</div>
+                  <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-amber-700 dark:text-amber-400">"io.github.compose-jindong:jindong-core:&lt;version&gt;"</span>)</div>
+                  <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-amber-700 dark:text-amber-400">"io.github.compose-jindong:jindong-compose:&lt;version&gt;"</span>)</div>
                 </code>
                 <button
                   className="shrink-0 rounded p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -160,7 +160,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
             <Link
               href={localizePath("/docs/guide/quick-start", lang)}
               prefetch={true}
-              className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-teal-600 px-8 font-medium text-white transition-all hover:bg-teal-500 hover:shadow-[0_0_40px_-10px_rgba(13,148,136,0.6)] dark:bg-teal-500 dark:hover:bg-teal-400"
+              className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-signal-600 px-8 font-medium text-white transition-all hover:bg-signal-700 hover:shadow-[0_0_40px_-10px_rgba(255,75,31,0.6)] dark:bg-signal-500 dark:text-zinc-950 dark:hover:bg-signal-400"
             >
               <span className="mr-2">{t.getStarted}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -179,13 +179,13 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
         {/* Floating Elements (Parallax) */}
         <motion.div style={{ y: y1 }} className="absolute left-[5%] top-[20%] hidden xl:block">
            <div className="backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 rotate-[-6deg] rounded-2xl p-4 shadow-2xl">
-              <Activity className="h-8 w-8 text-teal-400" />
+              <Activity className="h-8 w-8 text-signal-400" />
            </div>
         </motion.div>
         
         <motion.div style={{ y: y2 }} className="absolute right-[5%] top-[30%] hidden xl:block">
            <div className="backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 rotate-[12deg] rounded-2xl p-4 shadow-2xl">
-              <Waves className="h-8 w-8 text-lime-400" />
+              <Waves className="h-8 w-8 text-signal-400" />
            </div>
         </motion.div>
       </div>
@@ -203,7 +203,7 @@ function FeatureCard({ title, description, icon: Icon, delay }: { title: string,
       whileHover={{ y: -5 }}
       className="group relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950/50"
     >
-      <div className="mb-4 inline-flex rounded-xl bg-teal-50 p-3 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400">
+      <div className="mb-4 inline-flex rounded-xl bg-signal-50 p-3 text-signal-600 dark:bg-signal-900/20 dark:text-signal-400">
         <Icon className="h-6 w-6" />
       </div>
       <h3 className="mb-2 text-xl font-bold text-zinc-900 dark:text-zinc-100">{title}</h3>
@@ -211,7 +211,7 @@ function FeatureCard({ title, description, icon: Icon, delay }: { title: string,
       
       {/* Hover Gradient */}
       <div className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-signal-500/10 via-transparent to-transparent" />
       </div>
     </motion.div>
   );
@@ -246,24 +246,24 @@ function CodePreview({ t }: { t: HomeCopy }) {
                 </div>
                 <br />
                 <div>
-                   <span className="text-teal-400">Jindong</span>(count) {'{'}
+                   <span className="text-signal-400">Jindong</span>(count) {'{'}
                 </div>
                 <div className="pl-4">
-                   <span className="text-teal-400">Haptic</span>(<span className="text-orange-400">100</span>.ms)
+                   <span className="text-signal-400">Haptic</span>(<span className="text-orange-400">100</span>.ms)
                 </div>
                 <div className="pl-4">
-                   <span className="text-teal-400">Delay</span>(<span className="text-orange-400">50</span>.ms)
+                   <span className="text-signal-400">Delay</span>(<span className="text-orange-400">50</span>.ms)
                 </div>
                 <div className="pl-4">
-                   <span className="text-teal-400">Haptic</span>(<span className="text-orange-400">50</span>.ms, HapticIntensity.STRONG)
+                   <span className="text-signal-400">Haptic</span>(<span className="text-orange-400">50</span>.ms, HapticIntensity.STRONG)
                 </div>
                 <div>{'}'}</div>
                 <br />
                 <div>
-                   <span className="text-teal-400">Button</span>(onClick = {'{'} count++ {'}'}) {'{'}
+                   <span className="text-signal-400">Button</span>(onClick = {'{'} count++ {'}'}) {'{'}
                 </div>
                 <div className="pl-4">
-                   <span className="text-teal-400">Text</span>(<span className="text-lime-400">"{t.codeButton}"</span>)
+                   <span className="text-signal-400">Text</span>(<span className="text-amber-400">"{t.codeButton}"</span>)
                 </div>
                 <div>{'}'}</div>
              </div>
@@ -359,12 +359,12 @@ export function HomePage({ lang }: { lang: string }) {
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-3">
             <Link
               href={localizePath("/docs/guide/thinking-declarative", lang)}
-              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
+              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-signal-400 hover:shadow-lg hover:shadow-signal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-signal-500/50"
             >
-              <div className="mb-4 inline-flex rounded-lg bg-teal-50 p-3 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400">
+              <div className="mb-4 inline-flex rounded-lg bg-signal-50 p-3 text-signal-600 dark:bg-signal-900/20 dark:text-signal-400">
                 <Lightbulb className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 font-semibold transition-colors group-hover:text-teal-600 dark:group-hover:text-teal-400">
+              <h3 className="mb-2 font-semibold transition-colors group-hover:text-signal-600 dark:group-hover:text-signal-400">
                 {t.thinkingTitle}
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -373,12 +373,12 @@ export function HomePage({ lang }: { lang: string }) {
             </Link>
             <Link
               href={localizePath("/docs/guide/quick-start", lang)}
-              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
+              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-signal-400 hover:shadow-lg hover:shadow-signal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-signal-500/50"
             >
-              <div className="mb-4 inline-flex rounded-lg bg-lime-50 p-3 text-lime-600 dark:bg-lime-900/20 dark:text-lime-400">
+              <div className="mb-4 inline-flex rounded-lg bg-signal-50 p-3 text-signal-600 dark:bg-signal-900/20 dark:text-signal-400">
                 <Rocket className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 font-semibold transition-colors group-hover:text-teal-600 dark:group-hover:text-teal-400">
+              <h3 className="mb-2 font-semibold transition-colors group-hover:text-signal-600 dark:group-hover:text-signal-400">
                 {t.quickStartTitle}
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -387,12 +387,12 @@ export function HomePage({ lang }: { lang: string }) {
             </Link>
             <Link
               href={localizePath("/docs/api/jindong-compose/composable-dsl/haptic", lang)}
-              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-teal-500/50"
+              className="group rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:border-signal-400 hover:shadow-lg hover:shadow-signal-500/10 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-signal-500/50"
             >
               <div className="mb-4 inline-flex rounded-lg bg-indigo-50 p-3 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">
                 <Blocks className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 font-semibold transition-colors group-hover:text-teal-600 dark:group-hover:text-teal-400">
+              <h3 className="mb-2 font-semibold transition-colors group-hover:text-signal-600 dark:group-hover:text-signal-400">
                 Composable DSL
               </h3>
               <p className="text-sm text-muted-foreground">
