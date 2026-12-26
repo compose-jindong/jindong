@@ -24,6 +24,7 @@ import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 
 private fun curve(vararg points: Pair<Long, Float>): HapticCurve = HapticCurve(points.map { HapticControlPoint(it.first, it.second) })
 
@@ -103,7 +104,7 @@ class AndroidPlaybackPlanTest :
         val plan = planAndroidPlayback(pattern, capabilities(limits = it))
         plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
         plan.diagnostics.logicalDurationMs shouldBe 300L
-        plan.diagnostics.approximations.any { message -> "Envelope" in message } shouldBe true
+        plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
       }
     }
 
@@ -147,7 +148,7 @@ class AndroidPlaybackPlanTest :
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_ENVELOPE
       plan.envelope.filter { it.intensity == 0.75f }.map { it.timeMs } shouldBe listOf(20L, 100L, 180L)
       plan.envelope.last().timeMs shouldBe 540L
-      plan.diagnostics.approximations.any { "20 ms after" in it } shouldBe true
+      plan.diagnostics.approximations.single { it.kind == HapticApproximationKind.TransientShaped }.description shouldContain "20 ms after"
     }
 
     test("mixed input falls back as one waveform when envelope cannot represent it") {
@@ -156,8 +157,8 @@ class AndroidPlaybackPlanTest :
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
       (plan.waveform!!.amplitudeAt(0L) > 0) shouldBe true
       plan.waveform.amplitudeAt(20L) shouldBe 127
-      plan.diagnostics.approximations.any { "Transients" in it } shouldBe true
-      plan.diagnostics.approximations.any { "pulse widths overlap" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.TransientShaped } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.OverlapMerged } shouldBe true
     }
 
     test("primitive delays subtract native widths and zero intensity never becomes scale zero") {
@@ -168,6 +169,22 @@ class AndroidPlaybackPlanTest :
       plan.primitives.all { it.scale > 0f } shouldBe true
       plan.diagnostics.logicalDurationMs shouldBe 100L
       plan.diagnostics.estimatedNativeDurationMs shouldBe 112L
+    }
+
+    test("primitive playback reports that the device shapes each transient") {
+      val plan = planAndroidPlayback(HapticPattern(listOf(transient())), capabilities(api = 31, envelope = false, primitives = mapOf(AndroidPrimitive.TICK to 12)))
+      plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_PRIMITIVES
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.TransientShaped } shouldBe true
+    }
+
+    test("silent padding is not reported as extended vibration") {
+      val onOff = capabilities(api = 26, envelope = false, amplitude = false)
+      fun extended(pattern: HapticPattern) = planAndroidPlayback(pattern, onOff).diagnostics.approximations.any { it.kind == HapticApproximationKind.DurationExtended }
+      val two = listOf(ScheduledHapticEvent(0L, 100L, HapticIntensity.MEDIUM), ScheduledHapticEvent(150L, 50L, HapticIntensity.MEDIUM))
+      extended(HapticPattern(two)) shouldBe false
+      extended(HapticPattern(two, 300L)) shouldBe false
+      extended(HapticPattern(two + transient(200L))) shouldBe true
+      extended(HapticPattern(two.take(1))) shouldBe true
     }
 
     test("primitive backend requires API31 all selected primitives and positive reported durations") {
@@ -185,7 +202,7 @@ class AndroidPlaybackPlanTest :
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
       plan.waveform!!.amplitudeAt(0L) shouldBe 63
       plan.waveform.amplitudeAt(5L) shouldBe 255
-      plan.diagnostics.approximations.any { "requested onsets are preserved" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
     }
 
     test("sharpness maps to categorical native textures with an explicit approximation") {
@@ -193,7 +210,7 @@ class AndroidPlaybackPlanTest :
       val pattern = HapticPattern(listOf(transient(sharpness = 0f), transient(100L, sharpness = 0.5f), transient(200L, sharpness = 1f)))
       val plan = planAndroidPlayback(pattern, capabilities(api = 31, envelope = false, primitives = AndroidPrimitive.entries.associateWith { 10 }))
       plan.primitives.map { it.primitive } shouldBe listOf(AndroidPrimitive.LOW_TICK, AndroidPrimitive.CLICK, AndroidPrimitive.TICK)
-      plan.diagnostics.approximations.any { "categorical textures" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.SharpnessQuantized } shouldBe true
     }
 
     test("short curves retain peaks boundaries and exact zero intervals") {
@@ -207,15 +224,15 @@ class AndroidPlaybackPlanTest :
       waveform.amplitudeAt(8L) shouldBe 0
       waveform.amplitudes.last() shouldBe 0
       plan.diagnostics.estimatedNativeDurationMs shouldBe 10L
-      plan.diagnostics.approximations.any { "sample-and-hold" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.CurveSampled } shouldBe true
     }
 
     test("no amplitude control uses explicit ON OFF approximation and reports sharpness loss") {
       val pattern = HapticPattern(listOf(ScheduledHapticEvent(0L, 10L, HapticIntensity.LIGHT), ScheduledHapticEvent(20L, 10L, HapticIntensity.MEDIUM)))
       val plan = planAndroidPlayback(pattern, capabilities(envelope = false, amplitude = false))
       plan.waveform!!.amplitudes.toList() shouldBe listOf(255, 0, 255, 0)
-      plan.diagnostics.approximations.any { "ON at full amplitude" in it } shouldBe true
-      plan.diagnostics.approximations.any { "drops sharpness" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.AmplitudeLost } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.SharpnessLost } shouldBe true
     }
 
     test("long curves coalesce equal amplitudes while retaining zero intervals and compatibility duration") {
@@ -230,7 +247,7 @@ class AndroidPlaybackPlanTest :
       plan.diagnostics.logicalDurationMs shouldBe 600_040L
       waveform.durationMs shouldBe 600_041L
       plan.diagnostics.estimatedNativeDurationMs shouldBe waveform.durationMs
-      plan.diagnostics.approximations.any { "largest slice 8 ms" in it && "intensity error" in it } shouldBe true
+      plan.diagnostics.approximations.any { "largest slice 8 ms" in it.description && "intensity error" in it.description } shouldBe true
     }
 
     test("coalescing does not increase the sampling work budget") {
@@ -238,7 +255,7 @@ class AndroidPlaybackPlanTest :
       val plan = planAndroidPlayback(HapticPattern(listOf(event)), capabilities(envelope = false))
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
       plan.waveform!!.durationMs shouldBe 3_200_001L
-      plan.diagnostics.approximations.any { "largest slice 1600000 ms" in it && "intensity error <= 1.0" in it } shouldBe true
+      plan.diagnostics.approximations.any { "largest slice 1600000 ms" in it.description && "intensity error <= 1.0" in it.description } shouldBe true
     }
 
     test("coalesced slices still fit Android native integer durations") {
@@ -269,8 +286,8 @@ class AndroidPlaybackPlanTest :
     test("overlap reports composition and fractional curve crossing timing approximation") {
       val pattern = HapticPattern(listOf(continuous(), continuous(20L)))
       val plan = planAndroidPlayback(pattern, capabilities(envelope = false))
-      plan.diagnostics.approximations.any { "maximum intensity" in it } shouldBe true
-      plan.diagnostics.approximations.any { "1 ms timing error" in it } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.OverlapMerged } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.TimingShifted } shouldBe true
     }
 
     test("unsupported hardware differs from silence and legacy zero duration stays silent") {
@@ -293,7 +310,7 @@ class AndroidPlaybackPlanTest :
         List(200) { transient(it * 80L) }
       val plan = planAndroidPlayback(HapticPattern(events), capabilities())
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
-      plan.diagnostics.approximations.any { "Envelope candidate rejected" in it } shouldBe true
+      plan.diagnostics.approximations.any { "Envelope candidate rejected" in it.description } shouldBe true
       (plan.waveform!!.amplitudeAt(0L) > 0) shouldBe true
     }
 

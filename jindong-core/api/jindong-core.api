@@ -74,6 +74,35 @@ public final class io/github/compose/jindong/core/dsl/HapticPatternScopeKt {
 	public static final fun buildHapticPattern (Lkotlin/jvm/functions/Function1;)Lio/github/compose/jindong/core/model/HapticPattern;
 }
 
+public final class io/github/compose/jindong/core/executor/HapticApproximation {
+	public fun <init> (Lio/github/compose/jindong/core/executor/HapticApproximationKind;Ljava/lang/String;)V
+	public final fun component1 ()Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lio/github/compose/jindong/core/executor/HapticApproximationKind;Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticApproximation;
+	public static synthetic fun copy$default (Lio/github/compose/jindong/core/executor/HapticApproximation;Lio/github/compose/jindong/core/executor/HapticApproximationKind;Ljava/lang/String;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticApproximation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getKind ()Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/compose/jindong/core/executor/HapticApproximationKind : java/lang/Enum {
+	public static final field AmplitudeLost Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field BackendFallback Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field CurveSampled Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field DurationExtended Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field OutputInterrupted Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field OverlapMerged Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field SharpnessLost Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field SharpnessQuantized Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field TimingShifted Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static final field TransientShaped Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+	public static fun values ()[Lio/github/compose/jindong/core/executor/HapticApproximationKind;
+}
+
 public final class io/github/compose/jindong/core/executor/HapticCapabilities {
 	public fun <init> (ZZ)V
 	public final fun component1 ()Z
