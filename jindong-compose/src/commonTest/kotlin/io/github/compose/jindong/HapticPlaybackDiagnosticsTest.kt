@@ -16,7 +16,7 @@
 package io.github.compose.jindong
 
 import androidx.compose.runtime.CompositionLocalProvider
-import io.github.compose.jindong.core.executor.HapticDeviceCapabilities
+import io.github.compose.jindong.core.executor.HapticCapabilities
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticPlaybackBackend
 import io.github.compose.jindong.core.executor.HapticPlaybackDiagnostics
@@ -29,7 +29,7 @@ import io.kotest.matchers.shouldBe
 class HapticPlaybackDiagnosticsTest :
   FunSpec({
     test("diagnostics use the provider executor without playing the pattern") {
-      val expected = HapticPlaybackDiagnostics(HapticPlaybackBackend.IOS_CORE_HAPTICS, HapticDeviceCapabilities(true, true), 120, 100)
+      val expected = HapticPlaybackDiagnostics(HapticPlaybackBackend.IOS_CORE_HAPTICS, HapticCapabilities(true, true), 120, 100)
       val executor = object : HapticExecutor by RecordingHapticExecutor() {
         override fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics {
           pattern.durationMs shouldBe 120L

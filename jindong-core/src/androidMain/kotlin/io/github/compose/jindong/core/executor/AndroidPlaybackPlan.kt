@@ -39,7 +39,7 @@ internal enum class AndroidPrimitive(val id: Int) {
 
 internal data class AndroidPlaybackCapabilities(
   val apiLevel: Int,
-  val device: HapticDeviceCapabilities,
+  val device: HapticCapabilities,
   val supportsEnvelopeEffects: Boolean = false,
   val envelopeLimits: AndroidEnvelopeLimits? = null,
   val primitiveDurationsMs: Map<AndroidPrimitive, Int> = emptyMap(),
@@ -90,7 +90,7 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
   fun diagnostics(backend: HapticPlaybackBackend, nativeDuration: Long = 0L, approximations: List<HapticApproximation> = emptyList(), reason: String? = null) = HapticPlaybackDiagnostics(backend, capabilities.device, pattern.durationMs, nativeDuration, approximations, reason)
 
   if (audible.isEmpty()) return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.SILENT))
-  if (!capabilities.device.supportsHaptics) {
+  if (!capabilities.device.isSupported) {
     return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.UNSUPPORTED, reason = "Device has no vibrator"))
   }
 
@@ -140,14 +140,14 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
     approximations.report(HapticApproximationKind.OverlapMerged, "Transient waveform pulse widths overlap other events; maximum intensity composes their output.")
   }
   val serial = mergeToSerial(pulseEvents).let { if (pattern.isEndless) it.coveringLastLap(pattern) else it }
-  val segments = if (capabilities.device.supportsAmplitudeControl && !hasCurves) insertFallRamps(serial) else serial
+  val segments = if (capabilities.device.hasAmplitudeControl && !hasCurves) insertFallRamps(serial) else serial
   if (segments != serial) approximations.report(HapticApproximationKind.DurationExtended, "Legacy fall-ramp compatibility borrows up to 8 ms from following gaps.")
   if (hasTransients) approximations.report(HapticApproximationKind.TransientShaped, "Transients use waveform pulses of at most 10 ms, shortened at the next transient onset.")
   approximations.report(HapticApproximationKind.SharpnessLost, "Waveform playback drops sharpness.")
-  if (!capabilities.device.supportsAmplitudeControl) approximations.report(HapticApproximationKind.AmplitudeLost, "No amplitude control: every positive intensity is approximated as ON at full amplitude.")
+  if (!capabilities.device.hasAmplitudeControl) approximations.report(HapticApproximationKind.AmplitudeLost, "No amplitude control: every positive intensity is approximated as ON at full amplitude.")
   val loopStart = pattern.loopStartMs
   val lapStarts = if (loopStart == null) emptyList() else List(3) { loopStart + it * (pattern.durationMs - loopStart) }
-  val waveform = sampledWaveform(segments.splitAt(lapStarts), capabilities.device.supportsAmplitudeControl, approximations, lapStarts)
+  val waveform = sampledWaveform(segments.splitAt(lapStarts), capabilities.device.hasAmplitudeControl, approximations, lapStarts)
   if (waveform == null) return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.SILENT))
   if (loopStart != null) {
     var looped = waveform.loopedAt(loopStart, pattern.durationMs - loopStart)
@@ -166,7 +166,7 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
   val primer = pattern.events.size == 1 && audible.single().intensityCurve == null && amplitudes.last() > 0
   if (primer) {
     timings += listOf(1L, 1L)
-    amplitudes += listOf(0, if (capabilities.device.supportsAmplitudeControl) 1 else 255)
+    amplitudes += listOf(0, if (capabilities.device.hasAmplitudeControl) 1 else 255)
   }
   val vibrationEndMs = timings.take(amplitudes.indexOfLast { it > 0 } + 1).sum()
   timings += 1L

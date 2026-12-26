@@ -166,7 +166,7 @@ private fun endless(intro: HapticPatternScope.() -> Unit = { }, lap: HapticPatte
   repeatForever(lap)
 }
 
-private fun capabilities(api: Int, amplitude: Boolean = true) = AndroidPlaybackCapabilities(api, HapticDeviceCapabilities(true, amplitude))
+private fun capabilities(api: Int, amplitude: Boolean = true) = AndroidPlaybackCapabilities(api, HapticCapabilities(true, amplitude))
 
 private fun plan(pattern: HapticPattern, api: Int = 36, amplitude: Boolean = true) = planAndroidPlayback(pattern, capabilities(api, amplitude))
 

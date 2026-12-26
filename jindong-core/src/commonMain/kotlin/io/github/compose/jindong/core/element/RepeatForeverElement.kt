@@ -15,10 +15,13 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
+
 /**
  * A container whose children repeat in sequence until playback is stopped.
  *
  * It must be the last top-level child of a timeline, which [toHapticPattern] checks. Its events and
  * duration describe one lap.
  */
+@InternalJindongApi
 class RepeatForeverElement : HapticElement by SequenceElement()

@@ -87,7 +87,6 @@ import kotlin.time.TimeSource
  * @see playAsync
  * @see playHaptic
  */
-@OptIn(InternalJindongApi::class)
 object HapticManager {
 
   private val executionMutex = Mutex()

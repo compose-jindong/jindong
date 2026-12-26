@@ -13,12 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@file:OptIn(InternalJindongApi::class)
-
 package io.github.compose.jindong.executor
 
 import androidx.compose.runtime.compositionLocalOf
-import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.executor.HapticSettings
 
 /** Settings of the nearest provider. Not static, so that a change recomposes only its readers. */

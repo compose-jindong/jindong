@@ -60,6 +60,10 @@ kotlin {
   iosSimulatorArm64()
 
   sourceSets {
+    all {
+      languageSettings.optIn("io.github.compose.jindong.core.InternalJindongApi")
+    }
+
     commonMain.dependencies {
       implementation(libs.kotlinx.coroutines.core)
     }

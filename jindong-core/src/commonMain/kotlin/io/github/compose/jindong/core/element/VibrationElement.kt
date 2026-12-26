@@ -17,6 +17,7 @@
 
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.IosHapticParameters
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
@@ -31,6 +32,7 @@ import io.github.compose.jindong.core.model.ScheduledHapticEvent
  * @property intensity Vibration intensity level
  * @property iosParameters Legacy sharpness holder
  */
+@InternalJindongApi
 class VibrationElement(
   val durationMs: Long,
   val intensity: HapticIntensity,

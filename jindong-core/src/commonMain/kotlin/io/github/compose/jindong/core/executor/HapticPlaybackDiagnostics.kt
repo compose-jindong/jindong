@@ -30,10 +30,17 @@ public enum class HapticPlaybackBackend {
   IOS_CORE_HAPTICS,
 }
 
-/** Device capabilities with the same meaning across platforms. Native effect support stays in each executor. */
-public data class HapticDeviceCapabilities(
-  val supportsHaptics: Boolean,
-  val supportsAmplitudeControl: Boolean,
+/**
+ * What the device can render, with the same meaning on every platform.
+ *
+ * @property isSupported Whether the device can play haptics at all
+ * @property hasAmplitudeControl Whether the actuator renders intermediate intensities. When this is
+ *   `false`, waveform playback turns every audible intensity into full strength. On iOS it always
+ *   equals [isSupported].
+ */
+public data class HapticCapabilities(
+  val isSupported: Boolean,
+  val hasAmplitudeControl: Boolean,
 )
 
 /**
@@ -46,7 +53,7 @@ public data class HapticDeviceCapabilities(
  */
 public data class HapticPlaybackDiagnostics(
   val backend: HapticPlaybackBackend,
-  val capabilities: HapticDeviceCapabilities,
+  val capabilities: HapticCapabilities,
   val logicalDurationMs: Long,
   val estimatedNativeDurationMs: Long,
   val approximations: List<HapticApproximation> = emptyList(),

@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@file:OptIn(InternalJindongApi::class, ExperimentalCoroutinesApi::class)
+@file:OptIn(ExperimentalCoroutinesApi::class)
 
 package io.github.compose.jindong.core.executor
 
 import io.github.compose.jindong.core.ExperimentalJindongApi
-import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.dsl.hapticCurve
 import io.github.compose.jindong.core.fake.MotorHapticExecutor
@@ -185,7 +184,7 @@ class SettingsHapticExecutorTest :
         val executor = SettingsHapticExecutor(motor, disabled)
         executor.diagnose(pulse) shouldBe HapticPlaybackDiagnostics(
           backend = HapticPlaybackBackend.SILENT,
-          capabilities = HapticDeviceCapabilities(supportsHaptics = true, supportsAmplitudeControl = false),
+          capabilities = HapticCapabilities(isSupported = true, hasAmplitudeControl = false),
           logicalDurationMs = 100L,
           estimatedNativeDurationMs = 0L,
         )

@@ -20,10 +20,10 @@ package io.github.compose.jindong.test
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
-import io.github.compose.jindong.HapticCapabilities
 import io.github.compose.jindong.Jindong
 import io.github.compose.jindong.JindongProvider
 import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.executor.HapticCapabilities
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Haptic

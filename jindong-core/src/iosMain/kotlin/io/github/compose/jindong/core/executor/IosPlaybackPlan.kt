@@ -58,12 +58,12 @@ internal data class IosPlaybackPlan(
   val diagnostics: HapticPlaybackDiagnostics,
 )
 
-internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticDeviceCapabilities): IosPlaybackPlan {
+internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticCapabilities): IosPlaybackPlan {
   val audible = events.filter { event ->
     (event.eventType == HapticEventType.TRANSIENT || event.durationMs > 0L) &&
       (event.intensityCurve?.points?.any { it.value > 0f } ?: (event.intensity.value > 0f))
   }
-  if (audible.isEmpty() || !capabilities.supportsHaptics) {
+  if (audible.isEmpty() || !capabilities.isSupported) {
     return IosPlaybackPlan(
       emptyList(),
       HapticPlaybackDiagnostics(

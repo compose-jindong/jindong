@@ -53,7 +53,7 @@ private fun capabilities(
   primitives: Map<AndroidPrimitive, Int> = emptyMap(),
 ): AndroidPlaybackCapabilities = AndroidPlaybackCapabilities(
   apiLevel = api,
-  device = HapticDeviceCapabilities(true, amplitude),
+  device = HapticCapabilities(true, amplitude),
   supportsEnvelopeEffects = envelope,
   envelopeLimits = limits,
   primitiveDurationsMs = primitives,
@@ -291,7 +291,7 @@ class AndroidPlaybackPlanTest :
     }
 
     test("unsupported hardware differs from silence and legacy zero duration stays silent") {
-      val noHardware = capabilities().copy(device = HapticDeviceCapabilities(false, false))
+      val noHardware = capabilities().copy(device = HapticCapabilities(false, false))
       planAndroidPlayback(HapticPattern(listOf(transient())), noHardware).diagnostics.backend shouldBe HapticPlaybackBackend.UNSUPPORTED
       planAndroidPlayback(HapticPattern(listOf(ScheduledHapticEvent(0L, 0L, HapticIntensity.HIGH))), capabilities()).diagnostics.backend shouldBe HapticPlaybackBackend.SILENT
     }
