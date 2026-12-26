@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
@@ -48,6 +50,7 @@ import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Delay
 import io.github.compose.jindong.dsl.Haptic
 import io.github.compose.jindong.dsl.Repeat
+import io.github.compose.jindong.dsl.RepeatForever
 import io.github.compose.jindong.sample.components.HapticTimeline
 import io.github.compose.jindong.sample.components.LabeledSlider
 import io.github.compose.jindong.sample.components.MonoLabel
@@ -117,6 +120,10 @@ fun RepeatScreen(modifier: Modifier = Modifier) {
     VGap(24.dp)
 
     PlayButton(onClick = { playTrigger++ })
+
+    VGap(32.dp)
+
+    RepeatForeverSection()
   }
 
   // Explicit-play: playTrigger and the pattern parameters are keys, so Play replays the current
@@ -126,6 +133,49 @@ fun RepeatScreen(modifier: Modifier = Modifier) {
       Haptic(60.ms, HapticIntensity.Custom(UNIT_INTENSITY))
       Delay(90.ms)
     }
+  }
+}
+
+/** Rings until Stop is tapped or the screen is left: removing `Jindong` from composition ends the loop. */
+@Composable
+private fun RepeatForeverSection() {
+  var ringing by remember { mutableStateOf(false) }
+  val accent = timelineAccentColor()
+  val window = 3000L
+
+  MonoLabel(text = "REPEAT FOREVER")
+  VGap(12.dp)
+  HapticTimeline(
+    bars = TimelineMapper.toBars(ringingPattern, window) { accent },
+    topLeft = "INTENSITY ▲",
+    topRight = "× ∞",
+    minLabel = "0",
+    maxLabel = window.toString(),
+    playheadProgress = 0f,
+    playheadVisible = false,
+  )
+  VGap(16.dp)
+  PlayButton(onClick = { ringing = !ringing }, text = if (ringing) "Stop" else "Start")
+
+  if (ringing) {
+    Jindong(Unit, playOnInitialComposition = true) {
+      Haptic(100.ms, HapticIntensity.STRONG)
+      Delay(200.ms)
+      RepeatForever {
+        Haptic(400.ms)
+        Delay(600.ms)
+      }
+    }
+  }
+}
+
+/** Mirrors the pattern played by [RepeatForeverSection] for the timeline. */
+internal val ringingPattern: HapticPattern = buildHapticPattern {
+  haptic(100.ms, HapticIntensity.STRONG)
+  delay(200.ms)
+  repeatForever {
+    haptic(400.ms)
+    delay(600.ms)
   }
 }
 
