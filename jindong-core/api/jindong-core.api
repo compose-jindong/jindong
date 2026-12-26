@@ -22,6 +22,9 @@ public final class io/github/compose/jindong/core/HapticManagerKt {
 	public static final fun playHaptic (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface annotation class io/github/compose/jindong/core/InternalJindongApi : java/lang/annotation/Annotation {
+}
+
 public final class io/github/compose/jindong/core/dsl/HapticCurveScope {
 	public final fun point-VtjQ1oo (JF)V
 }

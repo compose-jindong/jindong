@@ -10,6 +10,10 @@ open annotation class io.github.compose.jindong.core.dsl/HapticDslMarker : kotli
     constructor <init>() // io.github.compose.jindong.core.dsl/HapticDslMarker.<init>|<init>(){}[0]
 }
 
+open annotation class io.github.compose.jindong.core/InternalJindongApi : kotlin/Annotation { // io.github.compose.jindong.core/InternalJindongApi|null[0]
+    constructor <init>() // io.github.compose.jindong.core/InternalJindongApi.<init>|<init>(){}[0]
+}
+
 final enum class io.github.compose.jindong.core.executor/HapticPlaybackBackend : kotlin/Enum<io.github.compose.jindong.core.executor/HapticPlaybackBackend> { // io.github.compose.jindong.core.executor/HapticPlaybackBackend|null[0]
     enum entry ANDROID_ENVELOPE // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_ENVELOPE|null[0]
     enum entry ANDROID_PRIMITIVES // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_PRIMITIVES|null[0]

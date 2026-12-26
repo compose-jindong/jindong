@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.executor.LocalHapticExecutor
+import io.github.compose.jindong.executor.LocalHapticExecutorOverride
 
 /**
  * Provides [HapticExecutor] to the composition tree.
@@ -51,7 +52,7 @@ fun JindongProvider(
   content: @Composable () -> Unit,
 ) {
   val context = platformContext()
-  val executor = remember(context) { createHapticExecutor(context) }
+  val executor = LocalHapticExecutorOverride.current ?: remember(context) { createHapticExecutor(context) }
 
   ProvideHapticExecutor(executor, content)
 }
