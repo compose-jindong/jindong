@@ -53,7 +53,7 @@ internal class DefaultIosHapticExecutor(
   override fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics = plan(pattern).diagnostics
 
   private fun plan(pattern: HapticPattern): IosPlaybackPlan = pattern.iosPlaybackPlan(
-    HapticDeviceCapabilities(supportsHaptics = isSupported, supportsAmplitudeControl = hasAmplitudeControl),
+    HapticCapabilities(isSupported = isSupported, hasAmplitudeControl = hasAmplitudeControl),
   )
 
   override suspend fun execute(pattern: HapticPattern) {

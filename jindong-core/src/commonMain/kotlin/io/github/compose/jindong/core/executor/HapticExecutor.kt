@@ -42,8 +42,7 @@ interface HapticExecutor {
    *   amplitude up to 100%, so they report `false` and effects like fall ramps are lost; LRA
    *   motors report `true`.
    * - **iOS**: Core Haptics renders continuous intensity whenever haptics are supported, so this
-   *   tracks [isSupported]. The "discrete vs. continuous" distinction is platform-specific; read
-   *   the platform alongside this flag if the label matters (see the Compose `HapticCapabilities`).
+   *   tracks [isSupported].
    *
    * Defaults to `false` so existing third-party [HapticExecutor] implementations remain
    * source- and binary-compatible without having to declare it.
@@ -57,7 +56,7 @@ interface HapticExecutor {
    */
   fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics = HapticPlaybackDiagnostics(
     backend = if (isSupported) HapticPlaybackBackend.CUSTOM else HapticPlaybackBackend.UNSUPPORTED,
-    capabilities = HapticDeviceCapabilities(isSupported, hasAmplitudeControl),
+    capabilities = HapticCapabilities(isSupported, hasAmplitudeControl),
     logicalDurationMs = pattern.durationMs,
     estimatedNativeDurationMs = if (isSupported) pattern.durationMs else 0L,
     unsupportedReason = if (isSupported) null else "Haptic hardware is unavailable",

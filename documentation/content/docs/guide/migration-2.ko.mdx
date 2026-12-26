@@ -48,6 +48,22 @@ HapticManager.setUsage(HapticUsage.Alarm)
 1.x에서 대부분의 패턴이 재생되던 방식에 가장 가까운 용도는 `HapticUsage.Media`입니다.
 전체 용도는 [햅틱 용도](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)를 참고하세요. iOS에는 영향이 없습니다.
 
+## 기기 성능
+
+`HapticCapabilities`가 `io.github.compose.jindong.core.executor` 패키지로 옮겨졌으므로 import를 바꾸세요. `platform` 속성과 `HapticPlatform`은 제거되었습니다.
+`rememberHapticCapabilities()`는 계속 이 타입을 반환하며, `isSupported`와 `hasAmplitudeControl`은 그대로입니다.
+플랫폼 이름 대신 기기가 할 수 있는 일을 확인하세요.
+
+```kotlin
+val capabilities = rememberHapticCapabilities()
+
+// 이전
+val flatIntensity = capabilities.platform == HapticPlatform.Android && !capabilities.hasAmplitudeControl
+
+// 이후
+val flatIntensity = capabilities.isSupported && !capabilities.hasAmplitudeControl
+```
+
 ## 패턴 값과 호환성
 
 `HapticPattern.durationMs`는 앞뒤의 무진동 구간까지 포함한 전체 타임라인의 길이입니다.

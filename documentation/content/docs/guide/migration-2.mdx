@@ -48,6 +48,22 @@ HapticManager.setUsage(HapticUsage.Alarm)
 `HapticUsage.Media` is the closest match to how 1.x played most patterns.
 See [Haptic Usage](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) for every option. iOS is not affected.
 
+## Device capabilities
+
+`HapticCapabilities` moved to `io.github.compose.jindong.core.executor`, so update its import. It no longer has a `platform` property, and `HapticPlatform` is removed.
+`rememberHapticCapabilities()` still returns it, with the same `isSupported` and `hasAmplitudeControl`.
+Check what the device can do instead of its platform:
+
+```kotlin
+val capabilities = rememberHapticCapabilities()
+
+// Before
+val flatIntensity = capabilities.platform == HapticPlatform.Android && !capabilities.hasAmplitudeControl
+
+// After
+val flatIntensity = capabilities.isSupported && !capabilities.hasAmplitudeControl
+```
+
 ## Pattern values and compatibility
 
 `HapticPattern.durationMs` includes the complete timeline, including leading and trailing silence.

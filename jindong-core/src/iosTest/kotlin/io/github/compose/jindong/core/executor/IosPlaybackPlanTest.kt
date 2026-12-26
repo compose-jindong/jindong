@@ -27,7 +27,7 @@ import io.kotest.matchers.shouldBe
 
 class IosPlaybackPlanTest :
   FunSpec({
-    val capable = HapticDeviceCapabilities(true, true)
+    val capable = HapticCapabilities(true, true)
 
     test("zero duration transient is audible while legacy zero duration continuous is silent") {
       val transient = richEvent(40, 0, HapticEventType.TRANSIENT)
@@ -85,7 +85,7 @@ class IosPlaybackPlanTest :
     }
 
     test("unsupported devices preserve the diagnostic logical duration without native output") {
-      val plan = HapticPattern(listOf(richEvent(0, 100))).iosPlaybackPlan(HapticDeviceCapabilities(false, false))
+      val plan = HapticPattern(listOf(richEvent(0, 100))).iosPlaybackPlan(HapticCapabilities(false, false))
       plan.players shouldBe emptyList()
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.UNSUPPORTED
       plan.diagnostics.logicalDurationMs shouldBe 100L

@@ -75,7 +75,7 @@ public class SettingsHapticExecutor(
   } else {
     HapticPlaybackDiagnostics(
       backend = HapticPlaybackBackend.SILENT,
-      capabilities = HapticDeviceCapabilities(isSupported, hasAmplitudeControl),
+      capabilities = HapticCapabilities(isSupported, hasAmplitudeControl),
       logicalDurationMs = pattern.durationMs,
       estimatedNativeDurationMs = 0L,
     )

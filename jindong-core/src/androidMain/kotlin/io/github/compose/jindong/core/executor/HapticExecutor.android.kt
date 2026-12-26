@@ -57,7 +57,7 @@ internal class DefaultAndroidHapticExecutor(
     val envelopeSupported = isSupported && Build.VERSION.SDK_INT >= 36 && vibrator.areEnvelopeEffectsSupported()
     AndroidPlaybackCapabilities(
       apiLevel = Build.VERSION.SDK_INT,
-      device = HapticDeviceCapabilities(isSupported, hasAmplitudeControl),
+      device = HapticCapabilities(isSupported, hasAmplitudeControl),
       supportsEnvelopeEffects = envelopeSupported,
       envelopeLimits = if (envelopeSupported && Build.VERSION.SDK_INT >= 36) readEnvelopeLimits() else null,
       primitiveDurationsMs = if (isSupported && Build.VERSION.SDK_INT >= 31) readPrimitiveDurations() else emptyMap(),
@@ -134,7 +134,7 @@ internal class DefaultAndroidHapticExecutor(
   /** Retains the waveform inspection path used by the existing host regression tests. */
   internal fun HapticPattern.toWaveform(): AndroidWaveform? = planAndroidPlayback(
     this,
-    AndroidPlaybackCapabilities(26, HapticDeviceCapabilities(true, hasAmplitudeControl)),
+    AndroidPlaybackCapabilities(26, HapticCapabilities(true, hasAmplitudeControl)),
   ).waveform
 
   @RequiresApi(36)
