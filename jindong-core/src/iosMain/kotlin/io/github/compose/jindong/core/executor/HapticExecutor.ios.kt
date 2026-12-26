@@ -28,7 +28,6 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import platform.CoreHaptics.CHHapticEngine
 import platform.CoreHaptics.CHHapticEvent
 import platform.CoreHaptics.CHHapticEventParameter
 import platform.CoreHaptics.CHHapticEventParameterIDHapticIntensity
@@ -36,19 +35,27 @@ import platform.CoreHaptics.CHHapticEventParameterIDHapticSharpness
 import platform.CoreHaptics.CHHapticEventTypeHapticContinuous
 import platform.CoreHaptics.CHHapticPattern
 import platform.Foundation.NSError
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
+import platform.posix.QOS_CLASS_USER_INITIATED
 import kotlin.time.TimeSource
 
 /**
  * iOS HapticExecutor implementation using Core Haptics.
  */
-internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Monotonic) : HapticExecutor {
+internal class DefaultIosHapticExecutor(
+  timeSource: TimeSource = TimeSource.Monotonic,
+  private val driver: IosHapticDriver = CoreHapticsDriver,
+  private val enqueueEngineStart: (() -> Unit) -> Unit = { start ->
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u), start)
+  },
+) : HapticExecutor {
 
   private val sessions = PlaybackSessions(timeSource)
-  private var engine: CHHapticEngine? = null
+  private var engine: IosHapticEngine? = null
+  private var isStartingEngine = false
 
-  override val isSupported: Boolean by lazy {
-    CHHapticEngine.capabilitiesForHardware().supportsHaptics()
-  }
+  override val isSupported: Boolean get() = driver.supportsHaptics
 
   // Core Haptics renders intensity as a continuous float on supported devices; gate on support so we
   // never report amplitude control on a device that has no haptics at all (e.g. the simulator).
@@ -60,67 +67,60 @@ internal class DefaultIosHapticExecutor(timeSource: TimeSource = TimeSource.Mono
     executeAsync(pattern).awaitCompletion()
   }
 
-  override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.start {
-    if (pattern.events.none { it.durationMs > 0L && it.intensity.value > 0f }) {
-      return@start NativePlayback(pattern.rawSpanMs())
-    }
-    if (!isSupported) return@start null
-    val hapticPattern = pattern.toCHHapticPattern() ?: return@start null
-    val currentEngine = ensureEngine() ?: return@start null
+  override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.withLock {
+    sessions.start { playback(pattern) }.also { if (it.isPending) startEngine() }
+  }
 
-    memScoped {
-      val errorPtr = alloc<ObjCObjectVar<NSError?>>()
-      val player = currentEngine.createPlayerWithPattern(hapticPattern, errorPtr.ptr)
-      if (player == null || errorPtr.value != null) return@start null
-      val started = player.startAtTime(0.0, errorPtr.ptr)
-      if (!started || errorPtr.value != null) {
-        player.stopAtTime(0.0, null)
-        return@start null
-      }
-      NativePlayback(pattern.playbackDurationMs()) { player.stopAtTime(0.0, null) }
+  private fun playback(pattern: HapticPattern): NativePlayback? {
+    if (pattern.events.none { it.durationMs > 0L && it.intensity.value > 0f }) {
+      return NativePlayback(pattern.rawSpanMs())
     }
+    if (!isSupported) return null
+    val hapticPattern = pattern.toCHHapticPattern() ?: return null
+    val play = {
+      engine?.play(hapticPattern)?.let { stop -> NativePlayback(pattern.playbackDurationMs(), stop = stop) }
+    }
+    return if (engine != null) play() else pendingPlayback(play)
   }
 
   override fun release() = sessions.release {
     val oldEngine = engine
     engine = null
-    oldEngine?.let(::disposeEngine)
+    oldEngine?.dispose()
   }
 
-  private fun ensureEngine(): CHHapticEngine? {
-    engine?.let { return it }
-    return memScoped {
-      val errorPtr = alloc<ObjCObjectVar<NSError?>>()
-      val newEngine = CHHapticEngine(errorPtr.ptr)
-      if (errorPtr.value != null) return null
-      newEngine.stoppedHandler = { _ -> invalidateEngine(newEngine) }
-      newEngine.resetHandler = { invalidateEngine(newEngine) }
-      engine = newEngine
-      val started = newEngine.startAndReturnError(errorPtr.ptr)
-      if (!started || errorPtr.value != null) {
-        engine = null
-        disposeEngine(newEngine)
-        return null
+  // Creating and starting an engine waits for the haptic server, so neither the caller's thread nor the
+  // session lock may be held meanwhile. Whichever playback is current afterwards begins.
+  private fun startEngine() {
+    if (isStartingEngine) return
+    isStartingEngine = true
+    enqueueEngineStart {
+      var isStopped = false
+      val newEngine = driver.createEngine()
+      newEngine?.onStopped = {
+        sessions.withLock {
+          isStopped = true
+          invalidateEngine(newEngine)
+        }
       }
-      newEngine
+      val isStarted = newEngine?.start() == true
+      sessions.withLock {
+        isStartingEngine = false
+        if (isStarted && !isStopped && !sessions.isReleased) engine = newEngine else newEngine?.dispose()
+        sessions.beginPending()
+      }
     }
   }
 
-  private fun invalidateEngine(stoppedEngine: CHHapticEngine) = sessions.withLock {
+  private fun invalidateEngine(stoppedEngine: IosHapticEngine) = sessions.withLock {
     if (engine === stoppedEngine) {
       engine = null
       try {
         sessions.cancelNative()
       } finally {
-        disposeEngine(stoppedEngine)
+        stoppedEngine.dispose()
       }
     }
-  }
-
-  private fun disposeEngine(oldEngine: CHHapticEngine) {
-    oldEngine.stoppedHandler = { _ -> }
-    oldEngine.resetHandler = { }
-    oldEngine.stopWithCompletionHandler(null)
   }
 
   // Signature is asymmetric with Android's playbackDurationMs() on purpose: playback length is derived
