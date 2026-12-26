@@ -141,6 +141,22 @@ HapticManager.initialize(applicationContext)
 
 초기화가 필요 없습니다.
 
+### 햅틱 용도 (Android)
+
+`setUsage`로 햅틱의 용도를 Android에 알려 줍니다.
+
+```kotlin
+import io.github.compose.jindong.core.executor.HapticUsage
+
+HapticManager.setUsage(HapticUsage.Alarm)
+```
+
+언제든 호출할 수 있습니다. 이후에 시작하는 햅틱부터 적용되고, 재생 중인 햅틱은 멈추지 않습니다. `release()`를 호출해도 설정은 유지됩니다.
+호출하지 않으면 이전 1.x 버전과 똑같이 재생합니다.
+executor를 직접 만들 때는 용도를 인자로 넘기세요: `createHapticExecutor(context, HapticUsage.Alarm)`.
+
+선택할 수 있는 용도와 규칙은 [JindongProvider](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)에 정리되어 있습니다.
+
 ## DSL 레퍼런스
 
 ### haptic

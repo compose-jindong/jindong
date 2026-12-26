@@ -32,6 +32,7 @@ public final class io/github/compose/jindong/JindongKt {
 }
 
 public final class io/github/compose/jindong/JindongProviderKt {
+	public static final fun JindongProvider (Lio/github/compose/jindong/core/executor/HapticUsage;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 	public static final fun JindongProvider (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 }
 

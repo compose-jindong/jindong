@@ -19,6 +19,8 @@ import io.github.compose.jindong.core.dsl.HapticPatternScope
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
+import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.UsageAwareExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.NonCancellable
@@ -88,6 +90,7 @@ object HapticManager {
   private val stateMutex = Mutex()
   private var executor: HapticExecutor? = null
   private var currentHandle: HapticHandle? = null
+  private var playbackUsage: HapticUsage? = null
 
   /**
    * Initializes the HapticManager with the given context.
@@ -102,8 +105,21 @@ object HapticManager {
   fun initialize(context: Any? = null) {
     withStateLockBlocking {
       if (executor == null) {
-        executor = createHapticExecutor(context)
+        executor = createExecutor(context)
       }
+    }
+  }
+
+  /**
+   * Sets what the haptics are for on Android. Without a call, Android classifies each pattern itself.
+   *
+   * You can call this before or after the first haptic. It applies to haptics that start later, does
+   * not interrupt one in progress, and stays set after [release]. It has no effect on iOS.
+   */
+  fun setUsage(usage: HapticUsage) {
+    withStateLockBlocking {
+      playbackUsage = usage
+      (executor as? UsageAwareExecutor)?.usage = usage
     }
   }
 
@@ -221,13 +237,18 @@ object HapticManager {
     stateMutex.withLock { action() }
   }
 
+  private fun createExecutor(context: Any?): HapticExecutor {
+    val usage = playbackUsage ?: return createHapticExecutor(context)
+    return createHapticExecutor(context, usage)
+  }
+
   private fun getOrCreateExecutorLocked(): HapticExecutor {
     val existing = executor
     if (existing != null) return existing
 
     // Try to get platform context automatically
     val context = getPlatformContext()
-    val newExecutor = createHapticExecutor(context)
+    val newExecutor = createExecutor(context)
     executor = newExecutor
     return newExecutor
   }
