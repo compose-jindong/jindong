@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import io.github.compose.jindong.core.executor.HapticExecutor
+import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.executor.LocalHapticExecutor
 
@@ -52,6 +53,26 @@ fun JindongProvider(
 ) {
   val context = platformContext()
   val executor = remember(context) { createHapticExecutor(context) }
+
+  ProvideHapticExecutor(executor, content)
+}
+
+/**
+ * Provides [HapticExecutor] to the composition tree and plays every haptic for [usage].
+ *
+ * Changing [usage] replaces the executor, which stops a haptic in progress. It does not replay
+ * patterns.
+ *
+ * @param usage What the haptics are for on Android. It has no effect on iOS.
+ * @param content The content to provide the executor to
+ */
+@Composable
+fun JindongProvider(
+  usage: HapticUsage,
+  content: @Composable () -> Unit,
+) {
+  val context = platformContext()
+  val executor = remember(context, usage) { createHapticExecutor(context, usage) }
 
   ProvideHapticExecutor(executor, content)
 }

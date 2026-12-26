@@ -42,7 +42,8 @@ import kotlin.time.TimeSource
 internal class DefaultAndroidHapticExecutor(
   context: Context,
   timeSource: TimeSource = TimeSource.Monotonic,
-) : HapticExecutor {
+  @Volatile override var usage: HapticUsage? = null,
+) : UsageAwareExecutor {
 
   private val sessions = PlaybackSessions(timeSource)
 
@@ -96,7 +97,7 @@ internal class DefaultAndroidHapticExecutor(
     val waveform = pattern.toWaveform() ?: return null
     val vibrationEffect = VibrationEffect.createWaveform(waveform.timings, waveform.amplitudes, -1)
     synchronized(vibratorLock) {
-      vibrator.vibrate(vibrationEffect)
+      vibrator.vibrateWithUsage(vibrationEffect, usage)
       lastPlayed = waveform
     }
     return waveform
@@ -237,8 +238,14 @@ internal class DefaultAndroidHapticExecutor(
  * @throws IllegalArgumentException if context is null or not a Context
  */
 @RequiresApi(Build.VERSION_CODES.O)
-actual fun createHapticExecutor(context: Any?): HapticExecutor {
+actual fun createHapticExecutor(context: Any?): HapticExecutor = DefaultAndroidHapticExecutor(requireAndroidContext(context))
+
+/** Creates an Android-specific [HapticExecutor] that plays every haptic for [usage]. */
+@RequiresApi(Build.VERSION_CODES.O)
+actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor = DefaultAndroidHapticExecutor(requireAndroidContext(context), usage = usage)
+
+private fun requireAndroidContext(context: Any?): Context {
   requireNotNull(context) { "Context is required for Android HapticExecutor" }
   require(context is Context) { "Context must be android.content.Context" }
-  return DefaultAndroidHapticExecutor(context)
+  return context
 }

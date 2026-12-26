@@ -18,15 +18,19 @@
 package io.github.compose.jindong
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
+import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Haptic
 import io.github.compose.jindong.executor.LocalHapticExecutor
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.awaitCancellation
@@ -76,6 +80,31 @@ class JindongProviderTest :
         waitForIdle()
         first.releases shouldBe 1
         second.releases shouldBe 1
+      }
+    }
+    test("changing the provider usage replaces the executor and keeps the content") {
+      runComposeUiTest {
+        val usage = mutableStateOf(HapticUsage.Touch)
+        val recompositions = mutableStateOf(0)
+        val executors = mutableListOf<HapticExecutor>()
+        var contentEntries = 0
+        setContent {
+          recompositions.value
+          JindongProvider(usage = usage.value) {
+            val executor = LocalHapticExecutor.current
+            SideEffect { if (executors.lastOrNull() !== executor) executors += executor }
+            LaunchedEffect(Unit) { contentEntries++ }
+          }
+        }
+        waitForIdle()
+        recompositions.value++
+        waitForIdle()
+        executors.size shouldBe 1
+        usage.value = HapticUsage.Alarm
+        waitForIdle()
+        executors.size shouldBe 2
+        contentEntries shouldBe 1
+        shouldThrow<IllegalStateException> { executors.first().executeAsync(HapticPattern(emptyList())) }
       }
     }
   })

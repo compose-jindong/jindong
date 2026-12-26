@@ -32,5 +32,5 @@ To be updated...
 
 ## Configuration
 
-- **SDK**: API 26 (Android 8.0)
+- **SDK**: API 26 (Android 8.0); usage tests also run on API 32, 33, and 36, which needs Java 21 or later
 - **Runner**: `RobolectricTestRunner`
