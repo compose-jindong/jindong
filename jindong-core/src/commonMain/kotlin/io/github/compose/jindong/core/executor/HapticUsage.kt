@@ -19,8 +19,9 @@ package io.github.compose.jindong.core.executor
  * What a haptic is for. Android uses it to decide which vibration setting applies and whether the
  * haptic can play while the app is in the background.
  *
- * Without a choice, Android classifies each pattern itself: it treats short, simple effects as
- * touch feedback and most others as media.
+ * Without a choice, Android classifies each pattern itself. Android 13 and later treat short, simple
+ * effects as touch feedback and most others as media. Android 11 and 12 treat effects shorter than
+ * 5 seconds as touch feedback.
  *
  * The exact rules can differ between Android versions and vendors. Android 12 and earlier have no
  * media category for vibration, so they can treat a short [Media] haptic as touch feedback.

@@ -66,7 +66,11 @@ JindongProvider(usage = HapticUsage.Touch) {
 | `Notification` | Notifications | Yes |
 | `Ringtone` | Incoming calls | Yes |
 
-Without `usage`, playback stays the same as in earlier 1.x versions. Android then classifies each pattern itself: it treats short, simple patterns as touch feedback and most others as media.
+Without `usage`, playback stays the same as in earlier 1.x versions. Android then classifies each pattern itself, and the rule depends on the version:
+
+- Android 13 and later treat short, simple patterns as touch feedback and most others as media.
+- Android 11 and 12 treat patterns shorter than 5 seconds as touch feedback. Longer or repeating patterns follow no touch, notification, or ringtone setting.
+
 In 2.0, `HapticUsage.Touch` becomes the default.
 
 - The background column applies to Android 10 and later.
