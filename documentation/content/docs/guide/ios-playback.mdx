@@ -7,6 +7,8 @@ The iOS executor renders common `transient` and `continuous` events with Core Ha
 
 A supplied curve replaces the corresponding constant value. Intensity curves use a base intensity of 1 with multiplicative controls; sharpness curves use a base sharpness of 0 with additive controls. Each curved event has its own player so its controls cannot change another event. Constant events share a player.
 
+The engine starts in the background, so playback calls do not wait for it. Until it is ready, the handle stays active, a cancelled playback never vibrates, and only the latest request plays. A failed engine start appears in `HapticHandle.failure` after `playAsync()` returns.
+
 Players are constructed before a common engine start time is chosen. They start 10ms ahead on that clock; diagnostics report the scheduling lead. Continuous events longer than 30 seconds are split without shifting the authored timeline. Diagnostics report possible boundary retriggering.
 
 A session stays active until every native player completes and the logical timeline, including trailing silence, ends. A final transient is allowed to finish even when its logical duration is zero. Natural completion detaches callbacks. Cancellation, replacement, engine reset, and release stop all owned players; old callbacks cannot affect a replacement session. Interrupted UI feedback is not replayed automatically.
