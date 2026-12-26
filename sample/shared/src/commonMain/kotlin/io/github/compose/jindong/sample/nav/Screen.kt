@@ -88,15 +88,22 @@ sealed interface Screen {
     override val subtitle = "Transform a pattern, see the diff"
   }
 
+  data object Animation : Screen {
+    override val routeId = "animation"
+    override val title = "Animation"
+    override val index = 9
+    override val subtitle = "Pulses timed by a spring"
+  }
+
   data object Realtime : Screen {
     override val routeId = "realtime"
     override val title = "Realtime"
-    override val index = 9
+    override val index = 10
     override val subtitle = "Vibration follows your finger"
   }
 
   companion object {
     val modules: List<Screen> =
-      listOf(Single, Intensity, Timing, Repeat, RepeatIdx, Preset, Reactive, Algebra, Realtime)
+      listOf(Single, Intensity, Timing, Repeat, RepeatIdx, Preset, Reactive, Algebra, Animation, Realtime)
   }
 }

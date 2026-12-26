@@ -32,12 +32,18 @@ internal class RecordingHapticExecutor : HapticExecutor {
     executedPatterns += pattern
   }
 
-  override fun executeAsync(pattern: HapticPattern): HapticHandle = NoopHapticHandle
+  val asyncPlaybacks = mutableListOf<RecordedPlayback>()
+
+  override fun executeAsync(pattern: HapticPattern): HapticHandle = RecordedPlayback(pattern).also { asyncPlaybacks += it }
 
   override fun release() = Unit
 
-  internal object NoopHapticHandle : HapticHandle {
-    override val isActive: Boolean = false
-    override fun cancel() = Unit
+  internal class RecordedPlayback(val pattern: HapticPattern) : HapticHandle {
+    override var isActive: Boolean = true
+      private set
+
+    override fun cancel() {
+      isActive = false
+    }
   }
 }

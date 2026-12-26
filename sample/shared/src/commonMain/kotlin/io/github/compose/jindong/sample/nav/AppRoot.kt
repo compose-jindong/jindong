@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.compose.jindong.sample.components.JindongScaffold
 import io.github.compose.jindong.sample.screens.AlgebraScreen
+import io.github.compose.jindong.sample.screens.AnimationScreen
 import io.github.compose.jindong.sample.screens.HomeScreen
 import io.github.compose.jindong.sample.screens.IntensityLabScreen
 import io.github.compose.jindong.sample.screens.PresetGalleryScreen
@@ -46,7 +47,7 @@ import io.github.compose.jindong.sample.theme.JindongTheme
  * navigation-event dispatcher owner that `ComposeUIViewController` does not provide.
  */
 @Composable
-fun AppRoot() {
+fun AppRoot(hapticSettings: @Composable () -> Unit) {
   var current by rememberSaveable(stateSaver = ScreenSaver) {
     mutableStateOf<Screen>(Screen.Home)
   }
@@ -63,7 +64,7 @@ fun AppRoot() {
       onToggleTheme = { darkOverride = !dark },
     ) {
       when (current) {
-        Screen.Home -> HomeScreen(onModuleClick = { current = it })
+        Screen.Home -> HomeScreen(onModuleClick = { current = it }, hapticSettings = hapticSettings)
         Screen.Single -> SingleHapticScreen()
         Screen.Intensity -> IntensityLabScreen()
         Screen.Timing -> TimingScreen()
@@ -72,6 +73,7 @@ fun AppRoot() {
         Screen.Preset -> PresetGalleryScreen()
         Screen.Reactive -> ReactiveScreen()
         Screen.Algebra -> AlgebraScreen()
+        Screen.Animation -> AnimationScreen()
         Screen.Realtime -> RealtimeScreen()
       }
     }

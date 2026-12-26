@@ -83,6 +83,8 @@ Leaving composition stops the vibration. After that, the player does nothing.
 
 The player and `Jindong` patterns under the same `JindongProvider` replace each other. The newest one plays, and stopping an older one never stops it.
 
+`JindongProvider(enabled = false)` stops the player, and `start` does nothing until haptics are enabled again. The provider's `intensityScale` applies from the next `start`.
+
 ## Platform differences
 
 | | iOS | Android |

@@ -29,7 +29,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   private var current: Session? = null
   private var released = false
   private var lockDepth = 0
-  private val endedWaiters = mutableListOf<CompletableDeferred<Unit>>()
+  private val waiters = mutableListOf<CompletableDeferred<Unit>>()
 
   // A waiter can resume inline and start playback, so resume it only after the outermost lock is released.
   fun <T> withLock(action: () -> T): T {
@@ -41,8 +41,8 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
           action()
         } finally {
           if (--lockDepth == 0) {
-            toResume = endedWaiters.toList()
-            endedWaiters.clear()
+            toResume = waiters.toList()
+            waiters.clear()
           }
         }
       }
@@ -54,9 +54,14 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   fun start(playback: () -> NativePlayback?): Session = withLock {
     check(!released) { "HapticExecutor has been released" }
     current?.cancel()
-    val native = playback()
-    Session(native?.durationMs ?: 0L, native?.completion, native?.stop).also { current = it }
+    Session(playback()).also { current = it }
   }
+
+  /**
+   * Begins the current session if it is pending, or ends it with [failure]. A session that was cancelled
+   * or replaced never begins.
+   */
+  fun beginPending(failure: Throwable? = null) = withLock { current?.begin(failure) }
 
   fun cancel() = withLock {
     current?.cancel()
@@ -69,6 +74,8 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     }
   }
 
+  val isReleased: Boolean get() = withLock { released }
+
   fun release(dispose: () -> Unit) = withLock {
     if (!released) {
       released = true
@@ -80,23 +87,41 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     }
   }
 
-  inner class Session internal constructor(
-    private val durationMs: Long,
-    private val completion: NativePlaybackCompletion?,
-    private var stop: (() -> Unit)?,
-  ) : HapticHandle {
-    private val expiry = HandleExpiry(durationMs, timeSource)
+  inner class Session internal constructor(playback: NativePlayback?) : HapticHandle {
+    private var durationMs = playback?.durationMs ?: 0L
+    private var completion = playback?.completion
+    private var stop = playback?.stop
+    private var pendingBegin = playback?.begin
+    private var expiry = HandleExpiry(durationMs, timeSource)
+    private val begun = pendingBegin?.let { CompletableDeferred<Unit>() }
     private val finished = CompletableDeferred<Unit>()
     private var ended = false
+
+    internal val isPending: Boolean get() = withLock { pendingBegin != null }
 
     override val isActive: Boolean
       get() = withLock {
         current === this && !ended &&
           completion?.finished?.isCancelled != true &&
-          (!expiry.isExpired || completion?.finished?.isCompleted == false)
+          (pendingBegin != null || !expiry.isExpired || completion?.finished?.isCompleted == false)
       }
 
-    override val failure: Throwable? get() = completion?.failure
+    override val failure: Throwable? get() = withLock { completion?.failure }
+
+    // Playback time counts from here, not from the request, so a slow start never shortens the session.
+    internal fun begin(failure: Throwable?) {
+      val begin = pendingBegin ?: return
+      pendingBegin = null
+      try {
+        val native = if (failure == null) begin() else failedPlayback(failure)
+        durationMs = native?.durationMs ?: 0L
+        completion = native?.completion
+        stop = native?.stop
+      } finally {
+        expiry = HandleExpiry(durationMs, timeSource)
+        begun?.let { waiters += it }
+      }
+    }
 
     override fun cancel() = finish { stopNative -> stopNative?.invoke() }
 
@@ -117,6 +142,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     private fun finish(cleanup: ((() -> Unit)?) -> Unit) = withLock {
       if (!ended) {
         ended = true
+        pendingBegin = null
         val stopNative = stop
         stop = null
         val ownsPlayback = current === this
@@ -124,7 +150,8 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
         try {
           cleanup(if (ownsPlayback) stopNative else null)
         } finally {
-          endedWaiters += finished
+          waiters += finished
+          begun?.let { waiters += it }
         }
       }
     }
@@ -132,6 +159,9 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     suspend fun awaitCompletion() {
       var failure: Throwable? = null
       try {
+        begun?.await()
+        val completion = completion
+        val durationMs = durationMs
         if (completion == null) {
           if (isActive) withTimeoutOrNull(durationMs) { finished.await() }
         } else {
@@ -171,8 +201,12 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
 internal class NativePlayback(
   val durationMs: Long,
   val completion: NativePlaybackCompletion? = null,
+  val begin: (() -> NativePlayback?)? = null,
   val stop: (() -> Unit)? = null,
 )
+
+/** A session that stays active without native output until [PlaybackSessions.beginPending] runs [begin]. */
+internal fun pendingPlayback(begin: () -> NativePlayback?): NativePlayback = NativePlayback(0L, begin = begin)
 
 /** An inactive playback that reports a native start failure through [HapticHandle.failure]. */
 internal fun failedPlayback(error: Throwable): NativePlayback = NativePlayback(0L, NativePlaybackCompletion(1).apply { completePlayer(0, error) })

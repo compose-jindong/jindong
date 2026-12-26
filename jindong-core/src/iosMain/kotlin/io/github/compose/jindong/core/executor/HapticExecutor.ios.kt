@@ -23,7 +23,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_queue_create
+import platform.posix.QOS_CLASS_USER_INITIATED
 import kotlin.time.TimeSource
 
 private val callbackQueue = dispatch_queue_create("io.github.compose.jindong.haptic-callbacks", null)
@@ -33,10 +35,17 @@ internal class DefaultIosHapticExecutor(
   private val driver: IosHapticDriver = CoreHapticsDriver,
   private val realtimeDispatcher: CoroutineDispatcher = Dispatchers.Default,
   private val enqueueCallback: (() -> Unit) -> Unit = { dispatch_async(callbackQueue, it) },
+  private val enqueueEngineStart: (() -> Unit) -> Unit = { start ->
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u), start)
+  },
+  private val scheduleIdleStop: (delayMs: Long, stop: () -> Unit) -> Unit = ::dispatchAfter,
 ) : HapticExecutor {
   private val sessions = PlaybackSessions(timeSource)
   private var engine: IosEngineState? = null
+  private var isStartingEngine = false
   private var playbackEngine: IosEngineState? = null
+  private var playingGroup: IosPlayerGroup? = null
+  private var lastEngineUse = 0L
 
   override val isSupported: Boolean get() = driver.supportsHaptics
   override val hasAmplitudeControl: Boolean get() = isSupported
@@ -52,26 +61,41 @@ internal class DefaultIosHapticExecutor(
     executeAsync(pattern).awaitCompletion()
   }
 
-  override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.start {
+  override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.withLock {
+    sessions.start { playback(pattern) }.also { if (it.isPending) startEngine() }
+  }
+
+  private fun playback(pattern: HapticPattern): NativePlayback? {
     playbackEngine = null
     val plan = plan(pattern)
-    if (plan.diagnostics.backend == HapticPlaybackBackend.SILENT) return@start NativePlayback(pattern.durationMs)
-    if (plan.players.isEmpty()) return@start null
+    if (plan.diagnostics.backend == HapticPlaybackBackend.SILENT) return NativePlayback(pattern.durationMs)
+    if (plan.players.isEmpty()) return null
     val logicalDeadline = checkedTimeAdd(pattern.durationMs, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling")
-    try {
-      startPlayers(plan.players, logicalDeadline)
-    } catch (failure: Exception) {
-      failedPlayback(failure)
+    val play = {
+      try {
+        startPlayers(plan.players, logicalDeadline)
+      } catch (failure: Exception) {
+        stopEngineWhenIdle()
+        failedPlayback(failure)
+      }
     }
+    return if (engine?.isValid == true) play() else pendingPlayback(play)
   }
 
   @ExperimentalJindongApi
-  override fun createPlayer(): HapticPlayer = RealtimeHapticPlayer(sessions, timeSource, realtimeDispatcher) { target ->
+  override fun createPlayer(): HapticPlayer = RealtimeHapticPlayer(sessions, timeSource, realtimeDispatcher, onPending = ::startEngine) { target ->
     playbackEngine = null
     if (!isSupported) return@RealtimeHapticPlayer null
-    val players = mutableListOf<IosHapticPlayer>()
-    val playback = startPlayers(listOf(target.toIosPlayerPlan()), IOS_REALTIME_DURATION_MS + IOS_SCHEDULING_LEAD_MS, players)
-    IosRealtimeOutput(target, playback, players.single())
+    IosRealtimeOutput(target, timeSource, isEngineRunning = engine?.isValid == true) { plan ->
+      val players = mutableListOf<IosHapticPlayer>()
+      try {
+        val playback = startPlayers(listOf(plan), IOS_REALTIME_DURATION_MS + IOS_SCHEDULING_LEAD_MS, players)
+        IosRealtimeStart(playback, players.single())
+      } catch (failure: Exception) {
+        stopEngineWhenIdle()
+        throw failure
+      }
+    }
   }
 
   /** Starts one player per plan together and adds each of them to [players]. */
@@ -80,7 +104,7 @@ internal class DefaultIosHapticExecutor(
     logicalDeadline: Long,
     players: MutableList<IosHapticPlayer> = mutableListOf(),
   ): NativePlayback {
-    val currentEngine = ensureEngine()
+    val currentEngine = checkNotNull(engine) { "Core Haptics engine is not running" }
     try {
       plans.forEach { players += currentEngine.native.createPlayer(it) }
     } catch (failure: Throwable) {
@@ -95,7 +119,11 @@ internal class DefaultIosHapticExecutor(
           // Native start/stop can call back synchronously on another thread; never acquire session state here.
           enqueueCallback {
             completion.completePlayer(index, nativeError) {
-              if (nativeError == null) group.finish() else group.stop()
+              try {
+                if (nativeError == null) group.finish() else group.stop()
+              } finally {
+                finishPlaying(group)
+              }
             }
           }
         }
@@ -104,11 +132,13 @@ internal class DefaultIosHapticExecutor(
       group.start(startTime)
       check(currentEngine.isValid) { "Core Haptics engine stopped while starting playback" }
       playbackEngine = currentEngine
+      playingGroup = group
       return NativePlayback(logicalDeadline, completion) {
         try {
           group.stop()
         } finally {
           if (playbackEngine === currentEngine) playbackEngine = null
+          finishPlaying(group)
         }
       }
     } catch (failure: Throwable) {
@@ -128,12 +158,54 @@ internal class DefaultIosHapticExecutor(
     oldEngine?.dispose()
   }
 
-  private fun ensureEngine(): IosEngineState {
-    engine?.let { current ->
-      if (current.isValid) return current
-      current.dispose()
-      engine = null
+  private fun finishPlaying(group: IosPlayerGroup) = sessions.withLock {
+    if (playingGroup === group) {
+      playingGroup = null
+      stopEngineWhenIdle()
     }
+  }
+
+  // Core Haptics' own idle stop has an undocumented delay and reports through the stopped handler, which
+  // could cancel a newer playback. Deciding under the session lock cannot race with one that is starting.
+  private fun stopEngineWhenIdle() {
+    val idleEngine = engine ?: return
+    val use = ++lastEngineUse
+    scheduleIdleStop(ENGINE_IDLE_STOP_DELAY_MS) {
+      sessions.withLock {
+        if (use == lastEngineUse && playingGroup == null && engine === idleEngine) {
+          engine = null
+          runCatching { idleEngine.dispose() }
+        }
+      }
+    }
+  }
+
+  // Creating and starting an engine waits for the haptic server, so neither the caller's thread nor the
+  // session lock may be held meanwhile. Whichever playback is current afterwards begins.
+  private fun startEngine() {
+    if (isStartingEngine) return
+    isStartingEngine = true
+    val staleEngine = engine
+    engine = null
+    enqueueEngineStart {
+      var newEngine: IosEngineState? = null
+      var failure: Exception? = null
+      try {
+        staleEngine?.dispose()
+        newEngine = createStartedEngine()
+      } catch (error: Exception) {
+        failure = error
+      }
+      sessions.withLock {
+        isStartingEngine = false
+        if (sessions.isReleased) runCatching { newEngine?.dispose() } else engine = newEngine
+        stopEngineWhenIdle()
+        sessions.beginPending(failure)
+      }
+    }
+  }
+
+  private fun createStartedEngine(): IosEngineState {
     val newEngine = IosEngineState(driver.createEngine())
     val invalidate = {
       newEngine.invalidate()
@@ -155,12 +227,10 @@ internal class DefaultIosHapticExecutor(
     }
     newEngine.native.onStopped = invalidate
     newEngine.native.onReset = invalidate
-    engine = newEngine
     try {
       newEngine.native.start()
       check(newEngine.isValid) { "Core Haptics engine stopped during startup" }
     } catch (failure: Throwable) {
-      engine = null
       newEngine.dispose()
       throw failure
     }
@@ -217,4 +287,4 @@ private fun stopPlayers(players: List<IosHapticPlayer>, originalFailure: Throwab
   if (originalFailure == null) failure?.let { throw it }
 }
 
-actual fun createHapticExecutor(context: Any?): HapticExecutor = DefaultIosHapticExecutor()
+actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor = DefaultIosHapticExecutor()

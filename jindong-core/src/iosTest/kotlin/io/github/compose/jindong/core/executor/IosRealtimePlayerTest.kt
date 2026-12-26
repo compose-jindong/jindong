@@ -90,6 +90,56 @@ class IosRealtimePlayerTest :
       }
     }
 
+    test("values sent while the engine starts apply when it is ready") {
+      runTest {
+        val fixture = iosFixture().apply { delaysEngineStart = true }
+        val player = fixture.executor.createPlayer()
+        player.start(0.2f)
+        player.update(0.6f, 0.7f)
+        settle()
+        player.isActive shouldBe true
+        fixture.engine.players shouldBe emptyList()
+
+        fixture.engineStarts.single()()
+        val native = fixture.engine.players.single()
+        native.plan.initialControls shouldBe IosHapticControls(0.6f, 0.7f)
+        player.update(0.9f, 0.7f)
+        runCurrent()
+        advanceTimeBy(IOS_SCHEDULING_LEAD_MS)
+        runCurrent()
+        native.controls shouldBe emptyList()
+        settle()
+        native.controls shouldBe listOf(IosHapticControls(0.9f, 0.7f))
+        fixture.executor.release()
+      }
+    }
+
+    test("a player stopped while the engine starts never vibrates") {
+      runTest {
+        val fixture = iosFixture().apply { delaysEngineStart = true }
+        val player = fixture.executor.createPlayer()
+        player.start(0.2f)
+        player.stop()
+        player.isActive shouldBe false
+        fixture.engineStarts.single()()
+        fixture.engine.players shouldBe emptyList()
+        fixture.executor.release()
+      }
+    }
+
+    test("a native start that fails after the engine started is reported") {
+      runTest {
+        val fixture = iosFixture().apply { delaysEngineStart = true }
+        fixture.engine.failStartAt = 0
+        val player = fixture.executor.createPlayer()
+        player.start(0.2f)
+        fixture.engineStarts.single()()
+        player.isActive shouldBe false
+        player.failure?.message shouldBe "player start failed"
+        fixture.executor.release()
+      }
+    }
+
     test("a failed update stops the native player") {
       runTest {
         val fixture = iosFixture()

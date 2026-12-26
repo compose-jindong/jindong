@@ -18,29 +18,69 @@ package io.github.compose.jindong.core.executor
 import io.github.compose.jindong.core.model.HapticEventType
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 // Core Haptics has no open-ended haptic event, so one pattern chains events of the maximum length.
 private const val EVENT_COUNT = 20
 internal const val IOS_REALTIME_DURATION_MS: Long = EVENT_COUNT * MAX_CONTINUOUS_DURATION_MS
 
-/** Changes a running Core Haptics player with dynamic parameters. */
+// About one display frame. It must exceed the scheduling lead: the pattern applies its initial values
+// when it starts and would overwrite an update sent before that.
+private val MIN_UPDATE_INTERVAL: Duration = 16.milliseconds
+
+internal class IosRealtimeStart(val playback: NativePlayback, val player: IosHapticPlayer)
+
+/**
+ * Changes a running Core Haptics player with dynamic parameters. While the engine is still starting,
+ * it only remembers the latest target, which [startPlayer] then begins with.
+ */
 internal class IosRealtimeOutput(
   initial: RealtimeTarget,
-  override val playback: NativePlayback,
-  private val player: IosHapticPlayer,
+  private val timeSource: TimeSource,
+  isEngineRunning: Boolean,
+  private val startPlayer: (IosPlayerPlan) -> IosRealtimeStart,
 ) : RealtimeOutput {
+  private var latest = initial
   private var sent = initial.toControls()
+  private var player: IosHapticPlayer? = null
+  private var startedAt: TimeMark? = null
 
-  // About one display frame. It must exceed the scheduling lead: the pattern applies its initial
-  // values when it starts and would overwrite an update sent before that.
-  override val minUpdateInterval: Duration get() = 16.milliseconds
+  override val playback: NativePlayback = if (isEngineRunning) {
+    begin()
+  } else {
+    pendingPlayback {
+      try {
+        begin()
+      } catch (failure: Exception) {
+        failedPlayback(failure)
+      }
+    }
+  }
+
+  override val minUpdateInterval: Duration get() = MIN_UPDATE_INTERVAL
+
+  override val refreshIn: Duration
+    get() = startedAt?.takeIf { latest.toControls() != sent }
+      ?.let { (MIN_UPDATE_INTERVAL - it.elapsedNow()).coerceAtLeast(Duration.ZERO) }
+      ?: Duration.INFINITE
 
   override fun update(target: RealtimeTarget): Boolean {
+    latest = target
     val next = target.toControls()
-    if (next == sent) return false
-    player.sendControls(next)
+    val start = startedAt ?: return false
+    if (next == sent || start.elapsedNow() < MIN_UPDATE_INTERVAL) return false
+    player?.sendControls(next)
     sent = next
     return true
+  }
+
+  private fun begin(): NativePlayback {
+    val started = startPlayer(latest.toIosPlayerPlan())
+    player = started.player
+    sent = latest.toControls()
+    startedAt = timeSource.markNow()
+    return started.playback
   }
 }
 

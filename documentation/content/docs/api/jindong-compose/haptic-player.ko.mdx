@@ -83,6 +83,8 @@ fun PullArea() {
 
 같은 `JindongProvider` 아래의 플레이어와 `Jindong` 패턴은 서로를 대체합니다. 가장 나중에 시작한 것이 재생되며, 먼저 시작한 것을 멈춰도 나중 재생은 멈추지 않습니다.
 
+`JindongProvider(enabled = false)`로 진동을 끄면 플레이어가 멈추고, 다시 켤 때까지 `start`를 호출해도 진동하지 않습니다. `intensityScale`은 다음 `start`부터 적용됩니다.
+
 ## 플랫폼별 차이
 
 | | iOS | Android |

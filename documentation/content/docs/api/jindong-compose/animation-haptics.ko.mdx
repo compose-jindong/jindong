@@ -1,0 +1,126 @@
+---
+title: 애니메이션 햅틱
+description: 애니메이션 값이 특정 지점을 지나거나 멈추는 순간에 햅틱을 재생합니다
+---
+
+# 애니메이션 햅틱
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.animation`
+</Callout>
+
+`animateToWithHaptics`는 `Animatable`을 실행하면서 값이 특정 지점을 지나거나 멈출 때 햅틱을 재생합니다. 재생 시점은 애니메이션 스펙에서 계산하므로 길이, easing, 스프링을 바꿔도 어긋나지 않습니다.
+
+```kotlin
+val executor = rememberHapticExecutor()
+val scope = rememberCoroutineScope()
+val knob = remember { Animatable(0f) }
+
+Button(
+    onClick = {
+        scope.launch {
+            knob.animateToWithHaptics(90f, executor, spring(dampingRatio = 0.4f)) {
+                onCrossing(90f) { transient() }
+                onSettle { transient(HapticIntensity.LIGHT) }
+            }
+        }
+    },
+) {
+    Text("돌리기")
+}
+```
+
+## 시그니처
+
+```kotlin
+suspend fun Animatable<Float, AnimationVector1D>.animateToWithHaptics(
+    targetValue: Float,
+    executor: HapticExecutor,
+    animationSpec: AnimationSpec<Float> = spring(),
+    initialVelocity: Float = velocity,
+    haptics: AnimationHapticsScope.() -> Unit,
+): AnimationResult<Float, AnimationVector1D>
+
+fun TargetBasedAnimation<Float, AnimationVector1D>.toHapticPattern(
+    durationScale: Float = 1f,
+    haptics: AnimationHapticsScope.() -> Unit,
+): HapticPattern
+
+// io.github.compose.jindong
+@Composable
+fun rememberHapticExecutor(): HapticExecutor
+```
+
+`rememberHapticExecutor`는 가장 가까운 `JindongProvider`의 executor를 반환합니다. 해제는 Provider가 하므로 `release()`를 직접 호출하지 마세요. executor는 한 번에 패턴 하나만 재생합니다. 새로 재생하면 `Jindong`이 시작한 것을 포함해 재생 중이던 패턴이 멈춥니다.
+
+## 햅틱 배치하기
+
+| 함수 | 재생 시점 |
+|----------|-------|
+| `onCrossing(value, minRelativeSpeed = 0.1f) { velocity -> ... }` | 애니메이션 값이 `value`의 한쪽에서 반대쪽으로 넘어갈 때마다 |
+| `onSettle { ... }` | 애니메이션이 목표 값에 도달해 끝날 때 |
+
+두 블록 안에서는 [`buildHapticPattern`](/docs/api/jindong-core/core-api)과 같은 빌더를 씁니다. 여러 지점에서 재생하려면 `onCrossing`을 여러 번 호출하세요. 서로 겹치는 햅틱은 [`Parallel`](/docs/api/jindong-compose/composable-dsl/parallel)의 갈래처럼 재생됩니다.
+
+그 값에서 출발하거나, 닿기만 하고 돌아가거나, 그 값에서 끝나는 경우는 지나간 것으로 보지 않습니다. 끝나는 순간에는 `onSettle`을 쓰세요. 예를 들어 90까지 가는 `tween`은 90에 도달할 뿐 넘어가지 않으므로 `onCrossing(90f)`는 재생되지 않습니다.
+
+`velocity`의 단위는 초당 변화량이고, 값이 커지는 중이면 양수입니다. 한 방향에서만 재생하거나 빠르게 지날수록 세게 만들 때 사용하세요.
+
+```kotlin
+onCrossing(45f) { velocity ->
+    if (velocity > 0f) transient(HapticIntensity.STRONG)
+}
+```
+
+### 스프링
+
+탄성이 큰 스프링은 느려지는 동안 목표 값을 여러 번 지나갑니다. 진동이 잘게 이어지지 않도록, 같은 값을 앞서 가장 빠르게 지났을 때의 속도에 `minRelativeSpeed`를 곱한 값보다 느리면 건너뜁니다. 처음 지날 때는 항상 재생합니다. 모두 재생하려면 `0f`를 넘기세요.
+
+## 중단
+
+- 코루틴을 취소하면 햅틱도 멈춥니다. 같은 `Animatable`에 `animateTo`, `animateDecay`, `snapTo`, `stop`을 호출해도 멈춥니다.
+- `animateToWithHaptics`를 다시 호출하면 현재 값과 속도에서 새 햅틱을 시작합니다.
+- `updateBounds`로 정한 경계에 닿아 끝나면 경계 전에 지난 지점의 햅틱만 재생하고 `onSettle`은 재생하지 않습니다.
+- 애니메이션이 정상적으로 끝난 뒤에도 마지막 햅틱은 끝까지 재생됩니다.
+
+## 타이밍
+
+애니메이션을 시작하기 전에 1ms마다 값을 계산해 모든 햅틱을 네이티브 패턴 하나로 재생합니다. 애니메이션 자체 시간을 기준으로 햅틱은 실제로 지나는 시점보다 앞서지 않으며, 늦더라도 1ms 미만입니다. 이웃한 두 밀리초 사이에 지나갔다가 되돌아온 값은 찾지 못합니다.
+
+화면과 진동 사이에는 다음과 같은 차이가 남습니다.
+
+- 첫 애니메이션 프레임에서 재생을 요청하며, 기기가 진동을 시작하는 데 시간이 걸립니다. iOS에서는 [Core Haptics 재생](/docs/guide/ios-playback)의 예약 여유 시간 10ms도 여기에 포함됩니다.
+- 진행 중인 애니메이션의 목표를 바꾸면 새 애니메이션은 직전 프레임부터 시간을 셉니다. 그래서 햅틱이 최대 한 프레임 더 늦게 시작할 수 있습니다.
+
+이 차이는 애니메이션이 진행되는 동안 더 커지지 않습니다.
+
+시스템 애니메이션 배율로 애니메이션이 길어지면 햅틱 시점도 함께 옮겨집니다. 배율이 0이면 값이 목표로 바로 바뀌고 햅틱은 재생되지 않습니다.
+
+## 제한
+
+- 애니메이션은 끝이 있어야 하고, 배율을 적용하기 전 길이가 60초 이하여야 합니다. 무한 애니메이션과 감쇠가 없는 스프링은 `IllegalArgumentException`을 던집니다.
+- `Float` 애니메이션만 지원합니다.
+- 손가락으로 움직이는 값은 미리 계산할 수 없습니다.
+
+## 다른 애니메이션
+
+`Animatable`이 아닌 애니메이션은 `toHapticPattern`으로 패턴을 만들어 직접 재생하세요. 애니메이션이 중단되면 재생도 직접 멈춰야 합니다.
+
+```kotlin
+val pattern = TargetBasedAnimation(
+    animationSpec = tween(300),
+    typeConverter = Float.VectorConverter,
+    initialValue = 0f,
+    targetValue = 90f,
+    initialVelocity = 0f,
+).toHapticPattern {
+    onCrossing(45f) { transient() }
+    onSettle { transient(HapticIntensity.LIGHT) }
+}
+
+val playback = executor.executeAsync(pattern)
+// 중단될 때
+playback.cancel()
+```
+
+애니메이션이 시스템 설정을 따른다면 `MotionDurationScale` 값을 `durationScale`로 넘기세요.

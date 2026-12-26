@@ -330,7 +330,15 @@ internal class IosFixture(clock: TimeSource = TestTimeSource(), dispatcher: Coro
   val callbacks = mutableListOf<() -> Unit>()
   val driver = FakeIosDriver()
   val engine: FakeIosEngine get() = driver.engines.first()
-  val executor = DefaultIosHapticExecutor(clock, driver, dispatcher) { callbacks += it }
+  val engineStarts = mutableListOf<() -> Unit>()
+  var delaysEngineStart = false
+  val executor = DefaultIosHapticExecutor(
+    clock,
+    driver,
+    dispatcher,
+    enqueueCallback = { callbacks += it },
+    enqueueEngineStart = { if (delaysEngineStart) engineStarts += it else it() },
+  )
   init {
     driver.engines += FakeIosEngine()
   }
@@ -365,7 +373,7 @@ internal class FakeIosEngine : IosHapticEngine {
   override fun start() { }
   override fun createPlayer(plan: IosPlayerPlan): IosHapticPlayer {
     check(failCreationAt != players.size) { "player creation failed" }
-    return FakeIosPlayer(players.size, this).also { players += it }
+    return FakeIosPlayer(players.size, this, plan).also { players += it }
   }
   override fun dispose() {
     disposals++
@@ -373,7 +381,7 @@ internal class FakeIosEngine : IosHapticEngine {
   }
 }
 
-internal class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine) : IosHapticPlayer {
+internal class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine, val plan: IosPlayerPlan) : IosHapticPlayer {
   override var onCompletion: (Throwable?) -> Unit = { }
   val startTimes = mutableListOf<Double>()
   val controls = mutableListOf<IosHapticControls>()

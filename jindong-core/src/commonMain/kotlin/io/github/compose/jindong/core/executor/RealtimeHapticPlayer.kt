@@ -43,6 +43,7 @@ internal class RealtimeHapticPlayer(
   private val sessions: PlaybackSessions,
   private val timeSource: TimeSource,
   private val dispatcher: CoroutineDispatcher,
+  private val onPending: () -> Unit = { },
   private val openOutput: (RealtimeTarget) -> RealtimeOutput?,
 ) : HapticPlayer {
   @Volatile
@@ -85,15 +86,22 @@ internal class RealtimeHapticPlayer(
     var opened: RealtimeOutput? = null
     val session = sessions.start {
       val native = openOutput(target).also { opened = it }?.playback ?: return@start null
-      NativePlayback(native.durationMs, native.completion) {
-        job.cancel()
-        native.stop?.invoke()
-      }
+      native.cancelling(job)
     }
     val output = opened ?: return null
     return Playback(target, session, output).also { playback ->
       CoroutineScope(dispatcher + job).launch { playback.run() }
+      if (session.isPending) onPending()
     }
+  }
+
+  private fun NativePlayback.cancelling(job: Job): NativePlayback = NativePlayback(
+    durationMs,
+    completion,
+    begin?.let { begin -> { begin()?.cancelling(job) } },
+  ) {
+    job.cancel()
+    stop?.invoke()
   }
 
   private inner class Playback(
