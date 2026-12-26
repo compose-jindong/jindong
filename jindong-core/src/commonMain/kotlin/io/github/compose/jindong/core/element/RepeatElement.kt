@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.github.compose.jindong.core.model.checkedTimeAdd
 import io.github.compose.jindong.core.model.checkedTimeMultiply
@@ -36,6 +37,7 @@ import io.github.compose.jindong.core.model.checkedTimeMultiply
  *
  * @property count Number of times to repeat the children
  */
+@InternalJindongApi
 class RepeatElement(
   val count: Int,
 ) : HapticElement {

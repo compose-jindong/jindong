@@ -15,10 +15,12 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.github.compose.jindong.core.model.checkedTimeAdd
 
 /** Starts every child at the same time and retains the longest child's complete duration. */
+@InternalJindongApi
 class ParallelElement : HapticElement {
   override val children: MutableList<HapticElement> = mutableListOf()
 

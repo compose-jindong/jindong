@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@file:OptIn(InternalJindongApi::class, ExperimentalCoroutinesApi::class)
+@file:OptIn(ExperimentalCoroutinesApi::class)
 
 package io.github.compose.jindong.core.executor
 
 import io.github.compose.jindong.core.ExperimentalJindongApi
-import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.dsl.hapticCurve
 import io.github.compose.jindong.core.fake.MotorHapticExecutor

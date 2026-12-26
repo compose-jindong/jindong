@@ -13,11 +13,12 @@ iOS 앱의 배포 타깃은 Kotlin/Native 2.4의 최솟값인 iOS 15 이상이�
 ## 첫 재생
 
 `Jindong`은 이제 컴포지션에 진입할 때 재생하지 않습니다. 키가 바뀔 때만 재생합니다.
-컴파일 오류 없이 동작이 바뀌므로 다음 호출을 확인하세요.
+키 없는 호출만 컴파일 오류가 나고 나머지는 오류 없이 동작이 바뀌므로, 다음 호출을 확인하세요.
 
 | 1.x 호출 | 2.0에서 |
 |----------|--------|
-| 진입 피드백용 `Jindong(Unit) { ... }` 또는 키 없는 호출 | 재생하지 않습니다. `playOnInitialComposition = true`를 추가하세요. |
+| 진입 피드백용 `Jindong { ... }`(키 없음) | 컴파일 오류가 납니다. `Jindong(Unit, playOnInitialComposition = true) { ... }`를 사용하세요. |
+| 진입 피드백용 `Jindong(Unit) { ... }` 등 바뀌지 않는 키 | 컴파일 오류 없이 재생하지 않습니다. `playOnInitialComposition = true`를 추가하세요. |
 | 나타날 때 재생하기를 기대한 `if (visible) Jindong(key) { ... }` | 진입할 때 재생하지 않습니다. `playOnInitialComposition = true`를 추가하거나, `Jindong`을 컴포지션에 계속 두고 조건을 키로 넘기세요: `Jindong(key, visible) { if (visible) { ... } }`. |
 | 탭이나 상태 변화용 `Jindong(count) { ... }` | 바뀔 때마다 재생하며, 화면이 열릴 때는 더 이상 진동하지 않습니다. |
 
@@ -85,6 +86,7 @@ val longer = pattern.copy(durationMs = 300L)
 이는 JVM과 klib 모델 API의 ABI 변경입니다. 라이브러리를 사용하는 코드를 2.0으로 다시 컴파일하세요.
 생성자의 두 번째 인자와 `component2()`는 이제 구현 트리가 아니라 `durationMs`를 나타냅니다.
 `rootElement`를 넘기던 코드는 대신 컴파일된 길이를 넘겨야 합니다.
+빌더 내부의 요소 클래스(`HapticElement`, `SequenceElement` 등)는 이제 내부 API이며, 사용하면 컴파일 오류가 납니다. 대신 `buildHapticPattern`이나 Compose DSL로 패턴을 만드세요.
 `copy(events = ...)`는 현재 길이를 유지합니다. 교체한 이벤트 때문에 타임라인이 길어지면 새 길이를 넘기세요.
 
 기존 빌더와 Compose DSL 호출은 소스 형태가 그대로 유지됩니다.

@@ -17,6 +17,7 @@
 
 package io.github.compose.jindong.core.dsl
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.element.DelayElement
 import io.github.compose.jindong.core.element.HapticElement
 import io.github.compose.jindong.core.element.ParallelElement
@@ -334,6 +335,7 @@ fun buildHapticPattern(block: HapticPatternScope.() -> Unit): HapticPattern {
 }
 
 /** Checks the eager indexed-iteration resource bound shared by the core and Compose DSLs. */
+@InternalJindongApi
 public fun validateIndexedRepeatCount(count: Int) {
   require(count in 0..MAX_PATTERN_EVENTS) {
     "indexed repeat count must be in 0..$MAX_PATTERN_EVENTS, was $count"

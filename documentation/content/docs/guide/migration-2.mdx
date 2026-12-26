@@ -13,11 +13,12 @@ iOS apps need a deployment target of iOS 15 or later, the Kotlin/Native 2.4 mini
 ## Initial playback
 
 `Jindong` no longer plays when it enters composition. It plays only when a key changes.
-This changes behavior without a compile error, so check these calls:
+Only a call without keys is a compile error. The other changes are silent, so check these calls:
 
 | 1.x call | In 2.0 |
 |----------|--------|
-| `Jindong(Unit) { ... }` or no keys, for entry feedback | Never plays. Add `playOnInitialComposition = true`. |
+| `Jindong { ... }` without keys, for entry feedback | Compile error. Use `Jindong(Unit, playOnInitialComposition = true) { ... }`. |
+| `Jindong(Unit) { ... }` or another constant key, for entry feedback | Never plays, with no compile error. Add `playOnInitialComposition = true`. |
 | `if (visible) Jindong(key) { ... }`, expected to play on appearance | Silent on entry. Add `playOnInitialComposition = true`, or keep `Jindong` in composition with the condition as a key: `Jindong(key, visible) { if (visible) { ... } }`. |
 | `Jindong(count) { ... }`, for taps or state changes | Plays on each change, and no longer vibrates when the screen opens. |
 
@@ -85,6 +86,7 @@ Equality and hashing include events and duration. Consequently, a trailing-silen
 This is an ABI change to the JVM and klib model APIs. Recompile consumers for 2.0.
 The constructor's second argument and `component2()` now represent `durationMs`, replacing the implementation tree.
 Code that supplied `rootElement` must pass the compiled duration instead.
+The element classes behind the builders, such as `HapticElement` and `SequenceElement`, are now internal. Using them is a compile error. Build patterns with `buildHapticPattern` or the Compose DSL instead.
 `copy(events = ...)` preserves the current duration. Pass a new duration when replacement events extend the timeline.
 
 Existing builder and Compose DSL calls retain their source forms:

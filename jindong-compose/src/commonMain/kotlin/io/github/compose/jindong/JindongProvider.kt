@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticSettings
 import io.github.compose.jindong.core.executor.HapticUsage
@@ -76,7 +75,6 @@ fun JindongProvider(
   ProvideHapticExecutor(executor, enabled, intensityScale, content)
 }
 
-@OptIn(InternalJindongApi::class)
 @Composable
 internal fun ProvideHapticExecutor(
   executor: HapticExecutor,

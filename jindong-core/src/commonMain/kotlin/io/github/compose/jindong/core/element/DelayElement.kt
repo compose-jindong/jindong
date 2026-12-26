@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 
 /**
@@ -25,6 +26,7 @@ import io.github.compose.jindong.core.model.ScheduledHapticEvent
  *
  * @property durationMs Duration of the delay in milliseconds
  */
+@InternalJindongApi
 class DelayElement(
   val durationMs: Long,
 ) : HapticElement {

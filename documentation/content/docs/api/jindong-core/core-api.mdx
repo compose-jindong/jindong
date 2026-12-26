@@ -103,7 +103,7 @@ Equality includes events and duration. Events-only construction uses the latest 
 Pass `HapticPattern(events, durationMs = ...)` when you construct a timeline with trailing silence.
 
 Duration inputs must be finite and non-negative. They round to the nearest millisecond, with half-milliseconds rounded up.
-The shared `Duration.toHapticMilliseconds()` conversion applies that rule. Vibrations require at least 1ms; zero delays are allowed.
+Vibrations require at least 1ms; zero delays are allowed.
 See [Migrating to 2.0](/docs/guide/migration-2) for source and ABI changes.
 
 ## Executing Patterns
@@ -398,7 +398,7 @@ class HapticRepository {
 |---------|----------|-------------|
 | Compose Runtime | Not required | Required |
 | Trigger mechanism | Manual (`play()`) | Key-based (like `LaunchedEffect`) |
-| Pattern definition | `buildHapticPattern {}` | `Jindong {}` composable |
+| Pattern definition | `buildHapticPattern {}` | `Jindong(key) {}` composable |
 | DSL style | Regular functions | `@Composable` functions |
 | Use case | ViewModels, services | UI components |
 
