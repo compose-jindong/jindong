@@ -36,7 +36,7 @@ public final class io/github/compose/jindong/JindongKt {
 }
 
 public final class io/github/compose/jindong/JindongProviderKt {
-	public static final fun JindongProvider (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun JindongProvider (ZFLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class io/github/compose/jindong/JindongScope {
