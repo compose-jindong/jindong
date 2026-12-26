@@ -29,6 +29,25 @@ Jindong(Unit, playOnInitialComposition = true) {
 }
 ```
 
+## Touch feedback setting on Android
+
+Haptics now play as touch feedback by default. In 1.x, Android classified each pattern itself, and Android 13 and later handled most of them as media.
+This changes behavior without a compile error, so check these points:
+
+- The user's **touch feedback** setting now applies. When it is off, haptics with the default usage do not play.
+- Touch usage does not play from the background. On Android 10 and later, 1.x haptics did not either. For an alarm, a notification, or an incoming call, choose the matching usage so that it can.
+
+Set the usage on the provider, or on `HapticManager` outside Compose:
+
+```kotlin
+JindongProvider(usage = HapticUsage.Media) { App() }
+
+HapticManager.setUsage(HapticUsage.Alarm)
+```
+
+`HapticUsage.Media` is the closest match to how 1.x played most patterns.
+See [Haptic Usage](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) for every option. iOS is not affected.
+
 ## Pattern values and compatibility
 
 `HapticPattern.durationMs` includes the complete timeline, including leading and trailing silence.

@@ -29,6 +29,25 @@ Jindong(Unit, playOnInitialComposition = true) {
 }
 ```
 
+## Android의 터치 피드백 설정
+
+이제 햅틱은 기본적으로 터치 피드백으로 재생됩니다. 1.x에서는 Android가 패턴을 직접 분류했고, Android 13 이상에서는 대부분을 미디어로 처리했습니다.
+컴파일 오류 없이 동작이 바뀌므로 다음을 확인하세요.
+
+- 사용자의 **터치 피드백** 설정이 적용됩니다. 이 설정이 꺼져 있으면 기본 용도의 햅틱은 재생되지 않습니다.
+- 터치 용도는 백그라운드에서 재생되지 않습니다. Android 10 이상에서는 1.x의 햅틱도 마찬가지였습니다. 알람, 알림, 전화 수신처럼 백그라운드에서도 재생해야 하는 햅틱에는 알맞은 용도를 지정하세요.
+
+용도는 Provider에 지정하고, Compose 밖에서는 `HapticManager`에 지정합니다.
+
+```kotlin
+JindongProvider(usage = HapticUsage.Media) { App() }
+
+HapticManager.setUsage(HapticUsage.Alarm)
+```
+
+1.x에서 대부분의 패턴이 재생되던 방식에 가장 가까운 용도는 `HapticUsage.Media`입니다.
+전체 용도는 [햅틱 용도](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)를 참고하세요. iOS에는 영향이 없습니다.
+
 ## 패턴 값과 호환성
 
 `HapticPattern.durationMs`는 앞뒤의 무진동 구간까지 포함한 전체 타임라인의 길이입니다.

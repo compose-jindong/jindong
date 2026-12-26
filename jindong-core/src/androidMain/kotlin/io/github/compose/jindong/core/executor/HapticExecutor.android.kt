@@ -33,7 +33,8 @@ import kotlin.time.TimeSource
 internal class DefaultAndroidHapticExecutor(
   context: Context,
   timeSource: TimeSource = TimeSource.Monotonic,
-) : HapticExecutor {
+  @Volatile override var usage: HapticUsage = HapticUsage.Touch,
+) : UsageAwareExecutor {
   private val sessions = PlaybackSessions(timeSource)
   private val vibrator: Vibrator = when {
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -93,8 +94,10 @@ internal class DefaultAndroidHapticExecutor(
     }
     try {
       synchronized(vibratorLock) {
-        vibrator.vibrate(effect)
+        stopLastPlayed()
+        vibrator.vibrateWithUsage(effect, usage)
         lastPlayed = effect
+        lastVibrator = vibrator
       }
     } catch (failure: Exception) {
       try {
@@ -108,6 +111,7 @@ internal class DefaultAndroidHapticExecutor(
       synchronized(vibratorLock) {
         if (lastPlayed === effect) {
           lastPlayed = null
+          lastVibrator = null
           vibrator.cancel()
         }
       }
@@ -157,13 +161,22 @@ internal class DefaultAndroidHapticExecutor(
     // Executors share the app's vibrator, so an older one must not cancel a newer one's effect.
     private val vibratorLock = Any()
     private var lastPlayed: VibrationEffect? = null
+    private var lastVibrator: Vibrator? = null
+
+    // Android can silently reject a vibration while an alarm, a ringtone, or a repeating vibration plays.
+    // Stop another executor's first, which only the Vibrator that started it can do.
+    private fun stopLastPlayed() {
+      if (lastPlayed != null) lastVibrator?.cancel()
+      lastPlayed = null
+      lastVibrator = null
+    }
   }
 }
 
-/** Creates an Android executor. [context] must be an Android [Context]. */
+/** Creates an Android executor that plays every haptic for [usage]. [context] must be an Android [Context]. */
 @RequiresApi(Build.VERSION_CODES.O)
-actual fun createHapticExecutor(context: Any?): HapticExecutor {
+actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor {
   requireNotNull(context) { "Context is required for Android HapticExecutor" }
   require(context is Context) { "Context must be android.content.Context" }
-  return DefaultAndroidHapticExecutor(context)
+  return DefaultAndroidHapticExecutor(context, usage = usage)
 }

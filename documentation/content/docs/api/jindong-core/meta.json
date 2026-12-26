@@ -3,6 +3,7 @@
   "pages": [
     "core-api",
     "pattern-transforms",
-    "haptic-intensity"
+    "haptic-intensity",
+    "haptic-presets"
   ]
 }
