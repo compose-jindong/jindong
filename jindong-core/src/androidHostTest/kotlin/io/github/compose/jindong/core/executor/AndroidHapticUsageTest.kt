@@ -132,6 +132,19 @@ class AndroidHapticUsageTest {
     vibrator.isVibrating shouldBe false
   }
 
+  @Test
+  fun `a new haptic stops the one of another executor because Android could reject it`() {
+    val alarm = createHapticExecutor(context, HapticUsage.Alarm)
+    alarm.executeAsync(pattern)
+    vibrator.isCancelled shouldBe false
+    val touch = createHapticExecutor(context, HapticUsage.Touch).executeAsync(pattern)
+    vibrator.isCancelled shouldBe true
+    alarm.release()
+    vibrator.isVibrating shouldBe true
+    touch.cancel()
+    vibrator.isVibrating shouldBe false
+  }
+
   /** The `VibrationAttributes` usage on API 33 and later, otherwise the `AudioAttributes` usage. */
   private fun lastVibration(): Int {
     vibrator.pattern.isNotEmpty() shouldBe true

@@ -94,8 +94,10 @@ internal class DefaultAndroidHapticExecutor(
     }
     try {
       synchronized(vibratorLock) {
+        stopLastPlayed()
         vibrator.vibrateWithUsage(effect, usage)
         lastPlayed = effect
+        lastVibrator = vibrator
       }
     } catch (failure: Exception) {
       try {
@@ -109,6 +111,7 @@ internal class DefaultAndroidHapticExecutor(
       synchronized(vibratorLock) {
         if (lastPlayed === effect) {
           lastPlayed = null
+          lastVibrator = null
           vibrator.cancel()
         }
       }
@@ -158,6 +161,15 @@ internal class DefaultAndroidHapticExecutor(
     // Executors share the app's vibrator, so an older one must not cancel a newer one's effect.
     private val vibratorLock = Any()
     private var lastPlayed: VibrationEffect? = null
+    private var lastVibrator: Vibrator? = null
+
+    // Android can silently reject a vibration while an alarm, a ringtone, or a repeating vibration plays.
+    // Stop another executor's first, which only the Vibrator that started it can do.
+    private fun stopLastPlayed() {
+      if (lastPlayed != null) lastVibrator?.cancel()
+      lastPlayed = null
+      lastVibrator = null
+    }
   }
 }
 
