@@ -30,6 +30,7 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import platform.CoreHaptics.CHHapticEventParameterIDHapticIntensity
 import platform.CoreHaptics.CHHapticEventParameterIDHapticSharpness
@@ -44,6 +45,7 @@ import platform.CoreHaptics.CHHapticPatternKeyParameterID
 import platform.CoreHaptics.CHHapticPatternKeyParameterValue
 import platform.CoreHaptics.CHHapticPatternKeyPattern
 import platform.CoreHaptics.CHHapticPatternKeyTime
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
@@ -296,7 +298,135 @@ class IosPlaybackTest :
       val transient = (((constant[CHHapticPatternKeyPattern] as List<*>).single() as Map<*, *>)[CHHapticPatternKeyEvent] as Map<*, *>)
       transient[CHHapticPatternKeyEventType] shouldBe CHHapticEventTypeHapticTransient
     }
+
+    test("an endless pattern schedules the intro and the loop on one engine clock") {
+      val fixture = IosFixture()
+      val handle = fixture.executor.executeAsync(endlessPattern())
+      fixture.engine.players.map { it.plan.loopMs } shouldBe listOf(null, 1000L, 1000L)
+      val starts = fixture.engine.players.map { it.startTimes.single() }
+      starts[0] shouldBe 12.01
+      starts[1] shouldBe 12.01 + 0.2
+      starts[2] shouldBe starts[1]
+      handle.cancel()
+      fixture.engine.players.map { it.stops } shouldBe listOf(1, 1, 1)
+      fixture.executor.release()
+    }
+
+    test("an intro that completes first leaves the loop active and stoppable") {
+      val clock = TestTimeSource()
+      val fixture = IosFixture(clock)
+      val handle = fixture.executor.executeAsync(endlessPattern())
+      fixture.engine.players[0].onCompletion(null)
+      fixture.drainCallbacks()
+      clock += 1.days
+      handle.isActive shouldBe true
+      handle.failure shouldBe null
+      handle.cancel()
+      handle.isActive shouldBe false
+      fixture.engine.players.map { it.stops } shouldBe listOf(1, 1, 1)
+      fixture.executor.release()
+    }
+
+    test("an endless playback is still stopped after every player reports completion") {
+      val fixture = IosFixture()
+      val handle = fixture.executor.executeAsync(endlessPattern())
+      fixture.engine.players.forEach { it.onCompletion(null) }
+      fixture.drainCallbacks()
+      handle.isActive shouldBe true
+      handle.cancel()
+      fixture.engine.players.map { it.stops } shouldBe listOf(1, 1, 1)
+      fixture.executor.release()
+    }
+
+    test("every stop path stops all endless players") {
+      val stopActions = listOf<(IosFixture, HapticHandle) -> Unit>(
+        { _, handle -> handle.cancel() },
+        { fixture, _ -> fixture.executor.executeAsync(HapticPattern(listOf(iosEvent(0, 100)))) },
+        { fixture, _ -> fixture.executor.executeAsync(HapticPattern.Empty) },
+        { fixture, _ -> fixture.executor.release() },
+        { fixture, _ ->
+          fixture.engine.onReset()
+          fixture.drainCallbacks()
+        },
+        { fixture, _ ->
+          fixture.engine.onStopped()
+          fixture.drainCallbacks()
+        },
+        { fixture, _ ->
+          fixture.engine.players[1].onCompletion(IllegalStateException("native callback failed"))
+          fixture.drainCallbacks()
+        },
+      )
+      for (stop in stopActions) {
+        val fixture = IosFixture()
+        val handle = fixture.executor.executeAsync(endlessPattern())
+        stop(fixture, handle)
+        handle.isActive shouldBe false
+        fixture.engine.players.take(3).map { it.stops } shouldBe listOf(1, 1, 1)
+        fixture.executor.release()
+      }
+    }
+
+    test("cancelling execute stops an endless pattern") {
+      runTest {
+        val fixture = IosFixture()
+        val job = launch(Dispatchers.Unconfined) { fixture.executor.execute(endlessPattern()) }
+        job.isActive shouldBe true
+        job.cancel()
+        job.join()
+        fixture.engine.players.map { it.stops } shouldBe listOf(1, 1, 1)
+        fixture.executor.release()
+      }
+    }
+
+    test("a failed start of any endless player stops the ones already started") {
+      for (index in 0..2) {
+        val fixture = IosFixture()
+        fixture.engine.failStartAt = index
+        val handle = fixture.executor.executeAsync(endlessPattern())
+        handle.isActive shouldBe false
+        handle.failure?.message shouldBe "player start failed"
+        fixture.engine.players.map { it.stops } shouldBe listOf(1, 1, 1)
+        fixture.executor.release()
+      }
+    }
+
+    test("an endless player that refuses to stop shuts the engine down") {
+      for (failStart in listOf(true, false)) {
+        val fixture = IosFixture()
+        fixture.engine.failStopAt = 1
+        if (failStart) fixture.engine.failStartAt = 2
+        val handle = fixture.executor.executeAsync(endlessPattern())
+        if (!failStart) shouldThrow<IllegalStateException> { handle.cancel() }.message shouldBe "player cancellation failed"
+        handle.isActive shouldBe false
+        fixture.engine.disposals shouldBe 1
+        fixture.executor.executeAsync(HapticPattern(listOf(iosEvent(0, 100)))).isActive shouldBe true
+        fixture.driver.engines.size shouldBe 2
+        fixture.executor.release()
+      }
+    }
+
+    test("a silent endless pattern stays active without native players") {
+      val clock = TestTimeSource()
+      val fixture = IosFixture(clock)
+      val handle = fixture.executor.executeAsync(HapticPattern(emptyList(), 100, loopStartMs = 0))
+      clock += 1.days
+      handle.isActive shouldBe true
+      handle.cancel()
+      handle.isActive shouldBe false
+      fixture.executor.release()
+    }
   })
+
+/** A 200 ms intro, then a 1000 ms lap with one constant and one curved event and trailing silence. */
+private fun endlessPattern(): HapticPattern {
+  val rise = HapticCurve(listOf(HapticControlPoint(0, 0f), HapticControlPoint(100, 1f)))
+  return HapticPattern(
+    listOf(iosEvent(0, 100), iosEvent(200, 100), iosEvent(400, 100, intensityCurve = rise)),
+    durationMs = 1200,
+    loopStartMs = 200,
+  )
+}
 
 private fun mixedPattern(): HapticPattern {
   val rise = HapticCurve(listOf(HapticControlPoint(0, 0f), HapticControlPoint(100, 1f)))
@@ -362,7 +492,7 @@ private class FakeIosEngine : IosHapticEngine {
   override fun start() { }
   override fun createPlayer(plan: IosPlayerPlan): IosHapticPlayer {
     check(failCreationAt != players.size) { "player creation failed" }
-    return FakeIosPlayer(players.size, this).also { players += it }
+    return FakeIosPlayer(players.size, this, plan).also { players += it }
   }
   override fun dispose() {
     disposals++
@@ -370,7 +500,7 @@ private class FakeIosEngine : IosHapticEngine {
   }
 }
 
-private class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine) : IosHapticPlayer {
+private class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine, val plan: IosPlayerPlan) : IosHapticPlayer {
   override var onCompletion: (Throwable?) -> Unit = { }
   val startTimes = mutableListOf<Double>()
   var stops = 0

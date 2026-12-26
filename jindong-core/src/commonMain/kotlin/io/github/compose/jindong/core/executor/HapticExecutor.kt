@@ -68,7 +68,8 @@ interface HapticExecutor {
    *
    * This is a suspend function that will complete when the haptic pattern finishes playing.
    * The implementation should handle platform-specific conversion of the pattern and
-   * any necessary error handling.
+   * any necessary error handling. An endless pattern plays until it is stopped, so this call then
+   * suspends until cancellation, another playback, or [release] stops it.
    *
    * @param pattern The haptic pattern to execute
    */
@@ -79,7 +80,8 @@ interface HapticExecutor {
    * Caller is responsible for lifecycle management.
    *
    * Use this method when you need fine-grained control over haptic execution,
-   * such as stopping a pattern before it completes.
+   * such as stopping a pattern before it completes. An endless pattern plays until the handle is
+   * cancelled, another playback starts, or the executor is released.
    *
    * @param pattern The haptic pattern to execute
    * @return A [HapticHandle] that can be used to cancel the execution

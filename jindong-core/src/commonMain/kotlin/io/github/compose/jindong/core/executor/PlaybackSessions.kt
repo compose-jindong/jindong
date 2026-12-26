@@ -17,6 +17,7 @@ package io.github.compose.jindong.core.executor
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.selects.select
@@ -55,7 +56,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
     check(!released) { "HapticExecutor has been released" }
     current?.cancel()
     val native = playback()
-    Session(native?.durationMs ?: 0L, native?.completion, native?.stop).also { current = it }
+    Session(if (native == null) 0L else native.durationMs, native?.completion, native?.stop).also { current = it }
   }
 
   fun cancel() = withLock {
@@ -81,7 +82,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   }
 
   inner class Session internal constructor(
-    private val durationMs: Long,
+    private val durationMs: Long?,
     private val completion: NativePlaybackCompletion?,
     private var stop: (() -> Unit)?,
   ) : HapticHandle {
@@ -133,10 +134,12 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
       var failure: Throwable? = null
       try {
         if (completion == null) {
-          if (isActive) withTimeoutOrNull(durationMs) { finished.await() }
+          if (isActive) {
+            if (durationMs == null) finished.await() else withTimeoutOrNull(durationMs) { finished.await() }
+          }
         } else {
           coroutineScope {
-            val logicalEnd = async { delay(durationMs) }
+            val logicalEnd = async { if (durationMs == null) awaitCancellation() else delay(durationMs) }
             try {
               select<Unit> {
                 finished.onAwait { }
@@ -168,8 +171,9 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   }
 }
 
+/** A started playback. A null [durationMs] stays active until it is stopped or fails. */
 internal class NativePlayback(
-  val durationMs: Long,
+  val durationMs: Long?,
   val completion: NativePlaybackCompletion? = null,
   val stop: (() -> Unit)? = null,
 )

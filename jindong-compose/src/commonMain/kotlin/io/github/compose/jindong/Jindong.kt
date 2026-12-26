@@ -23,6 +23,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import io.github.compose.jindong.compose.JindongApplier
 import io.github.compose.jindong.core.element.SequenceElement
+import io.github.compose.jindong.core.element.toHapticPattern
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.executor.LocalHapticExecutor
 import kotlin.coroutines.EmptyCoroutineContext
@@ -143,10 +144,7 @@ private class JindongCompositionHost : AutoCloseable {
     }
   }
 
-  fun collectEvents(): HapticPattern {
-    val events = rootElement.collectEvents(0L)
-    return HapticPattern(events, durationMs = rootElement.totalDurationMs(0L))
-  }
+  fun buildPattern(): HapticPattern = rootElement.toHapticPattern()
 
   fun dispose() {
     composition.dispose()
@@ -168,5 +166,5 @@ internal fun compilePattern(
 ): HapticPattern = JindongCompositionHost()
   .use { host ->
     host.setContent(content)
-    host.collectEvents()
+    host.buildPattern()
   }

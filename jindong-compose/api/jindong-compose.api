@@ -65,6 +65,10 @@ public final class io/github/compose/jindong/dsl/ParallelKt {
 	public static final fun Parallel (Lio/github/compose/jindong/JindongScope;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }
 
+public final class io/github/compose/jindong/dsl/RepeatForeverKt {
+	public static final fun RepeatForever (Lio/github/compose/jindong/JindongScope;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
+}
+
 public final class io/github/compose/jindong/dsl/RepeatKt {
 	public static final fun Repeat (Lio/github/compose/jindong/JindongScope;ILkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }

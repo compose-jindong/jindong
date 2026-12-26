@@ -35,6 +35,7 @@ interface HapticHandle {
    * Android completion is estimated from the selected native playback duration. Core Haptics
    * waits for every advanced player to finish, including the hardware-defined transient pulse.
    * Both platforms preserve trailing logical silence. Native scheduling may introduce jitter.
+   * An endless pattern stays active until it is stopped or fails.
    * [cancel] flips this to `false` immediately; an empty or unsupported pattern ends immediately.
    */
   val isActive: Boolean

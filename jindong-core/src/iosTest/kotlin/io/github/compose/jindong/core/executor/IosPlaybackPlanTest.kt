@@ -105,6 +105,49 @@ class IosPlaybackPlanTest :
         HapticPattern(listOf(richEvent(0, Long.MAX_VALUE))).iosPlaybackPlan(capable)
       }
     }
+
+    test("endless players share the lap length and use times relative to the loop start") {
+      val rise = HapticCurve(listOf(HapticControlPoint(0, 0f), HapticControlPoint(100, 1f)))
+      val pattern = HapticPattern(
+        listOf(richEvent(0, 50), richEvent(100, 40), richEvent(150, 100, intensityCurve = rise)),
+        durationMs = 700,
+        loopStartMs = 100,
+      )
+      val (intro, constant, curved) = pattern.iosPlaybackPlan(capable).players
+      intro.loopMs shouldBe null
+      intro.startOffsetMs shouldBe 0L
+      for (player in listOf(constant, curved)) {
+        player.loopMs shouldBe 600L
+        player.startOffsetMs shouldBe 100L
+      }
+      constant.events.single().startTimeMs shouldBe 0L
+      curved.events.single().startTimeMs shouldBe 50L
+      curved.curves.single().startTimeMs shouldBe 50L
+    }
+
+    test("a transient on the loop end leads every lap after the first") {
+      val pattern = HapticPattern(
+        listOf(richEvent(100, 40), richEvent(600, 0, HapticEventType.TRANSIENT)),
+        durationMs = 600,
+        loopStartMs = 100,
+      )
+      val (first, later) = pattern.iosPlaybackPlan(capable).players
+      first.loopMs shouldBe null
+      first.events.map { it.startTimeMs } shouldBe listOf(100L)
+      later.startOffsetMs shouldBe 600L
+      later.loopMs shouldBe 500L
+      later.events.map { it.eventType to it.startTimeMs } shouldBe
+        listOf(HapticEventType.TRANSIENT to 0L, HapticEventType.CONTINUOUS to 0L)
+    }
+
+    test("a looping event over 30 seconds is split inside one lap") {
+      val pattern = HapticPattern(listOf(richEvent(0, 65_000)), 66_000, loopStartMs = 0)
+      val plan = pattern.iosPlaybackPlan(capable)
+      plan.players.single().events.map { it.startTimeMs to it.durationMs } shouldBe
+        listOf(0L to 30_000L, 30_000L to 30_000L, 60_000L to 5_000L)
+      plan.players.single().loopMs shouldBe 66_000L
+      plan.diagnostics.approximations.any { it.contains("one pass") } shouldBe true
+    }
   })
 
 private fun richEvent(

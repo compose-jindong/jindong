@@ -17,6 +17,7 @@ package io.github.compose.jindong.core.executor
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
@@ -75,5 +76,14 @@ class HandleExpiryTest :
       val expiry = HandleExpiry(totalDurationMs = -10L, timeSource = time)
 
       expiry.isExpired shouldBe true
+    }
+
+    test("a null duration never expires") {
+      val time = TestTimeSource()
+      val expiry = HandleExpiry(totalDurationMs = null, timeSource = time)
+
+      time += 10_000.days
+
+      expiry.isExpired shouldBe false
     }
   })

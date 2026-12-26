@@ -41,9 +41,15 @@ internal data class IosPlannedCurve(
   val points: List<HapticControlPoint>,
 )
 
+/**
+ * Event times are relative to the player's own start, [startOffsetMs] after the playback start.
+ * A player with [loopMs] repeats that much of its timeline, including silence after the last event.
+ */
 internal data class IosPlayerPlan(
   val events: List<IosPlannedEvent>,
   val curves: List<IosPlannedCurve> = emptyList(),
+  val startOffsetMs: Long = 0L,
+  val loopMs: Long? = null,
 )
 
 internal data class IosPlaybackPlan(
@@ -69,46 +75,21 @@ internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticDeviceCapabilitie
     )
   }
 
-  val players = mutableListOf<IosPlayerPlan>()
-  val constants = mutableListOf<IosPlannedEvent>()
   val approximations = mutableListOf("Core Haptics schedules playback 10 ms ahead on the engine clock")
-  var nativeEventCount = 0L
-  for (event in audible) {
-    val parts = if (event.durationMs == 0L) 1L else (event.durationMs - 1L) / MAX_CONTINUOUS_DURATION_MS + 1L
-    nativeEventCount += parts
-    checkedEventCount(nativeEventCount, "Core Haptics native events")
-    if (parts > 1L && approximations.none { it.startsWith("Continuous events") }) {
-      approximations += "Continuous events over 30 seconds are split; the actuator may retrigger at boundaries"
-    }
-    val nativeEvents = buildList {
-      var offset = 0L
-      repeat(parts.toInt()) {
-        val duration = minOf(event.durationMs - offset, MAX_CONTINUOUS_DURATION_MS)
-        add(
-          IosPlannedEvent(
-            startTimeMs = event.startTimeMs + offset,
-            durationMs = duration,
-            eventType = event.eventType,
-            intensity = if (event.intensityCurve == null) event.intensity.value else 1f,
-            sharpness = if (event.sharpnessCurve == null) event.sharpness else 0f,
-          ),
-        )
-        offset += duration
-      }
-    }
-    if (event.intensityCurve == null && event.sharpnessCurve == null) {
-      if (constants.isEmpty()) players += IosPlayerPlan(constants)
-      constants += nativeEvents
-    } else {
-      players += IosPlayerPlan(nativeEvents, event.plannedCurves())
-    }
+  if (isEndless) approximations += "Durations describe one pass: the intro and one lap. Playback continues until it is stopped."
+  val nativeEvents = audible.sumOf { it.nativePartCount() }
+  checkedEventCount(nativeEvents, "Core Haptics native events")
+  if (nativeEvents > audible.size) {
+    approximations += "Continuous events over 30 seconds are split; the actuator may retrigger at boundaries"
   }
+  val loopStart = loopStartMs
+  val players = if (loopStart == null) audible.toPlayers() else endlessPlayers(audible, loopStart)
   if (audible.any { it.eventType == HapticEventType.TRANSIENT }) {
     approximations += "Transient pulse duration is hardware-defined; native duration estimates use the onset"
   }
   val nativeEnd = audible.maxOf { it.startTimeMs + it.durationMs }
   return IosPlaybackPlan(
-    players.map { it.copy(events = it.events.toList()) },
+    players,
     HapticPlaybackDiagnostics(
       backend = HapticPlaybackBackend.IOS_CORE_HAPTICS,
       capabilities = capabilities,
@@ -116,6 +97,48 @@ internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticDeviceCapabilitie
       estimatedNativeDurationMs = checkedTimeAdd(nativeEnd, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling"),
       approximations = approximations,
     ),
+  )
+}
+
+/** The intro plays once on its own players, because a Core Haptics player always loops back to its beginning. */
+private fun HapticPattern.endlessPlayers(audible: List<ScheduledHapticEvent>, loopStartMs: Long): List<IosPlayerPlan> {
+  val lapMs = durationMs - loopStartMs
+  val (intro, lap) = audible.partition { it.startTimeMs < loopStartMs }
+  val (onLoopEnd, body) = lap.partition { it.startTimeMs == durationMs }
+  if (onLoopEnd.isEmpty()) {
+    return intro.toPlayers() + lap.map { it.shifted(-loopStartMs) }.toPlayers(loopStartMs, lapMs)
+  }
+  // The loop end is also the start of the next lap, so a transient there leads every lap after the first.
+  // The first lap then differs and plays with the intro.
+  val laterLap = onLoopEnd.map { it.shifted(-durationMs) } + body.map { it.shifted(-loopStartMs) }
+  return (intro + body).toPlayers() + laterLap.toPlayers(durationMs, lapMs)
+}
+
+private fun ScheduledHapticEvent.shifted(offsetMs: Long): ScheduledHapticEvent = copy(startTimeMs = startTimeMs + offsetMs)
+
+private fun ScheduledHapticEvent.nativePartCount(): Long = if (durationMs == 0L) 1L else (durationMs - 1L) / MAX_CONTINUOUS_DURATION_MS + 1L
+
+/** Constant events share a player. Each curved event gets its own, so its controls affect nothing else. */
+private fun List<ScheduledHapticEvent>.toPlayers(startOffsetMs: Long = 0L, loopMs: Long? = null): List<IosPlayerPlan> {
+  val (constant, curved) = withIndex().partition { it.value.intensityCurve == null && it.value.sharpnessCurve == null }
+  val players = curved.map { (index, event) ->
+    index to IosPlayerPlan(event.nativeEvents(), event.plannedCurves(), startOffsetMs, loopMs)
+  }.toMutableList()
+  if (constant.isNotEmpty()) {
+    players += constant.first().index to
+      IosPlayerPlan(constant.flatMap { it.value.nativeEvents() }, startOffsetMs = startOffsetMs, loopMs = loopMs)
+  }
+  return players.sortedBy { it.first }.map { it.second }
+}
+
+private fun ScheduledHapticEvent.nativeEvents(): List<IosPlannedEvent> = List(nativePartCount().toInt()) { part ->
+  val offset = part * MAX_CONTINUOUS_DURATION_MS
+  IosPlannedEvent(
+    startTimeMs = startTimeMs + offset,
+    durationMs = minOf(durationMs - offset, MAX_CONTINUOUS_DURATION_MS),
+    eventType = eventType,
+    intensity = if (intensityCurve == null) intensity.value else 1f,
+    sharpness = if (sharpnessCurve == null) sharpness else 0f,
   )
 }
 

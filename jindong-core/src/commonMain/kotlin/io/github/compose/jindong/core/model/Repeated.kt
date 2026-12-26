@@ -15,8 +15,9 @@
  */
 package io.github.compose.jindong.core.model
 
-/** Repeats the complete timeline [times] times. Zero repetitions produce [HapticPattern.Empty]. */
+/** Repeats the complete timeline [times] times. Zero repetitions produce [HapticPattern.Empty]. Rejects an endless pattern. */
 public fun HapticPattern.repeated(times: Int): HapticPattern {
+  requireFinite(this, "repeated")
   require(times >= 0) { "times must be non-negative, was $times" }
   val duration = checkedTimeMultiply(durationMs, times, "repeated")
   val eventCount = checkedEventCount(events.size.toLong() * times, "repeated")

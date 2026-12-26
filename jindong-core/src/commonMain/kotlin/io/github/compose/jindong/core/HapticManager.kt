@@ -127,37 +127,48 @@ object HapticManager {
   /**
    * Executes the given pattern. This is a suspend function that waits for completion.
    *
-   * Any ongoing vibration is automatically cancelled before starting the new pattern.
+   * Any ongoing vibration is automatically cancelled before starting the new pattern. Suspending calls
+   * play one after another. An endless pattern plays until this call is cancelled, [cancel] or
+   * [release] runs, or any later playback replaces it.
    *
    * @param pattern The haptic pattern to execute
    */
   suspend fun execute(pattern: HapticPattern) {
-    executionMutex.withLock {
-      // Keep the owned handle reachable by cancel() and executeAsync() while this call waits.
-      val handle = withStateLock {
-        currentHandle?.cancel()
-        val newHandle = getOrCreateExecutorLocked().executeAsync(pattern)
-        currentHandle = newHandle
-        newHandle
-      }
-      var failure: Throwable? = null
-      try {
-        awaitCompletion(handle)
-      } catch (error: Throwable) {
-        failure = error
-        throw error
-      } finally {
-        // Stop the motor and clear the slot on normal end, cancellation, or a takeover by another
-        // caller. clearHandleIfCurrent guards against wiping a handle a newer call already installed.
-        withContext(NonCancellable) {
-          try {
-            handle.cancel()
-          } catch (cleanupError: Throwable) {
-            if (failure == null) throw cleanupError
-            if (failure !== cleanupError) failure.addSuppressed(cleanupError)
-          } finally {
-            clearHandleIfCurrent(handle)
-          }
+    if (pattern.isEndless) {
+      // Waiting inside the mutex would block every later execute() forever instead of letting it take over.
+      val handle = executionMutex.withLock { start(pattern) }
+      awaitAndStop(handle, ENDLESS_POLL_INTERVAL_MS)
+    } else {
+      executionMutex.withLock { awaitAndStop(start(pattern), COMPLETION_POLL_INTERVAL_MS) }
+    }
+  }
+
+  /** Keeps the owned handle reachable by cancel() and executeAsync() while the caller waits. */
+  private suspend fun start(pattern: HapticPattern): HapticHandle = withStateLock {
+    currentHandle?.cancel()
+    val handle = getOrCreateExecutorLocked().executeAsync(pattern)
+    currentHandle = handle
+    handle
+  }
+
+  private suspend fun awaitAndStop(handle: HapticHandle, pollIntervalMs: Long) {
+    var failure: Throwable? = null
+    try {
+      awaitCompletion(handle, pollIntervalMs)
+    } catch (error: Throwable) {
+      failure = error
+      throw error
+    } finally {
+      // Stop the motor and clear the slot on normal end, cancellation, or a takeover by another
+      // caller. clearHandleIfCurrent guards against wiping a handle a newer call already installed.
+      withContext(NonCancellable) {
+        try {
+          handle.cancel()
+        } catch (cleanupError: Throwable) {
+          if (failure == null) throw cleanupError
+          if (failure !== cleanupError) failure.addSuppressed(cleanupError)
+        } finally {
+          clearHandleIfCurrent(handle)
         }
       }
     }
@@ -185,9 +196,9 @@ object HapticManager {
    * The handle preserves trailing logical silence and exposes asynchronous native failures.
    * Each delay remains cancellable so execute() cleanup can stop playback immediately.
    */
-  private suspend fun awaitCompletion(handle: HapticHandle) {
+  private suspend fun awaitCompletion(handle: HapticHandle, pollIntervalMs: Long) {
     while (handle.isActive) {
-      delay(COMPLETION_POLL_INTERVAL_MS)
+      delay(pollIntervalMs)
     }
     handle.failure?.let { throw it }
   }
@@ -254,6 +265,9 @@ object HapticManager {
   // resume within one frame of natural end while cancellation (a takeover) still unwinds instantly
   // at the next suspension point.
   private const val COMPLETION_POLL_INTERVAL_MS = 4L
+
+  // An endless pattern has no natural end to catch within a frame, so wake up less often.
+  private const val ENDLESS_POLL_INTERVAL_MS = 50L
 }
 
 /**

@@ -18,18 +18,25 @@ package io.github.compose.jindong.core.model
 /**
  * Scales event boundaries and the complete timeline by the same finite positive [factor].
  * Milliseconds round to the nearest integer, with ties rounded up. A positive event must retain at
- * least 1ms; use a larger factor if its boundaries round to the same millisecond.
+ * least 1ms; use a larger factor if its boundaries round to the same millisecond. An endless pattern
+ * stays endless with a scaled intro and lap.
  */
 public fun HapticPattern.timeStretch(factor: Float): HapticPattern {
   require(factor.isFinite() && factor > 0f) { "factor must be finite and positive, was $factor" }
   if (factor == 1f) return this
   val duration = scaleTime(durationMs, factor)
+  val oldLoopStart = loopStartMs
+  val loopStart = oldLoopStart?.let { scaleTime(it, factor) }
+  require(loopStart == null || loopStart < duration) { "the endless loop rounds to 0ms; use a factor that retains at least 1ms" }
   return HapticPattern(
     events.mapIndexed { index, event ->
       val start = scaleTime(event.startTimeMs, factor)
       val end = scaleTime(checkedTimeAdd(event.startTimeMs, event.durationMs, "event[$index] end"), factor)
       require(event.durationMs == 0L || end > start) {
         "event[$index] rounds to 0ms; use a factor that retains at least 1ms"
+      }
+      require(loopStart == null || event.startTimeMs >= oldLoopStart || start < loopStart) {
+        "event[$index] rounds onto the start of the endless loop; use a larger factor"
       }
       fun stretch(curve: HapticCurve?): HapticCurve? = curve?.let {
         HapticCurve(
@@ -47,6 +54,7 @@ public fun HapticPattern.timeStretch(factor: Float): HapticPattern {
       )
     },
     duration,
+    loopStart,
   )
 }
 

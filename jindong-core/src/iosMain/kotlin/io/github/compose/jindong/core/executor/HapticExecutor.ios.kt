@@ -51,9 +51,13 @@ internal class DefaultIosHapticExecutor(
   override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.start {
     playbackEngine = null
     val plan = plan(pattern)
-    if (plan.diagnostics.backend == HapticPlaybackBackend.SILENT) return@start NativePlayback(pattern.durationMs)
+    if (plan.diagnostics.backend == HapticPlaybackBackend.SILENT) return@start NativePlayback(pattern.durationMs.takeUnless { pattern.isEndless })
     if (plan.players.isEmpty()) return@start null
-    val logicalDeadline = checkedTimeAdd(pattern.durationMs, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling")
+    val logicalDeadline = if (pattern.isEndless) {
+      null
+    } else {
+      checkedTimeAdd(pattern.durationMs, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling")
+    }
     try {
       startPlayers(plan, logicalDeadline)
     } catch (failure: Exception) {
@@ -61,7 +65,7 @@ internal class DefaultIosHapticExecutor(
     }
   }
 
-  private fun startPlayers(plan: IosPlaybackPlan, logicalDeadline: Long): NativePlayback {
+  private fun startPlayers(plan: IosPlaybackPlan, logicalDeadline: Long?): NativePlayback {
     val currentEngine = ensureEngine()
     val players = mutableListOf<IosHapticPlayer>()
     try {
@@ -70,7 +74,22 @@ internal class DefaultIosHapticExecutor(
       stopPlayers(players, failure)
       throw failure
     }
-    val group = IosPlayerGroup(players)
+    val group = IosPlayerGroup(players, plan.players.map { it.startOffsetMs })
+    fun stopGroup() {
+      try {
+        group.stop()
+      } catch (failure: Throwable) {
+        // A finite player still ends by itself, but a looping one that refuses to stop would vibrate forever.
+        if (logicalDeadline == null) {
+          try {
+            currentEngine.dispose()
+          } catch (disposeError: Throwable) {
+            failure.addSuppressed(disposeError)
+          }
+        }
+        throw failure
+      }
+    }
     val completion = NativePlaybackCompletion(players.size)
     try {
       players.forEachIndexed { index, player ->
@@ -78,7 +97,12 @@ internal class DefaultIosHapticExecutor(
           // Native start/stop can call back synchronously on another thread; never acquire session state here.
           enqueueCallback {
             completion.completePlayer(index, nativeError) {
-              if (nativeError == null) group.finish() else group.stop()
+              when {
+                nativeError != null -> stopGroup()
+
+                // Keep an endless group stoppable even if every player reports completion.
+                logicalDeadline != null -> group.finish()
+              }
             }
           }
         }
@@ -89,14 +113,14 @@ internal class DefaultIosHapticExecutor(
       playbackEngine = currentEngine
       return NativePlayback(logicalDeadline, completion) {
         try {
-          group.stop()
+          stopGroup()
         } finally {
           if (playbackEngine === currentEngine) playbackEngine = null
         }
       }
     } catch (failure: Throwable) {
       try {
-        group.stop()
+        stopGroup()
       } catch (stopError: Throwable) {
         failure.addSuppressed(stopError)
       }
@@ -164,12 +188,12 @@ private class IosEngineState(val native: IosHapticEngine) {
   }
 }
 
-private class IosPlayerGroup(private val players: List<IosHapticPlayer>) {
+private class IosPlayerGroup(private val players: List<IosHapticPlayer>, private val startOffsetsMs: List<Long>) {
   private val lock = PlaybackLock()
   private var stopped = false
   fun start(timeSeconds: Double) = lock.withLock {
     check(!stopped) { "Core Haptics playback ended before startup" }
-    players.forEach { it.start(timeSeconds) }
+    players.forEachIndexed { index, player -> player.start(timeSeconds + startOffsetsMs[index] / 1000.0) }
   }
   fun finish() {
     if (settle()) players.forEach { it.onCompletion = { } }

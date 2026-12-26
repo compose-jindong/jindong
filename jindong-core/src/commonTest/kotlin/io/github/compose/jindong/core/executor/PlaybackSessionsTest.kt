@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
@@ -347,6 +348,69 @@ class PlaybackSessionsTest :
         sessions.cancelFromNativeCallback { throw failure }
         session.failure shouldBe failure
         result.await().exceptionOrNull() shouldBe failure
+      }
+    }
+
+    test("an endless session stays active until each way of stopping it") {
+      val stopActions = mapOf<String, (PlaybackSessions, HapticHandle) -> Unit>(
+        "cancel" to { _, handle -> handle.cancel() },
+        "cancel all" to { sessions, _ -> sessions.cancel() },
+        "replacement" to { sessions, _ -> sessions.start { null } },
+        "release" to { sessions, _ -> sessions.release { } },
+        "native callback" to { sessions, _ -> sessions.cancelFromNativeCallback { } },
+      )
+      for (completion in listOf(null, NativePlaybackCompletion(1))) {
+        stopActions.forEach { (_, stop) ->
+          runTest {
+            val clock = TestTimeSource()
+            val sessions = PlaybackSessions(clock)
+            var stops = 0
+            val session = sessions.start { NativePlayback(null, completion) { stops++ } }
+            val job = launch { session.awaitCompletion() }
+            advanceTimeBy(1.days)
+            clock += 1.days
+            session.isActive shouldBe true
+            job.isActive shouldBe true
+            stops shouldBe 0
+            stop(sessions, session)
+            job.join()
+            session.isActive shouldBe false
+            stops shouldBe 1
+          }
+        }
+      }
+    }
+
+    test("cancelling the waiting coroutine stops an endless session") {
+      runTest {
+        var stops = 0
+        val session = PlaybackSessions().start { NativePlayback(null) { stops++ } }
+        val job = launch { session.awaitCompletion() }
+        runCurrent()
+        job.cancel()
+        job.join()
+        stops shouldBe 1
+      }
+    }
+
+    test("finished native players do not end an endless session but a failure does") {
+      runTest {
+        val finished = NativePlaybackCompletion(1).apply { completePlayer(0) }
+        val silentLoop = PlaybackSessions().start { NativePlayback(null, finished) }
+        val job = launch { silentLoop.awaitCompletion() }
+        advanceTimeBy(1.days)
+        silentLoop.isActive shouldBe true
+        job.isActive shouldBe true
+        silentLoop.cancel()
+        job.join()
+
+        val completion = NativePlaybackCompletion(2)
+        var stops = 0
+        val failing = PlaybackSessions().start { NativePlayback(null, completion) { stops++ } }
+        completion.completePlayer(1, IllegalStateException("native failed"))
+        failing.isActive shouldBe false
+        shouldThrow<IllegalStateException> { failing.awaitCompletion() }
+        stops shouldBe 1
       }
     }
   })
