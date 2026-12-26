@@ -29,6 +29,11 @@ Jindong(Unit, playOnInitialComposition = true) {
 }
 ```
 
+## 패턴 안의 CompositionLocal
+
+이제 `Jindong` 블록은 바깥 컴포지션이 제공한 `CompositionLocal` 값을 읽습니다. 1.x에서는 기본값만 읽었고, 기본값이 없으면 오류가 났습니다.
+컴파일 오류 없이 동작이 바뀝니다. 블록에서 `LocalX.current`를 읽는다면, 제공한 값이 패턴에 쓰려던 값인지 확인하세요.
+
 ## Android의 터치 피드백 설정
 
 이제 햅틱은 기본적으로 터치 피드백으로 재생됩니다. 1.x에서는 Android가 패턴을 직접 분류했고, Android 13 이상에서는 대부분을 미디어로 처리했습니다.

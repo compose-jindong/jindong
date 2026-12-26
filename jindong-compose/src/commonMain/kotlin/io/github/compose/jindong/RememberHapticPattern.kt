@@ -16,6 +16,7 @@
 package io.github.compose.jindong
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.remember
 import io.github.compose.jindong.core.model.HapticPattern
 
@@ -33,6 +34,7 @@ import io.github.compose.jindong.core.model.HapticPattern
 internal fun rememberHapticPattern(
   vararg keys: Any?,
   content: @Composable JindongScope.() -> Unit,
-): HapticPattern = remember(*keys) {
-  compilePattern(content)
+): HapticPattern {
+  val locals = currentCompositionLocalContext
+  return remember(*keys) { compilePattern(locals, content) }
 }

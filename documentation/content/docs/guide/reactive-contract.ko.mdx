@@ -26,6 +26,14 @@ Jindong(trigger) {
 
 `level`은 바뀌었지만 `trigger`가 바뀌지 않았다면, 재생되는 패턴은 `trigger`가 마지막으로 바뀌었을 때의 `level`을 유지합니다.
 
+블록 안에서 바깥 컴포지션의 `CompositionLocal`도 읽을 수 있습니다. 규칙은 같습니다. 값은 컴파일 시점에 읽고, 제공한 값만 바뀌면 재생하지 않습니다.
+
+```kotlin
+Jindong(saved) {
+    Clip(LocalAppHaptics.current.success)
+}
+```
+
 ## 규칙 2: 키가 재생을 시작합니다
 
 재생은 키가 바뀔 때 시작됩니다. 값이 바뀔 때 재생해야 한다면 그 값을 키에 넣으세요. 패턴의 모양만 정하는 값은 블록 안에서 파라미터로 사용합니다.

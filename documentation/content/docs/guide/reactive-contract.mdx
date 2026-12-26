@@ -26,6 +26,14 @@ Jindong(trigger) {
 
 If `level` changes but `trigger` does not, the played pattern keeps the `level` from the last time `trigger` changed.
 
+The block can also read a `CompositionLocal` of the composition around it. The same rule applies: the value is read at compile time, and changing the provided value does not play.
+
+```kotlin
+Jindong(saved) {
+    Clip(LocalAppHaptics.current.success)
+}
+```
+
 ## Rule 2: keys are the playback trigger
 
 A key change is what fires playback. Put a value in the keys exactly when its change should play. Values that only shape the pattern belong inside the block as parameters.
