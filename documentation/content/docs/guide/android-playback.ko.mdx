@@ -85,6 +85,33 @@ Android 9 이하에서는 도입부가 무진동 구간이 전혀 없는 반복�
 `executor.diagnose(pattern)`을 호출하면 진동을 시작하지 않고 어떤 백엔드가 선택되는지 확인할 수 있습니다.
 실제 실행도 같은 계획을 사용합니다. 진단 정보에는 기기 기능, 논리 길이, 예상 네이티브 길이, 근사 처리, 지원하지 않는 이유가 포함됩니다.
 
+### 근사 처리
+
+`approximations`는 실제 출력이 작성한 패턴과 어떻게 다른지 알려 줍니다. 코드에서는 `kind`를 확인하세요. `description`은 로그에 쓰는 영어 설명이며, 문구는 어느 릴리스에서든 바뀔 수 있습니다.
+
+```kotlin
+val plan = rememberHapticPlaybackDiagnostics(pattern)
+val flat = plan.approximations.any { it.kind == HapticApproximationKind.AmplitudeLost }
+```
+
+| 종류 | 의미 |
+|---|---|
+| `AmplitudeLost` | 모터를 켜고 끄기만 할 수 있어, 울리는 세기가 모두 최대가 됩니다. |
+| `SharpnessLost` | sharpness를 무시합니다. |
+| `SharpnessQuantized` | sharpness에 따라 정해진 몇 가지 질감 중 하나를 고릅니다. |
+| `CurveSampled` | 세기 곡선을 짧고 일정한 단계로 나눠 재생합니다. |
+| `TransientShaped` | transient의 펄스 길이나 모양을 플랫폼 경로가 정합니다. |
+| `OverlapMerged` | 겹치는 이벤트를 가장 센 이벤트를 따르는 출력 하나로 재생합니다. |
+| `TimingShifted` | 출력이 작성한 시각보다 조금 어긋나 시작하거나 바뀝니다. |
+| `DurationExtended` | 작성한 끝보다 더 오래 진동합니다. 진동 없이 덧붙인 시간은 포함하지 않습니다. |
+| `OutputInterrupted` | 이어지는 출력이 잠깐 끊기거나 다시 시작될 수 있습니다. |
+| `BackendFallback` | 표현력이 더 좋은 네이티브 경로를 이 기기에서 이 패턴에 쓸 수 없었습니다. |
+
+종류는 선택된 경로의 특성을 나타냅니다. 패턴이 그 특성에 의존하지 않아도 보고할 수 있으며, 같은 종류가 여러 번 나올 수도 있습니다.
+이후 릴리스에서 `HapticApproximationKind`와 `HapticPlaybackBackend`에 값이 추가될 수 있으므로 `when`에는 `else` 분기를 두세요.
+
+### 재생 길이
+
 논리 길이는 조합과 반복 간격을 정합니다. 네이티브 펄스와 호환용 꼬리는 논리 길이를 바꾸지 않습니다.
 실행은 논리 길이와 예상 네이티브 길이 중 긴 쪽이 끝날 때까지 기다립니다.
 이 길이는 액추에이터의 완료 시점을 추정한 값이며, 물리적으로 측정한 값이 아닙니다.

@@ -266,7 +266,7 @@ private fun FeedbackSection(title: String, feedback: List<RichFeedbackPreset>) {
       color = colors.text3,
     )
     diagnostic.approximations.forEach { approximation ->
-      Text(text = "• $approximation", style = JindongTheme.typography.bodySmall, color = colors.text3)
+      Text(text = "• ${approximation.description}", style = JindongTheme.typography.bodySmall, color = colors.text3)
     }
     diagnostic.unsupportedReason?.let { reason ->
       Text(text = reason, style = JindongTheme.typography.bodySmall, color = colors.text3)

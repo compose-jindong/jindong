@@ -18,6 +18,25 @@ open annotation class io.github.compose.jindong.core/InternalJindongApi : kotlin
     constructor <init>() // io.github.compose.jindong.core/InternalJindongApi.<init>|<init>(){}[0]
 }
 
+final enum class io.github.compose.jindong.core.executor/HapticApproximationKind : kotlin/Enum<io.github.compose.jindong.core.executor/HapticApproximationKind> { // io.github.compose.jindong.core.executor/HapticApproximationKind|null[0]
+    enum entry AmplitudeLost // io.github.compose.jindong.core.executor/HapticApproximationKind.AmplitudeLost|null[0]
+    enum entry BackendFallback // io.github.compose.jindong.core.executor/HapticApproximationKind.BackendFallback|null[0]
+    enum entry CurveSampled // io.github.compose.jindong.core.executor/HapticApproximationKind.CurveSampled|null[0]
+    enum entry DurationExtended // io.github.compose.jindong.core.executor/HapticApproximationKind.DurationExtended|null[0]
+    enum entry OutputInterrupted // io.github.compose.jindong.core.executor/HapticApproximationKind.OutputInterrupted|null[0]
+    enum entry OverlapMerged // io.github.compose.jindong.core.executor/HapticApproximationKind.OverlapMerged|null[0]
+    enum entry SharpnessLost // io.github.compose.jindong.core.executor/HapticApproximationKind.SharpnessLost|null[0]
+    enum entry SharpnessQuantized // io.github.compose.jindong.core.executor/HapticApproximationKind.SharpnessQuantized|null[0]
+    enum entry TimingShifted // io.github.compose.jindong.core.executor/HapticApproximationKind.TimingShifted|null[0]
+    enum entry TransientShaped // io.github.compose.jindong.core.executor/HapticApproximationKind.TransientShaped|null[0]
+
+    final val entries // io.github.compose.jindong.core.executor/HapticApproximationKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.compose.jindong.core.executor/HapticApproximationKind> // io.github.compose.jindong.core.executor/HapticApproximationKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.compose.jindong.core.executor/HapticApproximationKind // io.github.compose.jindong.core.executor/HapticApproximationKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.compose.jindong.core.executor/HapticApproximationKind> // io.github.compose.jindong.core.executor/HapticApproximationKind.values|values#static(){}[0]
+}
+
 final enum class io.github.compose.jindong.core.executor/HapticPlaybackBackend : kotlin/Enum<io.github.compose.jindong.core.executor/HapticPlaybackBackend> { // io.github.compose.jindong.core.executor/HapticPlaybackBackend|null[0]
     enum entry ANDROID_ENVELOPE // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_ENVELOPE|null[0]
     enum entry ANDROID_PRIMITIVES // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_PRIMITIVES|null[0]
@@ -200,6 +219,22 @@ final class io.github.compose.jindong.core.element/VibrationElement : io.github.
     final fun totalDurationMs(kotlin/Long): kotlin/Long // io.github.compose.jindong.core.element/VibrationElement.totalDurationMs|totalDurationMs(kotlin.Long){}[0]
 }
 
+final class io.github.compose.jindong.core.executor/HapticApproximation { // io.github.compose.jindong.core.executor/HapticApproximation|null[0]
+    constructor <init>(io.github.compose.jindong.core.executor/HapticApproximationKind, kotlin/String) // io.github.compose.jindong.core.executor/HapticApproximation.<init>|<init>(io.github.compose.jindong.core.executor.HapticApproximationKind;kotlin.String){}[0]
+
+    final val description // io.github.compose.jindong.core.executor/HapticApproximation.description|{}description[0]
+        final fun <get-description>(): kotlin/String // io.github.compose.jindong.core.executor/HapticApproximation.description.<get-description>|<get-description>(){}[0]
+    final val kind // io.github.compose.jindong.core.executor/HapticApproximation.kind|{}kind[0]
+        final fun <get-kind>(): io.github.compose.jindong.core.executor/HapticApproximationKind // io.github.compose.jindong.core.executor/HapticApproximation.kind.<get-kind>|<get-kind>(){}[0]
+
+    final fun component1(): io.github.compose.jindong.core.executor/HapticApproximationKind // io.github.compose.jindong.core.executor/HapticApproximation.component1|component1(){}[0]
+    final fun component2(): kotlin/String // io.github.compose.jindong.core.executor/HapticApproximation.component2|component2(){}[0]
+    final fun copy(io.github.compose.jindong.core.executor/HapticApproximationKind = ..., kotlin/String = ...): io.github.compose.jindong.core.executor/HapticApproximation // io.github.compose.jindong.core.executor/HapticApproximation.copy|copy(io.github.compose.jindong.core.executor.HapticApproximationKind;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.compose.jindong.core.executor/HapticApproximation.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.compose.jindong.core.executor/HapticApproximation.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.compose.jindong.core.executor/HapticApproximation.toString|toString(){}[0]
+}
+
 final class io.github.compose.jindong.core.executor/HapticDeviceCapabilities { // io.github.compose.jindong.core.executor/HapticDeviceCapabilities|null[0]
     constructor <init>(kotlin/Boolean, kotlin/Boolean) // io.github.compose.jindong.core.executor/HapticDeviceCapabilities.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
 
@@ -217,10 +252,10 @@ final class io.github.compose.jindong.core.executor/HapticDeviceCapabilities { /
 }
 
 final class io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics { // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics|null[0]
-    constructor <init>(io.github.compose.jindong.core.executor/HapticPlaybackBackend, io.github.compose.jindong.core.executor/HapticDeviceCapabilities, kotlin/Long, kotlin/Long, kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...) // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.<init>|<init>(io.github.compose.jindong.core.executor.HapticPlaybackBackend;io.github.compose.jindong.core.executor.HapticDeviceCapabilities;kotlin.Long;kotlin.Long;kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+    constructor <init>(io.github.compose.jindong.core.executor/HapticPlaybackBackend, io.github.compose.jindong.core.executor/HapticDeviceCapabilities, kotlin/Long, kotlin/Long, kotlin.collections/List<io.github.compose.jindong.core.executor/HapticApproximation> = ..., kotlin/String? = ...) // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.<init>|<init>(io.github.compose.jindong.core.executor.HapticPlaybackBackend;io.github.compose.jindong.core.executor.HapticDeviceCapabilities;kotlin.Long;kotlin.Long;kotlin.collections.List<io.github.compose.jindong.core.executor.HapticApproximation>;kotlin.String?){}[0]
 
     final val approximations // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.approximations|{}approximations[0]
-        final fun <get-approximations>(): kotlin.collections/List<kotlin/String> // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.approximations.<get-approximations>|<get-approximations>(){}[0]
+        final fun <get-approximations>(): kotlin.collections/List<io.github.compose.jindong.core.executor/HapticApproximation> // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.approximations.<get-approximations>|<get-approximations>(){}[0]
     final val backend // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.backend|{}backend[0]
         final fun <get-backend>(): io.github.compose.jindong.core.executor/HapticPlaybackBackend // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.backend.<get-backend>|<get-backend>(){}[0]
     final val capabilities // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.capabilities|{}capabilities[0]
@@ -236,9 +271,9 @@ final class io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics { 
     final fun component2(): io.github.compose.jindong.core.executor/HapticDeviceCapabilities // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component2|component2(){}[0]
     final fun component3(): kotlin/Long // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component3|component3(){}[0]
     final fun component4(): kotlin/Long // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component4|component4(){}[0]
-    final fun component5(): kotlin.collections/List<kotlin/String> // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component5|component5(){}[0]
+    final fun component5(): kotlin.collections/List<io.github.compose.jindong.core.executor/HapticApproximation> // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component5|component5(){}[0]
     final fun component6(): kotlin/String? // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.component6|component6(){}[0]
-    final fun copy(io.github.compose.jindong.core.executor/HapticPlaybackBackend = ..., io.github.compose.jindong.core.executor/HapticDeviceCapabilities = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...): io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.copy|copy(io.github.compose.jindong.core.executor.HapticPlaybackBackend;io.github.compose.jindong.core.executor.HapticDeviceCapabilities;kotlin.Long;kotlin.Long;kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+    final fun copy(io.github.compose.jindong.core.executor/HapticPlaybackBackend = ..., io.github.compose.jindong.core.executor/HapticDeviceCapabilities = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin.collections/List<io.github.compose.jindong.core.executor/HapticApproximation> = ..., kotlin/String? = ...): io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.copy|copy(io.github.compose.jindong.core.executor.HapticPlaybackBackend;io.github.compose.jindong.core.executor.HapticDeviceCapabilities;kotlin.Long;kotlin.Long;kotlin.collections.List<io.github.compose.jindong.core.executor.HapticApproximation>;kotlin.String?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics.toString|toString(){}[0]

@@ -15,7 +15,11 @@
  */
 package io.github.compose.jindong.core.executor
 
-/** The native path selected for a complete pattern. */
+/**
+ * The native path selected for a complete pattern.
+ *
+ * Later releases can add values, so give a `when` an `else` branch.
+ */
 public enum class HapticPlaybackBackend {
   SILENT,
   UNSUPPORTED,
@@ -37,7 +41,7 @@ public data class HapticDeviceCapabilities(
  *
  * [logicalDurationMs] is the authored timeline; [estimatedNativeDurationMs] includes any native
  * pulse or compatibility tail. For an endless pattern both cover one pass. Neither duration is a measurement of physical actuator completion.
- * [approximations] reports changes such as lost sharpness or curve sampling. Native startup errors
+ * [approximations] lists how the output differs from the authored pattern. Native startup errors
  * are thrown by execution, rather than reported as successful playback here.
  */
 public data class HapticPlaybackDiagnostics(
@@ -45,6 +49,6 @@ public data class HapticPlaybackDiagnostics(
   val capabilities: HapticDeviceCapabilities,
   val logicalDurationMs: Long,
   val estimatedNativeDurationMs: Long,
-  val approximations: List<String> = emptyList(),
+  val approximations: List<HapticApproximation> = emptyList(),
   val unsupportedReason: String? = null,
 )
