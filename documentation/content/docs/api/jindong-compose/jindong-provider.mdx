@@ -16,6 +16,8 @@ Provider component that creates and provides a `HapticExecutor` to the compositi
 ```kotlin
 @Composable
 fun JindongProvider(
+    enabled: Boolean = true,
+    intensityScale: Float = 1f,
     content: @Composable () -> Unit
 )
 ```
@@ -24,6 +26,8 @@ fun JindongProvider(
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
+| `enabled` | `Boolean` | Whether patterns vibrate. Default: `true` |
+| `intensityScale` | `Float` | Multiplier in `0..1` for the intensity of every pattern. `0` is silent. Default: `1f` |
 | `content` | `@Composable () -> Unit` | The composable content to provide the executor to |
 
 ## Description
@@ -72,6 +76,29 @@ fun App() {
 }
 ```
 
+### Haptics Switch and Strength
+
+Pass your app's settings to the provider. You do not need to change any `Jindong` call:
+
+```kotlin
+JindongProvider(
+    enabled = settings.haptics,
+    intensityScale = settings.hapticStrength,
+) {
+    MainScreen()
+}
+```
+
+- Setting `enabled` to `false` stops the current playback. Patterns still take their logical duration, so code that waits for one keeps its timing.
+- A new `intensityScale` applies from the next playback. It also scales intensity curves.
+- Changing a setting does not replay a pattern or recreate the executor.
+- `intensityScale` must be a number in `0..1`. Other values, including `NaN`, throw `IllegalArgumentException`.
+- While `enabled` is `false`, `rememberHapticPlaybackDiagnostics` reports the `SILENT` backend. `rememberHapticCapabilities` still describes the device.
+
+Jindong does not store the settings. They apply only inside this provider, and a nested provider does not inherit them. For patterns that you play with `play()` or `playAsync()`, set them on [`HapticManager`](/docs/api/jindong-core/core-api#haptics-switch-and-strength).
+
+On Android devices without amplitude control, every nonzero intensity feels the same, so only `0` makes a difference.
+
 ### Typical Setup
 
 ```kotlin
@@ -104,6 +131,7 @@ The provider manages the `HapticExecutor` lifecycle:
 
 ```kotlin
 @Composable
+// Simplified: the settings are left out
 fun JindongProvider(content: @Composable () -> Unit) {
     val context = platformContext()
     val executor = remember(context) { createHapticExecutor(context) }
