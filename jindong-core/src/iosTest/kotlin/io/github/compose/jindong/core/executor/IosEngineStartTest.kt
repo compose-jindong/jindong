@@ -127,6 +127,20 @@ class IosEngineStartTest :
       fixture.executor.release()
     }
 
+    test("changing the event list while the engine starts does not change the playback") {
+      val clock = TestTimeSource()
+      val fixture = StartFixture(clock)
+      val events = mutableListOf(pulse(0L, 1f))
+      val handle = fixture.executor.executeAsync(HapticPattern(events))
+      events.clear()
+      fixture.runStarts()
+      clock += 99.milliseconds
+      handle.isActive shouldBe true
+      clock += 1.milliseconds
+      handle.isActive shouldBe false
+      fixture.executor.release()
+    }
+
     test("execute returns when the playback ends, not when the engine is still starting") {
       runTest {
         val fixture = StartFixture(testTimeSource)
