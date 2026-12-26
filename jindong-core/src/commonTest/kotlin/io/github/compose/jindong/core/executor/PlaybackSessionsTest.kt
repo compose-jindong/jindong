@@ -23,10 +23,12 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 
@@ -145,6 +147,64 @@ class PlaybackSessionsTest :
         session.isActive shouldBe false
         session.failure shouldBe failure
         shouldThrow<IllegalStateException> { session.awaitCompletion() } shouldBe failure
+      }
+    }
+
+    test("a pending session is active until it begins and then lasts its full duration") {
+      runTest {
+        val sessions = PlaybackSessions(testTimeSource)
+        val session = sessions.start { pendingPlayback { NativePlayback(100) } }
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { session.awaitCompletion() }
+        delay(500)
+        session.isActive shouldBe true
+        job.isCompleted shouldBe false
+        sessions.beginPending()
+        job.join()
+        testScheduler.currentTime shouldBe 600L
+        session.isActive shouldBe false
+      }
+    }
+
+    test("a pending session that was cancelled or replaced never begins") {
+      runTest {
+        val begun = mutableListOf<String>()
+        fun pending(name: String) = pendingPlayback {
+          begun += name
+          NativePlayback(100)
+        }
+        val sessions = PlaybackSessions()
+        val cancelled = sessions.start { pending("cancelled") }
+        val waiter = launch(start = CoroutineStart.UNDISPATCHED) { cancelled.awaitCompletion() }
+        cancelled.cancel()
+        waiter.join()
+        sessions.beginPending()
+        val replaced = sessions.start { pending("replaced") }
+        val latest = sessions.start { pending("latest") }
+        sessions.beginPending()
+        sessions.beginPending()
+        begun shouldBe listOf("latest")
+        replaced.isActive shouldBe false
+        latest.isActive shouldBe true
+      }
+    }
+
+    test("a pending session that begins without playback ends") {
+      val sessions = PlaybackSessions()
+      val session = sessions.start { pendingPlayback { null } }
+      sessions.beginPending()
+      session.isActive shouldBe false
+    }
+
+    test("a pending session that cannot begin keeps the failure and throws it to its waiter") {
+      runTest {
+        val sessions = PlaybackSessions()
+        val failure = IllegalStateException("engine start failed")
+        val session = sessions.start { pendingPlayback { error("must not begin") } }
+        val result = async(Dispatchers.Unconfined) { runCatching { session.awaitCompletion() } }
+        sessions.beginPending(failure)
+        session.isActive shouldBe false
+        session.failure shouldBe failure
+        result.await().exceptionOrNull() shouldBe failure
       }
     }
 
