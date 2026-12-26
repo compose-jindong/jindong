@@ -26,6 +26,7 @@ import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.executor.SettingsHapticExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.executor.LocalHapticExecutor
+import io.github.compose.jindong.executor.LocalHapticExecutorOverride
 import io.github.compose.jindong.executor.LocalHapticSettings
 
 /**
@@ -69,7 +70,8 @@ fun JindongProvider(
   content: @Composable () -> Unit,
 ) {
   val context = platformContext()
-  val executor = remember(context, usage) { createHapticExecutor(context, usage) }
+  val executor = LocalHapticExecutorOverride.current
+    ?: remember(context, usage) { createHapticExecutor(context, usage) }
 
   ProvideHapticExecutor(executor, enabled, intensityScale, content)
 }

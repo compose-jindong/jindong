@@ -18,6 +18,7 @@ Jindong provides a declarative DSL for haptic feedback in Compose Multiplatform 
 - [Getting Started](https://compose-jindong.github.io/jindong/docs/guide/getting-started): Step-by-step instructions for installing Jindong in your Compose Multiplatform project. Covers Gradle dependency configuration, platform-specific permission requirements (Android), and basic setup.
 - [Quick Start](https://compose-jindong.github.io/jindong/docs/guide/quick-start): A fast-track guide to your first haptic pattern. Shows how to set up the `JindongProvider` and use the `Jindong` composable to trigger simple feedback on button clicks.
 - [The Reactive Contract](https://compose-jindong.github.io/jindong/docs/guide/reactive-contract): Defines when `Jindong` plays and which values it reads. Covers trigger keys, values frozen at compile time, cancellation, and initial playback.
+- [Testing](https://compose-jindong.github.io/jindong/docs/guide/testing): Check haptics without a device using the `jindong-test` artifact, `RecordingHapticExecutor`, and `JindongTestProvider`.
 - [Migrating to 2.0](https://compose-jindong.github.io/jindong/docs/guide/migration-2): Source, ABI, and behavior changes from 1.x.
 - [Android Playback](https://compose-jindong.github.io/jindong/docs/guide/android-playback): How a pattern maps to envelope, primitive, or waveform effects on Android, including limits and approximations.
 - [iOS Playback](https://compose-jindong.github.io/jindong/docs/guide/ios-playback): How a pattern maps to Core Haptics, including device limits and diagnostics.
