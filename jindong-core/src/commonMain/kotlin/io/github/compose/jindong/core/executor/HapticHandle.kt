@@ -39,6 +39,7 @@ interface HapticHandle {
    * - [cancel] flips this to `false` immediately and exactly.
    * - A pattern of zero-intensity events stays active until its last event ends; a pattern with no
    *   events (empty or delay-only) ends immediately.
+   * - On iOS it is also `true` while the haptic engine starts, before the vibration begins.
    */
   val isActive: Boolean
 }
