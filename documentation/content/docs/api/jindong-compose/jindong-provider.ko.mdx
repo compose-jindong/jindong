@@ -17,6 +17,8 @@ description: 컴포지션 트리에서 햅틱 피드백을 쓸 수 있게 하는
 @Composable
 fun JindongProvider(
     usage: HapticUsage = HapticUsage.Touch,
+    enabled: Boolean = true,
+    intensityScale: Float = 1f,
     content: @Composable () -> Unit
 )
 ```
@@ -26,6 +28,8 @@ fun JindongProvider(
 | 파라미터 | 타입 | 설명 |
 |-----------|------|-------------|
 | `usage` | `HapticUsage` | Android에서 햅틱의 용도. iOS에는 영향이 없습니다. [햅틱 용도](#햅틱-용도-android)를 참고하세요. |
+| `enabled` | `Boolean` | 패턴을 진동으로 재생할지 여부. 기본값: `true` |
+| `intensityScale` | `Float` | 모든 패턴의 세기에 곱하는 `0..1` 배율. `0`이면 진동하지 않음. 기본값: `1f` |
 | `content` | `@Composable () -> Unit` | executor를 제공받을 컴포저블 콘텐츠 |
 
 ## 설명
@@ -104,6 +108,29 @@ fun App() {
 }
 ```
 
+### 햅틱 켜고 끄기와 세기 조절
+
+앱의 설정 값을 Provider에 넘기면 됩니다. `Jindong` 호출은 고치지 않아도 됩니다.
+
+```kotlin
+JindongProvider(
+    enabled = settings.haptics,
+    intensityScale = settings.hapticStrength,
+) {
+    MainScreen()
+}
+```
+
+- `enabled`를 `false`로 바꾸면 재생 중인 진동이 멈춥니다. 패턴은 원래 길이만큼 시간을 그대로 쓰므로, 끝나기를 기다리는 코드의 타이밍은 바뀌지 않습니다.
+- `intensityScale`을 바꾸면 다음 재생부터 적용됩니다. 세기 곡선에도 배율이 적용됩니다.
+- 설정을 바꿔도 패턴을 다시 재생하거나 executor를 새로 만들지 않습니다.
+- `intensityScale`은 `0..1` 범위의 수여야 합니다. `NaN`을 포함한 다른 값을 넘기면 `IllegalArgumentException`이 발생합니다.
+- `enabled`가 `false`인 동안 `rememberHapticPlaybackDiagnostics`는 백엔드를 `SILENT`로 알려 줍니다. `rememberHapticCapabilities`는 계속 기기의 성능을 알려 줍니다.
+
+Jindong은 설정을 저장하지 않으며, 설정은 이 Provider 안에서만 적용됩니다. 안쪽에 중첩한 Provider는 이 설정을 물려받지 않습니다. `play()`나 `playAsync()`로 재생하는 패턴은 [`HapticManager`](/docs/api/jindong-core/core-api#햅틱-켜고-끄기와-세기-조절)에서 따로 설정하세요.
+
+진폭 제어를 지원하지 않는 Android 기기에서는 0이 아닌 세기가 모두 똑같이 느껴지므로 `0`으로 바꿀 때만 차이가 납니다.
+
 ### 일반적인 설정
 
 ```kotlin
@@ -135,6 +162,7 @@ fun AppContent() {
 Provider가 `HapticExecutor`의 생명주기를 관리합니다.
 
 ```kotlin
+// 핵심만 간추린 코드이며 설정 처리는 뺐음
 @Composable
 fun JindongProvider(
     usage: HapticUsage = HapticUsage.Touch,

@@ -20,8 +20,9 @@ import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
 import io.github.compose.jindong.core.executor.HapticPlaybackDiagnostics
+import io.github.compose.jindong.core.executor.HapticSettings
 import io.github.compose.jindong.core.executor.HapticUsage
-import io.github.compose.jindong.core.executor.UsageAwareExecutor
+import io.github.compose.jindong.core.executor.SettingsHapticExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.NonCancellable
@@ -30,6 +31,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.TimeSource
 
 /**
  * Singleton manager for haptic pattern execution.
@@ -85,11 +87,13 @@ import kotlinx.coroutines.withContext
  * @see playAsync
  * @see playHaptic
  */
+@OptIn(InternalJindongApi::class)
 object HapticManager {
 
   private val executionMutex = Mutex()
   private val stateMutex = Mutex()
-  private var executor: HapticExecutor? = null
+  private var executor: SettingsHapticExecutor? = null
+  private var settings = HapticSettings()
   private var currentHandle: HapticHandle? = null
   private var playbackUsage: HapticUsage = HapticUsage.Touch
 
@@ -106,7 +110,7 @@ object HapticManager {
   fun initialize(context: Any? = null) {
     withStateLockBlocking {
       if (executor == null) {
-        executor = createHapticExecutor(context, playbackUsage)
+        executor = SettingsHapticExecutor(createHapticExecutor(context, playbackUsage), settings)
       }
     }
   }
@@ -120,7 +124,7 @@ object HapticManager {
   fun setUsage(usage: HapticUsage) {
     withStateLockBlocking {
       playbackUsage = usage
-      (executor as? UsageAwareExecutor)?.usage = usage
+      executor?.setUsage(usage)
     }
   }
 
@@ -134,6 +138,33 @@ object HapticManager {
     get() = withStateLockBlocking {
       getOrCreateExecutorLocked().isSupported
     }
+
+  /**
+   * Whether patterns vibrate. Defaults to true.
+   *
+   * Setting this to false stops the motor at once. Playback keeps its timing: [execute] still
+   * returns after the pattern's logical duration, and a [HapticHandle] stays active until then.
+   * [diagnose] reports [io.github.compose.jindong.core.executor.HapticPlaybackBackend.SILENT].
+   * Setting it back to true applies from the next playback and replays nothing.
+   *
+   * [isSupported] still describes the device. The value survives [release] but is not persisted,
+   * and it does not affect `JindongProvider`, which has its own settings.
+   */
+  var isEnabled: Boolean
+    get() = withStateLockBlocking { settings.isEnabled }
+    set(value) = updateSettings { it.copy(isEnabled = value) }
+
+  /**
+   * Multiplier for the intensity and intensity curves of every pattern. Defaults to 1; 0 is silent.
+   *
+   * A change applies from the next playback. The value survives [release] but is not persisted, and
+   * it does not affect `JindongProvider`, which has its own settings.
+   *
+   * @throws IllegalArgumentException if set to NaN or a value outside 0..1
+   */
+  var intensityScale: Float
+    get() = withStateLockBlocking { settings.intensityScale }
+    set(value) = updateSettings { it.copy(intensityScale = value) }
 
   /** Returns the selected playback path and approximations without starting [pattern]. */
   fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics = withStateLockBlocking {
@@ -225,6 +256,7 @@ object HapticManager {
    * Releases resources held by the manager.
    *
    * After calling this, the manager can still be used - it will reinitialize on next use.
+   * [isEnabled] and [intensityScale] keep their values.
    */
   fun release() {
     withStateLockBlocking {
@@ -235,10 +267,15 @@ object HapticManager {
     }
   }
 
-  internal fun initializeExecutor(executor: HapticExecutor) {
+  internal fun initializeExecutor(executor: HapticExecutor, timeSource: TimeSource = TimeSource.Monotonic) {
     withStateLockBlocking {
-      this.executor = executor
+      this.executor = SettingsHapticExecutor(executor, settings, timeSource)
     }
+  }
+
+  private fun updateSettings(transform: (HapticSettings) -> HapticSettings) = withStateLockBlocking {
+    settings = transform(settings)
+    executor?.settings = settings
   }
 
   // Clears currentHandle only when it still points at [handle]. execute()'s cleanup must not wipe a
@@ -261,7 +298,7 @@ object HapticManager {
 
     // Try to get platform context automatically
     val context = getPlatformContext()
-    val newExecutor = createHapticExecutor(context, playbackUsage)
+    val newExecutor = SettingsHapticExecutor(createHapticExecutor(context, playbackUsage), settings)
     executor = newExecutor
     return newExecutor
   }

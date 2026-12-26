@@ -10,6 +10,10 @@ open annotation class io.github.compose.jindong.core.dsl/HapticDslMarker : kotli
     constructor <init>() // io.github.compose.jindong.core.dsl/HapticDslMarker.<init>|<init>(){}[0]
 }
 
+open annotation class io.github.compose.jindong.core/InternalJindongApi : kotlin/Annotation { // io.github.compose.jindong.core/InternalJindongApi|null[0]
+    constructor <init>() // io.github.compose.jindong.core/InternalJindongApi.<init>|<init>(){}[0]
+}
+
 final enum class io.github.compose.jindong.core.executor/HapticPlaybackBackend : kotlin/Enum<io.github.compose.jindong.core.executor/HapticPlaybackBackend> { // io.github.compose.jindong.core.executor/HapticPlaybackBackend|null[0]
     enum entry ANDROID_ENVELOPE // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_ENVELOPE|null[0]
     enum entry ANDROID_PRIMITIVES // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_PRIMITIVES|null[0]
@@ -354,6 +358,13 @@ sealed class io.github.compose.jindong.core.model/HapticIntensity { // io.github
 final object io.github.compose.jindong.core/HapticManager { // io.github.compose.jindong.core/HapticManager|null[0]
     final val isSupported // io.github.compose.jindong.core/HapticManager.isSupported|{}isSupported[0]
         final fun <get-isSupported>(): kotlin/Boolean // io.github.compose.jindong.core/HapticManager.isSupported.<get-isSupported>|<get-isSupported>(){}[0]
+
+    final var intensityScale // io.github.compose.jindong.core/HapticManager.intensityScale|{}intensityScale[0]
+        final fun <get-intensityScale>(): kotlin/Float // io.github.compose.jindong.core/HapticManager.intensityScale.<get-intensityScale>|<get-intensityScale>(){}[0]
+        final fun <set-intensityScale>(kotlin/Float) // io.github.compose.jindong.core/HapticManager.intensityScale.<set-intensityScale>|<set-intensityScale>(kotlin.Float){}[0]
+    final var isEnabled // io.github.compose.jindong.core/HapticManager.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // io.github.compose.jindong.core/HapticManager.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+        final fun <set-isEnabled>(kotlin/Boolean) // io.github.compose.jindong.core/HapticManager.isEnabled.<set-isEnabled>|<set-isEnabled>(kotlin.Boolean){}[0]
 
     final fun cancel() // io.github.compose.jindong.core/HapticManager.cancel|cancel(){}[0]
     final fun diagnose(io.github.compose.jindong.core.model/HapticPattern): io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics // io.github.compose.jindong.core/HapticManager.diagnose|diagnose(io.github.compose.jindong.core.model.HapticPattern){}[0]

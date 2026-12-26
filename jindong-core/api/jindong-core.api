@@ -10,10 +10,14 @@ public final class io/github/compose/jindong/core/HapticManager {
 	public final fun diagnose (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public final fun execute (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun executeAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
+	public final fun getIntensityScale ()F
 	public final fun initialize (Ljava/lang/Object;)V
 	public static synthetic fun initialize$default (Lio/github/compose/jindong/core/HapticManager;Ljava/lang/Object;ILjava/lang/Object;)V
+	public final fun isEnabled ()Z
 	public final fun isSupported ()Z
 	public final fun release ()V
+	public final fun setEnabled (Z)V
+	public final fun setIntensityScale (F)V
 	public final fun setUsage (Lio/github/compose/jindong/core/executor/HapticUsage;)V
 }
 
@@ -31,6 +35,9 @@ public final class io/github/compose/jindong/core/HapticPresets {
 	public final fun getSelection ()Lio/github/compose/jindong/core/model/HapticPattern;
 	public final fun getSuccess ()Lio/github/compose/jindong/core/model/HapticPattern;
 	public final fun getWarning ()Lio/github/compose/jindong/core/model/HapticPattern;
+}
+
+public abstract interface annotation class io/github/compose/jindong/core/InternalJindongApi : java/lang/annotation/Annotation {
 }
 
 public final class io/github/compose/jindong/core/dsl/HapticCurveScope {

@@ -61,6 +61,7 @@ import io.github.compose.jindong.sample.theme.JindongTheme
 @Composable
 fun HomeScreen(
   onModuleClick: (Screen) -> Unit,
+  hapticSettings: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val colors = JindongTheme.colors
@@ -113,6 +114,10 @@ fun HomeScreen(
         dotColor = colors.text3,
       )
     }
+
+    VGap(14.dp)
+
+    hapticSettings()
 
     VGap(20.dp)
 
