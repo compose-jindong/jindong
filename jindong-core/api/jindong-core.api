@@ -4,22 +4,43 @@ public final class io/github/compose/jindong/core/DurationExtensionsKt {
 	public static final fun toHapticMilliseconds-LRDsOJo (J)J
 }
 
+public abstract interface annotation class io/github/compose/jindong/core/ExperimentalJindongApi : java/lang/annotation/Annotation {
+}
+
 public final class io/github/compose/jindong/core/HapticManager {
 	public static final field INSTANCE Lio/github/compose/jindong/core/HapticManager;
 	public final fun cancel ()V
 	public final fun diagnose (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public final fun execute (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun executeAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
+	public final fun getIntensityScale ()F
 	public final fun initialize (Ljava/lang/Object;)V
 	public static synthetic fun initialize$default (Lio/github/compose/jindong/core/HapticManager;Ljava/lang/Object;ILjava/lang/Object;)V
+	public final fun isEnabled ()Z
 	public final fun isSupported ()Z
 	public final fun release ()V
+	public final fun setEnabled (Z)V
+	public final fun setIntensityScale (F)V
+	public final fun setUsage (Lio/github/compose/jindong/core/executor/HapticUsage;)V
 }
 
 public final class io/github/compose/jindong/core/HapticManagerKt {
 	public static final fun play (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun playAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
 	public static final fun playHaptic (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/compose/jindong/core/HapticPresets {
+	public static final field INSTANCE Lio/github/compose/jindong/core/HapticPresets;
+	public final fun getError ()Lio/github/compose/jindong/core/model/HapticPattern;
+	public final fun getHeavyImpact ()Lio/github/compose/jindong/core/model/HapticPattern;
+	public final fun getLightImpact ()Lio/github/compose/jindong/core/model/HapticPattern;
+	public final fun getSelection ()Lio/github/compose/jindong/core/model/HapticPattern;
+	public final fun getSuccess ()Lio/github/compose/jindong/core/model/HapticPattern;
+	public final fun getWarning ()Lio/github/compose/jindong/core/model/HapticPattern;
+}
+
+public abstract interface annotation class io/github/compose/jindong/core/InternalJindongApi : java/lang/annotation/Annotation {
 }
 
 public final class io/github/compose/jindong/core/dsl/HapticCurveScope {
@@ -135,6 +156,7 @@ public final class io/github/compose/jindong/core/executor/HapticDeviceCapabilit
 }
 
 public abstract interface class io/github/compose/jindong/core/executor/HapticExecutor {
+	public fun createPlayer ()Lio/github/compose/jindong/core/executor/HapticPlayer;
 	public fun diagnose (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public abstract fun execute (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun executeAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
@@ -144,13 +166,14 @@ public abstract interface class io/github/compose/jindong/core/executor/HapticEx
 }
 
 public final class io/github/compose/jindong/core/executor/HapticExecutor$DefaultImpls {
+	public static fun createPlayer (Lio/github/compose/jindong/core/executor/HapticExecutor;)Lio/github/compose/jindong/core/executor/HapticPlayer;
 	public static fun diagnose (Lio/github/compose/jindong/core/executor/HapticExecutor;Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 	public static fun getHasAmplitudeControl (Lio/github/compose/jindong/core/executor/HapticExecutor;)Z
 }
 
 public final class io/github/compose/jindong/core/executor/HapticExecutor_androidKt {
-	public static final fun createHapticExecutor (Ljava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
-	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static final fun createHapticExecutor (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
 }
 
 public abstract interface class io/github/compose/jindong/core/executor/HapticHandle {
@@ -196,6 +219,31 @@ public final class io/github/compose/jindong/core/executor/HapticPlaybackDiagnos
 	public final fun getUnsupportedReason ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/compose/jindong/core/executor/HapticPlayer {
+	public fun getFailure ()Ljava/lang/Throwable;
+	public abstract fun isActive ()Z
+	public abstract fun start (FF)V
+	public static synthetic fun start$default (Lio/github/compose/jindong/core/executor/HapticPlayer;FFILjava/lang/Object;)V
+	public abstract fun stop ()V
+	public abstract fun update (FF)V
+}
+
+public final class io/github/compose/jindong/core/executor/HapticPlayer$DefaultImpls {
+	public static fun getFailure (Lio/github/compose/jindong/core/executor/HapticPlayer;)Ljava/lang/Throwable;
+	public static synthetic fun start$default (Lio/github/compose/jindong/core/executor/HapticPlayer;FFILjava/lang/Object;)V
+}
+
+public final class io/github/compose/jindong/core/executor/HapticUsage : java/lang/Enum {
+	public static final field Alarm Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static final field Media Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static final field Notification Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static final field Ringtone Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static final field Touch Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticUsage;
+	public static fun values ()[Lio/github/compose/jindong/core/executor/HapticUsage;
 }
 
 public final class io/github/compose/jindong/core/model/HapticControlPoint {

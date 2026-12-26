@@ -1,0 +1,123 @@
+---
+title: Testing
+description: Check your app's haptics without a device
+---
+
+The `jindong-test` artifact records patterns instead of vibrating. It works in common tests on Android and iOS, and it does not depend on a test framework or an assertion library.
+
+## Installation
+
+Add it to your test source set. The examples on this page also use Compose's `ui-test`.
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonTest.dependencies {
+            implementation("io.github.compose-jindong:jindong-test:<version>")
+        }
+    }
+}
+```
+
+## Check What Was Played
+
+Wrap the content under test in `JindongTestProvider` and pass it a `RecordingHapticExecutor`:
+
+```kotlin
+// In your app
+val paymentAccepted = buildHapticPattern {
+    haptic(50.ms, HapticIntensity.MEDIUM)
+    delay(50.ms)
+    haptic(100.ms, HapticIntensity.STRONG)
+}
+
+@Composable
+fun CheckoutScreen() {
+    var payments by remember { mutableStateOf(0) }
+    Jindong(payments) { Clip(paymentAccepted) }
+    Button(onClick = { payments++ }) { Text("Pay") }
+}
+
+@Test
+fun payingPlaysTheAcceptedPattern() = runComposeUiTest {
+    val haptics = RecordingHapticExecutor()
+    setContent {
+        JindongTestProvider(haptics) { CheckoutScreen() }
+    }
+
+    onNodeWithText("Pay").performClick()
+    waitForIdle()
+
+    assertEquals(listOf(paymentAccepted), haptics.playedPatterns)
+}
+```
+
+- `playedPatterns` lists every pattern that started, in order.
+- `cancelledPatterns` lists every pattern that was cancelled or replaced before it finished, in order.
+
+Patterns compare by their events and duration, so you can compare them with `==`.
+
+## Test an App That Has Its Own JindongProvider
+
+You do not need to change the app. `JindongTestProvider` also takes over every `JindongProvider` inside it, so the recorder receives all patterns:
+
+```kotlin
+@Composable
+fun App() {
+    JindongProvider { CheckoutScreen() }
+}
+
+setContent {
+    JindongTestProvider(haptics) { App() }
+}
+```
+
+The replacement works only from the outside in. If your test launches an activity or a view controller that sets its own content, there is no place to put `JindongTestProvider`. In that case, test the composable that the activity shows.
+
+Patterns that you play with `HapticManager`, `play()`, or `playAsync()` do not pass through a provider, so they are not recorded. To test such code, have it take a `HapticExecutor` and pass a `RecordingHapticExecutor` in the test.
+
+## Follow the Test Clock
+
+By default, playback finishes at once and nothing is ever cancelled. Only an endless pattern plays until it is stopped. To test timing or cancellation, set `finishesImmediately = false`. `execute` then waits for the pattern's logical duration on the test clock, both in `runComposeUiTest` and in `runTest`:
+
+```kotlin
+@Test
+fun leavingTheScreenStopsTheHaptic() = runComposeUiTest {
+    mainClock.autoAdvance = false
+    val haptics = RecordingHapticExecutor(finishesImmediately = false)
+    var visible by mutableStateOf(true)
+    setContent {
+        JindongTestProvider(haptics) {
+            if (visible) {
+                Jindong(Unit, playOnInitialComposition = true) { Haptic(500.ms) }
+            }
+        }
+    }
+
+    mainClock.advanceTimeBy(100)
+    visible = false
+    waitForIdle()
+    mainClock.advanceTimeBy(100)
+
+    assertEquals(haptics.playedPatterns, haptics.cancelledPatterns)
+}
+```
+
+`execute` follows the test clock by itself. A handle from `executeAsync` measures time with the `timeSource` parameter, so in `runTest` pass `testTimeSource`:
+
+```kotlin
+val haptics = RecordingHapticExecutor(finishesImmediately = false, timeSource = testTimeSource)
+```
+
+## Test Unsupported Devices
+
+Set the capabilities that `rememberHapticCapabilities` reports:
+
+```kotlin
+val noHaptics = RecordingHapticExecutor(isSupported = false)
+val noAmplitudeControl = RecordingHapticExecutor(hasAmplitudeControl = false)
+```
+
+When `isSupported` is `false`, playback finishes at once. The recorder still lists the patterns that your app requested, so you can check that it does not request any.
+
+A recorder does not check how a pattern feels or how a platform converts it. Check that on a device.

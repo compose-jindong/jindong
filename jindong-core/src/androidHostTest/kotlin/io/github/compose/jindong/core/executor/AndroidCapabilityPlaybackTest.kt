@@ -17,10 +17,12 @@ package io.github.compose.jindong.core.executor
 
 import android.content.Context
 import android.os.Parcel
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.vibrator.VibratorEnvelopeEffectInfo
 import androidx.test.core.app.ApplicationProvider
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.model.HapticControlPoint
 import io.github.compose.jindong.core.model.HapticCurve
 import io.github.compose.jindong.core.model.HapticEventType
@@ -159,6 +161,23 @@ class AndroidCapabilityPlaybackTest {
     replacement.cancel()
     vibrator.cancelCount shouldBe 2
   }
+
+  @Test
+  @OptIn(ExperimentalJindongApi::class)
+  fun `a native start failure of a player is retained, stops the vibrator, and permits a retry`() {
+    val player = DefaultAndroidHapticExecutor(context).createPlayer()
+    vibrator.failStart = true
+    player.start(0.5f)
+    player.isActive shouldBe false
+    player.failure?.message shouldBe "native start failed"
+    vibrator.stopped shouldBe true
+    vibrator.failStart = false
+    player.start(0.5f)
+    player.isActive shouldBe true
+    player.failure shouldBe null
+    player.stop()
+    vibrator.stopped shouldBe true
+  }
 }
 
 /** Supplies hardware capabilities while leaving real SDK effect builders and validation in use. */
@@ -172,8 +191,8 @@ open class PlanningVibratorCapabilitiesShadow : ShadowVibrator() {
   var stopped = true
   var cancelCount = 0
 
-  @Implementation
-  protected fun vibrate(effect: VibrationEffect) {
+  @Implementation(minSdk = 33)
+  protected fun vibrate(effect: VibrationEffect, attributes: VibrationAttributes) {
     stopped = false
     if (failStart) error("native start failed")
     effects += effect

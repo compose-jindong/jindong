@@ -80,7 +80,11 @@ fun PresetGalleryScreen(modifier: Modifier = Modifier) {
 
     VGap(16.dp)
 
-    RichFeedbackSection()
+    FeedbackSection("HAPTIC PRESETS", semanticPresets)
+
+    VGap(20.dp)
+
+    FeedbackSection("RICH FEEDBACK", richFeedbackPresets)
 
     VGap(20.dp)
 
@@ -209,11 +213,11 @@ private fun PresetPlayChip(onClick: () -> Unit) {
 
 /** Shared rich patterns; changing selection previews the value, and only Play changes the key. */
 @Composable
-private fun RichFeedbackSection() {
+private fun FeedbackSection(title: String, feedback: List<RichFeedbackPreset>) {
   val colors = JindongTheme.colors
   var selected by remember { mutableIntStateOf(0) }
   var playTrigger by remember { mutableIntStateOf(0) }
-  val preset = richFeedbackPresets[selected]
+  val preset = feedback[selected]
   val pattern = preset.pattern
   val diagnostic = rememberHapticPlaybackDiagnostics(pattern)
   val window = presetWindow(pattern.durationMs)
@@ -225,13 +229,13 @@ private fun RichFeedbackSection() {
       .border(Dimens.stroke, colors.border, RoundedCornerShape(Dimens.radiusBigCard))
       .padding(Dimens.cardPadding),
   ) {
-    MonoLabel("RICH FEEDBACK")
+    MonoLabel(title)
     VGap(10.dp)
     FlowRow(
       horizontalArrangement = Arrangement.spacedBy(Dimens.rowGapSmall),
       verticalArrangement = Arrangement.spacedBy(Dimens.rowGapSmall),
     ) {
-      richFeedbackPresets.forEachIndexed { index, item ->
+      feedback.forEachIndexed { index, item ->
         PresetChip(
           label = item.name,
           selected = selected == index,

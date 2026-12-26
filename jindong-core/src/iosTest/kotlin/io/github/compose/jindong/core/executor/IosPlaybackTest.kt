@@ -28,6 +28,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -48,6 +49,7 @@ import platform.CoreHaptics.CHHapticPatternKeyTime
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 
 class IosPlaybackTest :
   FunSpec({
@@ -454,11 +456,19 @@ private fun iosEvent(
   sharpnessCurve = sharpnessCurve,
 )
 
-private class IosFixture(clock: TestTimeSource = TestTimeSource()) {
+internal class IosFixture(clock: TimeSource = TestTimeSource(), dispatcher: CoroutineDispatcher = Dispatchers.Default) {
   val callbacks = mutableListOf<() -> Unit>()
   val driver = FakeIosDriver()
   val engine: FakeIosEngine get() = driver.engines.first()
-  val executor = DefaultIosHapticExecutor(clock, driver) { callbacks += it }
+  val engineStarts = mutableListOf<() -> Unit>()
+  var delaysEngineStart = false
+  val executor = DefaultIosHapticExecutor(
+    clock,
+    driver,
+    dispatcher,
+    enqueueCallback = { callbacks += it },
+    enqueueEngineStart = { if (delaysEngineStart) engineStarts += it else it() },
+  )
   init {
     driver.engines += FakeIosEngine()
   }
@@ -467,7 +477,7 @@ private class IosFixture(clock: TestTimeSource = TestTimeSource()) {
   }
 }
 
-private class FakeIosDriver : IosHapticDriver {
+internal class FakeIosDriver : IosHapticDriver {
   override val supportsHaptics: Boolean = true
   val engines = mutableListOf<FakeIosEngine>()
   private var created = 0
@@ -477,7 +487,7 @@ private class FakeIosDriver : IosHapticDriver {
   }
 }
 
-private class FakeIosEngine : IosHapticEngine {
+internal class FakeIosEngine : IosHapticEngine {
   override val currentTimeSeconds: Double = 12.0
   override var onStopped: () -> Unit = { }
   override var onReset: () -> Unit = { }
@@ -488,6 +498,7 @@ private class FakeIosEngine : IosHapticEngine {
   var completeDuringStart = false
   var completeDuringStop = false
   var failDisposal = false
+  var failControls = false
   var disposals = 0
   override fun start() { }
   override fun createPlayer(plan: IosPlayerPlan): IosHapticPlayer {
@@ -500,14 +511,19 @@ private class FakeIosEngine : IosHapticEngine {
   }
 }
 
-private class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine, val plan: IosPlayerPlan) : IosHapticPlayer {
+internal class FakeIosPlayer(private val index: Int, private val engine: FakeIosEngine, val plan: IosPlayerPlan) : IosHapticPlayer {
   override var onCompletion: (Throwable?) -> Unit = { }
   val startTimes = mutableListOf<Double>()
+  val controls = mutableListOf<IosHapticControls>()
   var stops = 0
   override fun start(timeSeconds: Double) {
     check(engine.failStartAt != index) { "player start failed" }
     startTimes += timeSeconds
     if (engine.completeDuringStart) onCompletion(null)
+  }
+  override fun sendControls(controls: IosHapticControls) {
+    check(!engine.failControls) { "player update failed" }
+    this.controls += controls
   }
   override fun stop() {
     stops++

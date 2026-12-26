@@ -24,7 +24,7 @@ jobs:
             echo "::error::Run this workflow from a release tag, not from $GITHUB_REF"
             exit 1
           fi
-          for module in jindong-core jindong-compose; do
+          for module in jindong-core jindong-compose jindong-test; do
             if ! grep -qxF "version = \"$GITHUB_REF_NAME\"" "$module/build.gradle.kts"; then
               echo "::error file=$module/build.gradle.kts::$module version does not match tag $GITHUB_REF_NAME"
               exit 1
@@ -53,7 +53,7 @@ jobs:
           distribution: 'zulu'
           java-version: 17
       - name: Publish to MavenCentral
-        run: ./gradlew :jindong-core:publishAndReleaseToMavenCentral :jindong-compose:publishAndReleaseToMavenCentral --no-configuration-cache
+        run: ./gradlew :jindong-core:publishAndReleaseToMavenCentral :jindong-compose:publishAndReleaseToMavenCentral :jindong-test:publishAndReleaseToMavenCentral --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

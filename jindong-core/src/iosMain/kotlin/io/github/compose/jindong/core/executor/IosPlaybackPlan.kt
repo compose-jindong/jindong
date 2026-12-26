@@ -23,7 +23,7 @@ import io.github.compose.jindong.core.model.checkedEventCount
 import io.github.compose.jindong.core.model.checkedTimeAdd
 
 internal const val IOS_SCHEDULING_LEAD_MS: Long = 10L
-private const val MAX_CONTINUOUS_DURATION_MS = 30_000L
+internal const val MAX_CONTINUOUS_DURATION_MS: Long = 30_000L
 
 internal data class IosPlannedEvent(
   val startTimeMs: Long,
@@ -48,6 +48,7 @@ internal data class IosPlannedCurve(
 internal data class IosPlayerPlan(
   val events: List<IosPlannedEvent>,
   val curves: List<IosPlannedCurve> = emptyList(),
+  val initialControls: IosHapticControls? = null,
   val startOffsetMs: Long = 0L,
   val loopMs: Long? = null,
 )
@@ -122,7 +123,7 @@ private fun ScheduledHapticEvent.nativePartCount(): Long = if (durationMs == 0L)
 private fun List<ScheduledHapticEvent>.toPlayers(startOffsetMs: Long = 0L, loopMs: Long? = null): List<IosPlayerPlan> {
   val (constant, curved) = withIndex().partition { it.value.intensityCurve == null && it.value.sharpnessCurve == null }
   val players = curved.map { (index, event) ->
-    index to IosPlayerPlan(event.nativeEvents(), event.plannedCurves(), startOffsetMs, loopMs)
+    index to IosPlayerPlan(event.nativeEvents(), event.plannedCurves(), startOffsetMs = startOffsetMs, loopMs = loopMs)
   }.toMutableList()
   if (constant.isNotEmpty()) {
     players += constant.first().index to

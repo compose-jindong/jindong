@@ -1,0 +1,29 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.compose-jindong:jindong-test>
+final class io.github.compose.jindong.test/RecordingHapticExecutor : io.github.compose.jindong.core.executor/HapticExecutor { // io.github.compose.jindong.test/RecordingHapticExecutor|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin.time/TimeSource = ...) // io.github.compose.jindong.test/RecordingHapticExecutor.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.time.TimeSource){}[0]
+
+    final val cancelledPatterns // io.github.compose.jindong.test/RecordingHapticExecutor.cancelledPatterns|{}cancelledPatterns[0]
+        final fun <get-cancelledPatterns>(): kotlin.collections/List<io.github.compose.jindong.core.model/HapticPattern> // io.github.compose.jindong.test/RecordingHapticExecutor.cancelledPatterns.<get-cancelledPatterns>|<get-cancelledPatterns>(){}[0]
+    final val hasAmplitudeControl // io.github.compose.jindong.test/RecordingHapticExecutor.hasAmplitudeControl|{}hasAmplitudeControl[0]
+        final fun <get-hasAmplitudeControl>(): kotlin/Boolean // io.github.compose.jindong.test/RecordingHapticExecutor.hasAmplitudeControl.<get-hasAmplitudeControl>|<get-hasAmplitudeControl>(){}[0]
+    final val isSupported // io.github.compose.jindong.test/RecordingHapticExecutor.isSupported|{}isSupported[0]
+        final fun <get-isSupported>(): kotlin/Boolean // io.github.compose.jindong.test/RecordingHapticExecutor.isSupported.<get-isSupported>|<get-isSupported>(){}[0]
+    final val playedPatterns // io.github.compose.jindong.test/RecordingHapticExecutor.playedPatterns|{}playedPatterns[0]
+        final fun <get-playedPatterns>(): kotlin.collections/List<io.github.compose.jindong.core.model/HapticPattern> // io.github.compose.jindong.test/RecordingHapticExecutor.playedPatterns.<get-playedPatterns>|<get-playedPatterns>(){}[0]
+
+    final fun executeAsync(io.github.compose.jindong.core.model/HapticPattern): io.github.compose.jindong.core.executor/HapticHandle // io.github.compose.jindong.test/RecordingHapticExecutor.executeAsync|executeAsync(io.github.compose.jindong.core.model.HapticPattern){}[0]
+    final fun release() // io.github.compose.jindong.test/RecordingHapticExecutor.release|release(){}[0]
+    final suspend fun execute(io.github.compose.jindong.core.model/HapticPattern) // io.github.compose.jindong.test/RecordingHapticExecutor.execute|execute(io.github.compose.jindong.core.model.HapticPattern){}[0]
+}
+
+final val io.github.compose.jindong.test/io_github_compose_jindong_test_RecordingHapticExecutor$stableprop // io.github.compose.jindong.test/io_github_compose_jindong_test_RecordingHapticExecutor$stableprop|#static{}io_github_compose_jindong_test_RecordingHapticExecutor$stableprop[0]
+
+final fun io.github.compose.jindong.test/JindongTestProvider(io.github.compose.jindong.core.executor/HapticExecutor, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // io.github.compose.jindong.test/JindongTestProvider|JindongTestProvider(io.github.compose.jindong.core.executor.HapticExecutor;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun io.github.compose.jindong.test/io_github_compose_jindong_test_RecordingHapticExecutor$stableprop_getter(): kotlin/Int // io.github.compose.jindong.test/io_github_compose_jindong_test_RecordingHapticExecutor$stableprop_getter|io_github_compose_jindong_test_RecordingHapticExecutor$stableprop_getter(){}[0]

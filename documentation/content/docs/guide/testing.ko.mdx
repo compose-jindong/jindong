@@ -1,0 +1,123 @@
+---
+title: 테스트
+description: 기기 없이 앱의 햅틱 확인하기
+---
+
+`jindong-test`는 진동을 울리는 대신 패턴을 기록합니다. Android와 iOS의 공통 테스트에서 쓸 수 있고, 테스트 프레임워크나 assertion 라이브러리에 의존하지 않습니다.
+
+## 설치
+
+테스트 소스 세트에 추가합니다. 이 페이지의 예제는 Compose의 `ui-test`도 함께 사용합니다.
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonTest.dependencies {
+            implementation("io.github.compose-jindong:jindong-test:<version>")
+        }
+    }
+}
+```
+
+## 재생한 패턴 확인하기
+
+테스트할 콘텐츠를 `JindongTestProvider`로 감싸고 `RecordingHapticExecutor`를 넘깁니다.
+
+```kotlin
+// 앱 코드
+val paymentAccepted = buildHapticPattern {
+    haptic(50.ms, HapticIntensity.MEDIUM)
+    delay(50.ms)
+    haptic(100.ms, HapticIntensity.STRONG)
+}
+
+@Composable
+fun CheckoutScreen() {
+    var payments by remember { mutableStateOf(0) }
+    Jindong(payments) { Clip(paymentAccepted) }
+    Button(onClick = { payments++ }) { Text("Pay") }
+}
+
+@Test
+fun payingPlaysTheAcceptedPattern() = runComposeUiTest {
+    val haptics = RecordingHapticExecutor()
+    setContent {
+        JindongTestProvider(haptics) { CheckoutScreen() }
+    }
+
+    onNodeWithText("Pay").performClick()
+    waitForIdle()
+
+    assertEquals(listOf(paymentAccepted), haptics.playedPatterns)
+}
+```
+
+- `playedPatterns`에는 재생을 시작한 패턴이 순서대로 들어 있습니다.
+- `cancelledPatterns`에는 끝나기 전에 취소되거나 다른 패턴으로 교체된 패턴이 순서대로 들어 있습니다.
+
+패턴은 이벤트와 길이로 비교하므로 `==`로 바로 비교할 수 있습니다.
+
+## 앱에 이미 JindongProvider가 있을 때
+
+앱 코드를 고칠 필요가 없습니다. `JindongTestProvider`는 안쪽에 있는 모든 `JindongProvider`까지 대신하므로 패턴이 전부 기록됩니다.
+
+```kotlin
+@Composable
+fun App() {
+    JindongProvider { CheckoutScreen() }
+}
+
+setContent {
+    JindongTestProvider(haptics) { App() }
+}
+```
+
+단, `JindongTestProvider`가 바깥쪽에 있어야 합니다. 테스트가 액티비티나 뷰 컨트롤러를 실행하고 그 안에서 콘텐츠를 설정한다면 `JindongTestProvider`를 넣을 자리가 없습니다. 이럴 때는 액티비티가 보여 주는 컴포저블을 테스트하세요.
+
+`HapticManager`, `play()`, `playAsync()`로 재생한 패턴은 Provider를 거치지 않으므로 기록되지 않습니다. 이런 코드는 `HapticExecutor`를 받도록 만들고, 테스트에서 `RecordingHapticExecutor`를 넘기세요.
+
+## 테스트 시계 따라가기
+
+기본 설정에서는 재생이 바로 끝나므로 취소되는 패턴도 없습니다. 끝없는 패턴만 멈출 때까지 재생됩니다. 타이밍이나 취소를 테스트하려면 `finishesImmediately = false`로 설정하세요. 그러면 `execute`가 `runComposeUiTest`와 `runTest`의 테스트 시계를 기준으로 패턴의 논리 길이만큼 기다립니다.
+
+```kotlin
+@Test
+fun leavingTheScreenStopsTheHaptic() = runComposeUiTest {
+    mainClock.autoAdvance = false
+    val haptics = RecordingHapticExecutor(finishesImmediately = false)
+    var visible by mutableStateOf(true)
+    setContent {
+        JindongTestProvider(haptics) {
+            if (visible) {
+                Jindong(Unit, playOnInitialComposition = true) { Haptic(500.ms) }
+            }
+        }
+    }
+
+    mainClock.advanceTimeBy(100)
+    visible = false
+    waitForIdle()
+    mainClock.advanceTimeBy(100)
+
+    assertEquals(haptics.playedPatterns, haptics.cancelledPatterns)
+}
+```
+
+`execute`는 따로 설정하지 않아도 테스트 시계를 따릅니다. `executeAsync`가 반환하는 핸들은 `timeSource` 파라미터로 시간을 재므로, `runTest`에서는 `testTimeSource`를 넘기세요.
+
+```kotlin
+val haptics = RecordingHapticExecutor(finishesImmediately = false, timeSource = testTimeSource)
+```
+
+## 햅틱을 지원하지 않는 기기 테스트하기
+
+`rememberHapticCapabilities`가 알려 줄 기기 성능을 정할 수 있습니다.
+
+```kotlin
+val noHaptics = RecordingHapticExecutor(isSupported = false)
+val noAmplitudeControl = RecordingHapticExecutor(hasAmplitudeControl = false)
+```
+
+`isSupported`가 `false`이면 재생이 바로 끝납니다. 이때도 앱이 요청한 패턴은 기록되므로, 앱이 재생을 요청하지 않는지 확인할 수 있습니다.
+
+패턴이 실제로 어떻게 느껴지는지, 플랫폼이 패턴을 어떻게 변환하는지는 확인하지 않습니다. 이 부분은 기기에서 확인하세요.

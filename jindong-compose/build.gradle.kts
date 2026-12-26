@@ -26,6 +26,7 @@ plugins {
 }
 
 apiValidation {
+    nonPublicMarkers.add("io.github.compose.jindong.core.InternalJindongApi")
     @OptIn(kotlinx.validation.ExperimentalBCVApi::class)
     klib {
         enabled = true
@@ -56,6 +57,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":jindong-core"))
+            api(libs.compose.animation.core)
             implementation(libs.compose.runtime)
             implementation(libs.kotlinx.coroutines.core)
         }

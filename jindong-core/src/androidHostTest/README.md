@@ -29,7 +29,7 @@ An explicit `org.gradle.java.home` setting overrides `JAVA_HOME`.
 
 ## Configuration
 
-- **SDK**: API 26 for existing waveform tests; API 36 for capability playback tests.
+- **SDK**: API 26 for existing waveform tests; API 36 for capability playback tests; API 26, 32, 33, and 36 for usage tests.
 - **Runner**: Kotest on JUnit Platform; adapter tests use `RobolectricTestRunner` through JUnit Vintage.
 
 Robolectric validates effect construction and adapter behavior. These tests do not measure physical haptic quality.

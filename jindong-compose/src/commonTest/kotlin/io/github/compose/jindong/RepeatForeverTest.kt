@@ -131,7 +131,7 @@ private class SuspendingHapticExecutor : HapticExecutor {
     }
   }
 
-  override fun executeAsync(pattern: HapticPattern): HapticHandle = RecordingHapticExecutor.NoopHapticHandle
+  override fun executeAsync(pattern: HapticPattern): HapticHandle = RecordingHapticExecutor.RecordedPlayback(pattern)
 
   override fun release() = Unit
 }

@@ -9,12 +9,13 @@ Kotlin Multiplatform 프로젝트에 Jindong을 추가하는 방법을 안내합
 
 ## 모듈 구성
 
-Jindong은 용도에 맞게 고를 수 있도록 두 모듈로 나뉘어 있습니다.
+Jindong은 용도에 맞게 고를 수 있도록 여러 모듈로 나뉘어 있습니다.
 
 | 모듈 | 설명 | Compose 필요 여부 |
 |--------|-------------|------------------|
 | `jindong-compose` | Compose Runtime을 사용하는 선언형 DSL | 필요 |
 | `jindong-core` | Compose 의존성이 없는 Core API | 필요 없음 |
+| `jindong-test` | `jindong-compose`용 [테스트 지원](/docs/guide/testing) | 필요 |
 
 ### 어떤 모듈을 써야 하나요?
 

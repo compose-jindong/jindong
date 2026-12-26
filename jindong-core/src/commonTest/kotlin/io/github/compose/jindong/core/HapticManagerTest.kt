@@ -22,6 +22,7 @@ import io.github.compose.jindong.core.executor.NativePlayback
 import io.github.compose.jindong.core.executor.NativePlaybackCompletion
 import io.github.compose.jindong.core.executor.PlaybackSessions
 import io.github.compose.jindong.core.fake.FakeHapticExecutor
+import io.github.compose.jindong.core.fake.MotorHapticExecutor
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.kotest.assertions.assertSoftly
@@ -55,6 +56,8 @@ class HapticManagerTest :
 
     afterEach {
       HapticManager.release()
+      HapticManager.isEnabled = true
+      HapticManager.intensityScale = 1f
     }
 
     test("isSupported should return true when executor supports haptics") {
@@ -320,6 +323,69 @@ class HapticManagerTest :
         HapticManager.executeAsync(HapticPattern.Empty).isActive shouldBe true
         handle.cancellations shouldBe 1
       }
+    }
+
+    test("disabling stops the current playback and execute keeps its timing") {
+      runTest {
+        val motor = MotorHapticExecutor(testTimeSource)
+        HapticManager.initializeExecutor(motor, testTimeSource)
+        val pattern = buildHapticPattern { haptic(100.ms) }
+        val job = launch { HapticManager.execute(pattern) }
+        advanceTimeBy(30)
+        motor.isVibrating shouldBe true
+
+        HapticManager.isEnabled = false
+        motor.isVibrating shouldBe false
+        job.join()
+        testScheduler.currentTime shouldBe 100L
+
+        HapticManager.execute(pattern)
+        testScheduler.currentTime shouldBe 200L
+        motor.played shouldHaveSize 1
+
+        HapticManager.isEnabled = true
+        motor.played shouldHaveSize 1
+        motor.releases shouldBe 0
+      }
+    }
+
+    test("cancel ends a disabled playback") {
+      HapticManager.isEnabled = false
+      val handle = HapticManager.executeAsync(buildHapticPattern { haptic(10_000.ms) })
+      handle.isActive shouldBe true
+      HapticManager.cancel()
+      handle.isActive shouldBe false
+      fakeExecutor.asyncExecutedPatterns.shouldBeEmpty()
+    }
+
+    test("the intensity scale applies from the next playback") {
+      val pattern = buildHapticPattern { haptic(100.ms, HapticIntensity.HIGH) }
+      val handle = HapticManager.executeAsync(pattern)
+      HapticManager.intensityScale = 0.5f
+      handle.isActive shouldBe true
+      fakeExecutor.asyncExecutedPatterns shouldBe listOf(pattern)
+      HapticManager.executeAsync(pattern)
+      fakeExecutor.asyncExecutedPatterns.last().events.single().intensity.value shouldBe 0.5f
+    }
+
+    test("release keeps the settings") {
+      HapticManager.isEnabled = false
+      HapticManager.intensityScale = 0.5f
+      HapticManager.release()
+      HapticManager.isEnabled shouldBe false
+      HapticManager.intensityScale shouldBe 0.5f
+
+      val next = FakeHapticExecutor()
+      HapticManager.initializeExecutor(next)
+      HapticManager.executeAsync(buildHapticPattern { haptic(100.ms) })
+      next.asyncExecutedPatterns.shouldBeEmpty()
+    }
+
+    test("an invalid scale is rejected and leaves the setting unchanged") {
+      listOf(-0.1f, 1.1f, Float.NaN).forEach { scale ->
+        shouldThrow<IllegalArgumentException> { HapticManager.intensityScale = scale }
+      }
+      HapticManager.intensityScale shouldBe 1f
     }
 
     test("manager cancel clears the handle even when native cancellation fails") {

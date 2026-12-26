@@ -1,0 +1,86 @@
+---
+title: HapticTicks
+description: Play a tick each time a value crosses a step
+---
+
+# HapticTicks
+
+<Callout type="info">
+**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong`
+</Callout>
+
+Plays a tick each time a value reaches or passes a multiple of a step. Use it for slider notches, dials, pickers, and scroll snapping.
+
+## Signature
+
+```kotlin
+@Composable
+fun HapticTicks(
+    value: () -> Float,
+    step: Float,
+    content: @Composable JindongScope.() -> Unit = { Transient(HapticIntensity.MEDIUM, sharpness = 0.8f) }
+)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `value` | `() -> Float` | Reads the current value from Compose state |
+| `step` | `Float` | Distance between ticks. It must be positive and finite, or `IllegalArgumentException` is thrown. |
+| `content` | `@Composable JindongScope.() -> Unit` | DSL block that defines one tick |
+
+## Usage
+
+```kotlin
+var volume by remember { mutableFloatStateOf(0.5f) }
+
+HapticTicks(value = { volume }, step = 0.1f)
+
+Slider(value = volume, onValueChange = { volume = it })
+```
+
+Pass a block to change the tick:
+
+```kotlin
+HapticTicks(value = { angle }, step = 15f) {
+    Transient(HapticIntensity.STRONG)
+}
+```
+
+`value` runs outside composition, so `HapticTicks` does not recompose the caller when the value changes. It must read Compose state, such as `mutableFloatStateOf` or `ScrollState.value`, for changes to be noticed.
+
+## When it ticks
+
+Ticks sit at the multiples of `step`, including zero. With `step = 0.1f`:
+
+| Move | Result |
+|------|--------|
+| First value | Silent. It sets the position. |
+| `0.0` → `0.1` | One tick |
+| `0.1` → `0.0` | One tick |
+| `0.05` → `0.15` | One tick |
+| `0.12` → `0.18` | Silent |
+| `0.1` → `0.15` | Silent. Leaving a multiple does not tick. |
+| `0.0` → `0.95` in one change | One tick |
+
+- A value within about 1% of a step from a multiple counts as being on it. `0.1f` added ten times counts as `1.0`, and a value resting on a multiple does not tick repeatedly because of floating-point noise.
+- `NaN` and infinite values are ignored.
+- After `step` changes, the current value becomes the new first value. The change does not tick.
+- A new tick replaces one that is still playing. Ticks are never queued.
+
+The block is compiled on every tick and uses the values it reads at that moment. Changing only the block does not play.
+
+## HapticTicks or Jindong
+
+A value used as a key of [`Jindong`](/docs/api/jindong-compose/jindong) plays on every change. `HapticTicks` plays only when the value crosses a step.
+
+## Requirements
+
+`HapticTicks` must be used inside `JindongProvider`.
+
+## See Also
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [JindongProvider](/docs/api/jindong-compose/jindong-provider)
+- [Haptic, Transient, and Continuous](/docs/api/jindong-compose/composable-dsl/haptic)

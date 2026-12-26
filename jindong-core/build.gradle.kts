@@ -27,6 +27,7 @@ plugins {
 }
 
 apiValidation {
+  nonPublicMarkers.add("io.github.compose.jindong.core.InternalJindongApi")
   @OptIn(ExperimentalBCVApi::class)
   klib {
     enabled = true

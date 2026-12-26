@@ -176,6 +176,21 @@ HapticManager.cancel()
 HapticManager.release()
 ```
 
+### 햅틱 켜고 끄기와 세기 조절
+
+```kotlin
+HapticManager.isEnabled = settings.haptics
+HapticManager.intensityScale = settings.hapticStrength // 0f..1f
+```
+
+- `isEnabled`를 `false`로 바꾸면 재생 중인 진동이 멈춥니다. `execute`와 `play()`는 그래도 패턴의 원래 길이가 지난 뒤에 반환하고, `HapticHandle`도 그때까지 또는 취소할 때까지 활성 상태입니다.
+- `intensityScale`을 바꾸면 다음 재생부터 적용됩니다. 세기 곡선에도 배율이 적용됩니다. `0`이면 진동하지 않으며, `0..1`을 벗어난 값이나 `NaN`을 넣으면 `IllegalArgumentException`이 발생합니다.
+- 설정을 바꿔도 패턴을 다시 재생하지 않습니다.
+- `isEnabled`가 `false`인 동안 `diagnose`는 백엔드를 `SILENT`로 알려 줍니다. `isSupported`는 계속 기기의 지원 여부를 알려 줍니다.
+- `release()`를 호출해도 두 설정은 유지됩니다. 다만 Jindong이 값을 저장하지는 않으므로 앱을 시작할 때 다시 설정하세요.
+
+이 설정은 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider#햅틱-켜고-끄기와-세기-조절)에 영향을 주지 않습니다. Provider의 설정은 파라미터로 따로 넘깁니다.
+
 ### 플랫폼 초기화
 
 #### Android
@@ -192,6 +207,22 @@ HapticManager.initialize(applicationContext)
 #### iOS
 
 초기화가 필요 없습니다.
+
+### 햅틱 용도 (Android)
+
+`setUsage`로 햅틱의 용도를 Android에 알려 줍니다.
+
+```kotlin
+import io.github.compose.jindong.core.executor.HapticUsage
+
+HapticManager.setUsage(HapticUsage.Alarm)
+```
+
+언제든 호출할 수 있습니다. 이후에 시작하는 햅틱부터 적용되고, 재생 중인 햅틱은 멈추지 않습니다. `release()`를 호출해도 설정은 유지됩니다.
+기본값은 `HapticUsage.Touch`입니다.
+executor를 직접 만들 때는 용도를 인자로 넘기세요: `createHapticExecutor(context, HapticUsage.Alarm)`.
+
+선택할 수 있는 용도와 규칙은 [JindongProvider](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)에 정리되어 있습니다.
 
 ## DSL 레퍼런스
 

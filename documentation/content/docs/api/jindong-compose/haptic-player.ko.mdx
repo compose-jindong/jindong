@@ -1,0 +1,104 @@
+---
+title: HapticPlayer
+description: 제스처를 따라 변하는 진동을 재생하는 실험적 플레이어
+---
+
+# HapticPlayer
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong`
+</Callout>
+
+<Callout type="warn">
+실험적 API이므로 어느 릴리스에서든 바뀔 수 있습니다. `@OptIn(ExperimentalJindongApi::class)`를 붙여 사용하세요.
+Android 실기기에서 느낌을 아직 확인하지 않았습니다.
+</Callout>
+
+`rememberHapticPlayer()`는 끊기지 않는 진동 하나를 재생하는 플레이어를 반환합니다. 당긴 거리에 따라 진동이 세지는 것처럼, 재생하는 동안 세기와 sharpness를 바꿀 수 있습니다.
+상태가 바뀔 때 정해진 패턴을 재생하려면 [Jindong](/docs/api/jindong-compose/jindong)을 사용하세요.
+
+## 시그니처
+
+```kotlin
+@ExperimentalJindongApi
+@Composable
+fun rememberHapticPlayer(): HapticPlayer
+
+@ExperimentalJindongApi
+interface HapticPlayer {
+    val isActive: Boolean
+    val failure: Throwable?
+    fun start(intensity: Float, sharpness: Float = 0.5f)
+    fun update(intensity: Float, sharpness: Float)
+    fun stop()
+}
+```
+
+## 사용법
+
+```kotlin
+@OptIn(ExperimentalJindongApi::class)
+@Composable
+fun PullArea() {
+    val player = rememberHapticPlayer()
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(player) {
+                detectVerticalDragGestures(
+                    onDragStart = { player.start(intensity = 0.2f) },
+                    onDragEnd = { player.stop() },
+                    onDragCancel = { player.stop() },
+                ) { change, _ ->
+                    val pull = change.position.y / size.height
+                    player.update(intensity = pull, sharpness = 0.5f)
+                }
+            }
+    )
+}
+```
+
+| 멤버 | 동작 |
+|------|------|
+| `start` | 진동을 시작합니다. 이미 재생 중이면 처음부터 다시 시작합니다. |
+| `update` | 재생 중인 진동을 바꿉니다. 재생 중이 아니면 아무 일도 하지 않습니다. 포인터 이벤트마다 호출해도 됩니다. |
+| `stop` | 진동을 멈춥니다. |
+| `isActive` | 현재 재생을 이 플레이어가 맡고 있는지 나타냅니다. Compose 상태가 아니므로 값이 바뀌어도 리컴포지션이 일어나지 않습니다. |
+| `failure` | 마지막 `start`가 실패했다면 그 원인입니다. 예를 들어 Android에서 `VIBRATE` 권한이 없을 때 확인할 수 있습니다. 실패하지 않았다면 `null`입니다. |
+
+- 세기와 sharpness는 `0..1` 범위로 맞춥니다. `NaN`을 넘긴 호출은 무시합니다.
+- 세기가 `0`이면 진동하지 않지만 플레이어는 활성 상태를 유지합니다.
+- 재생에 실패해도 예외를 던지지 않습니다. 플레이어가 비활성 상태가 되고 `failure`에 원인이 남습니다.
+
+## 안전 제한
+
+앱이 `stop`을 호출하지 않는 경우에 대비해, 마지막 `start`나 `update`에서 10초가 지나면 진동이 저절로 끝납니다.
+
+손가락을 움직이지 않고 누르고만 있으면 포인터 이벤트가 발생하지 않습니다. 이때 10초 넘게 진동을 유지하려면 같은 값으로 `update`를 다시 호출하세요. 1초에 한 번이면 충분합니다. 같은 값을 반복해도 진동이 다시 시작되지는 않습니다.
+
+## 생명주기
+
+컴포지션에서 벗어나면 진동이 멈춥니다. 그 뒤로 플레이어는 아무 일도 하지 않습니다.
+
+같은 `JindongProvider` 아래의 플레이어와 `Jindong` 패턴은 서로를 대체합니다. 가장 나중에 시작한 것이 재생되며, 먼저 시작한 것을 멈춰도 나중 재생은 멈추지 않습니다.
+
+`JindongProvider(enabled = false)`로 진동을 끄면 플레이어가 멈추고, 다시 켤 때까지 `start`를 호출해도 진동하지 않습니다. `intensityScale`은 다음 `start`부터 적용됩니다.
+
+## 플랫폼별 차이
+
+| | iOS | Android |
+|---|---|---|
+| 값 변경 | 재생 중인 진동을 바꿈 | 효과를 새 효과로 교체함(1초에 최대 20번) |
+| 작은 변화 | 반영함 | 현재 진폭의 5% 미만이면 건너뜀 |
+| sharpness | 반영함 | 무시함 |
+| `start` 한 번의 최대 길이 | 10분 | `update`가 이어지는 동안 제한 없음 |
+
+- Android에서는 제스처의 마지막 값에도 5% 기준을 적용합니다. 그래서 실제 진동이 마지막으로 요청한 값과 최대 5% 다를 수 있습니다. `0`으로 바꾸거나 `0`에서 바꾸는 변화는 항상 반영합니다.
+- 진폭 제어를 지원하지 않는 Android 기기에서는 `0`보다 큰 세기를 모두 최대 세기로 재생합니다.
+- iOS에서는 30초짜리 이벤트를 이어 붙이므로 이어지는 지점에서 진동이 다시 시작되는 느낌이 날 수 있습니다.
+
+## 함께 보기
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [JindongProvider](/docs/api/jindong-compose/jindong-provider)
