@@ -1,0 +1,69 @@
+---
+title: HapticPresets
+description: Ready-made patterns for common meanings
+---
+
+# HapticPresets
+
+<Callout type="info">
+**Module**: `jindong-core` | **Package**: `io.github.compose.jindong.core`
+</Callout>
+
+`HapticPresets` holds a small set of named patterns, so basic feedback does not need its own design.
+
+<Callout type="warn">
+The timings and intensities are initial values. They have not been tuned on physical devices and may change. Try them on your target devices.
+</Callout>
+
+| Preset | Pattern |
+|--------|---------|
+| `Success` | Two quick taps, the second one stronger |
+| `Warning` | Two slow, soft buzzes |
+| `Error` | Four rapid, strong taps |
+| `Selection` | One minimal tap for moving between options |
+| `LightImpact` | One short, soft hit |
+| `HeavyImpact` | One long, strong hit |
+
+## Usage
+
+Place a preset with `Clip` in Compose:
+
+```kotlin
+Jindong(saveCount) { Clip(HapticPresets.Success) }
+```
+
+Or play it from a coroutine without Compose:
+
+```kotlin
+HapticPresets.Error.play()
+```
+
+Each preset is an ordinary `HapticPattern`, so the [pattern transforms](/docs/api/jindong-core/pattern-transforms) work on it:
+
+```kotlin
+HapticPresets.Success.scaleIntensity(0.5f)
+HapticPresets.Selection then HapticPresets.HeavyImpact
+```
+
+## Devices without amplitude control
+
+Some Android devices only turn the motor on and off. Presets also differ in pulse count and length, so they stay distinct there:
+
+| Preset | Vibration (ms) |
+|--------|----------------|
+| `Success` | 10 on, 90 off, 10 on |
+| `Warning` | 100 on, 100 off, 100 on |
+| `Error` | 10 on, then 60 off and 10 on three times |
+| `Selection` | 10 on |
+| `LightImpact` | 25 on |
+| `HeavyImpact` | 60 on |
+
+## Not the system effects
+
+Presets are Jindong patterns. They do not promise to feel the same as the feedback built into Android or iOS. See [Android Playback](/docs/guide/android-playback) and [iOS Playback](/docs/guide/ios-playback) for how each platform renders a pattern.
+
+## See Also
+
+- [Pattern Transforms](/docs/api/jindong-core/pattern-transforms)
+- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
+- [Core API](/docs/api/jindong-core/core-api)
