@@ -45,7 +45,7 @@ import io.github.compose.jindong.sample.theme.JindongTheme
  * navigation-event dispatcher owner that `ComposeUIViewController` does not provide.
  */
 @Composable
-fun AppRoot() {
+fun AppRoot(hapticSettings: @Composable () -> Unit) {
   var current by rememberSaveable(stateSaver = ScreenSaver) {
     mutableStateOf<Screen>(Screen.Home)
   }
@@ -62,7 +62,7 @@ fun AppRoot() {
       onToggleTheme = { darkOverride = !dark },
     ) {
       when (current) {
-        Screen.Home -> HomeScreen(onModuleClick = { current = it })
+        Screen.Home -> HomeScreen(onModuleClick = { current = it }, hapticSettings = hapticSettings)
         Screen.Single -> SingleHapticScreen()
         Screen.Intensity -> IntensityLabScreen()
         Screen.Timing -> TimingScreen()

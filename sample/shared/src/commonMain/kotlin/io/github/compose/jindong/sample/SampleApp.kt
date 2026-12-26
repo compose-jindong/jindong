@@ -16,7 +16,13 @@
 package io.github.compose.jindong.sample
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.sample.components.HapticSettingsCard
 import io.github.compose.jindong.sample.nav.AppRoot
 
 /**
@@ -25,7 +31,19 @@ import io.github.compose.jindong.sample.nav.AppRoot
  */
 @Composable
 fun SampleApp() {
-  JindongProvider {
-    AppRoot()
+  var hapticsEnabled by rememberSaveable { mutableStateOf(true) }
+  var intensityScale by rememberSaveable { mutableFloatStateOf(1f) }
+
+  JindongProvider(enabled = hapticsEnabled, intensityScale = intensityScale) {
+    AppRoot(
+      hapticSettings = {
+        HapticSettingsCard(
+          enabled = hapticsEnabled,
+          onEnabledChange = { hapticsEnabled = it },
+          intensityScale = intensityScale,
+          onIntensityScaleChange = { intensityScale = it },
+        )
+      },
+    )
   }
 }
