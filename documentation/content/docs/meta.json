@@ -12,6 +12,7 @@
     "api/jindong-compose/jindong",
     "api/jindong-compose/jindong-provider",
     "api/jindong-compose/jindong-scope",
+    "api/jindong-compose/animation-haptics",
     "api/jindong-compose/composable-dsl/haptic",
     "api/jindong-compose/composable-dsl/delay",
     "api/jindong-compose/composable-dsl/sequence",

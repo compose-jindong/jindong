@@ -1,0 +1,126 @@
+---
+title: Animation haptics
+description: Play haptics at the moments an animation passes a value or settles
+---
+
+# Animation haptics
+
+<Callout type="info">
+**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong.animation`
+</Callout>
+
+`animateToWithHaptics` runs an `Animatable` and plays haptics when the value crosses a point or settles. The timing follows the animation spec, so it stays correct when you change the duration, the easing, or the spring.
+
+```kotlin
+val executor = rememberHapticExecutor()
+val scope = rememberCoroutineScope()
+val knob = remember { Animatable(0f) }
+
+Button(
+    onClick = {
+        scope.launch {
+            knob.animateToWithHaptics(90f, executor, spring(dampingRatio = 0.4f)) {
+                onCrossing(90f) { transient() }
+                onSettle { transient(HapticIntensity.LIGHT) }
+            }
+        }
+    },
+) {
+    Text("Turn")
+}
+```
+
+## Signatures
+
+```kotlin
+suspend fun Animatable<Float, AnimationVector1D>.animateToWithHaptics(
+    targetValue: Float,
+    executor: HapticExecutor,
+    animationSpec: AnimationSpec<Float> = spring(),
+    initialVelocity: Float = velocity,
+    haptics: AnimationHapticsScope.() -> Unit,
+): AnimationResult<Float, AnimationVector1D>
+
+fun TargetBasedAnimation<Float, AnimationVector1D>.toHapticPattern(
+    durationScale: Float = 1f,
+    haptics: AnimationHapticsScope.() -> Unit,
+): HapticPattern
+
+// io.github.compose.jindong
+@Composable
+fun rememberHapticExecutor(): HapticExecutor
+```
+
+`rememberHapticExecutor` returns the executor of the nearest `JindongProvider`, which also releases it. Do not call `release()` yourself. The executor plays one pattern at a time, so a new playback replaces the current one, including one started by `Jindong`.
+
+## Placing haptics
+
+| Function | Plays |
+|----------|-------|
+| `onCrossing(value, minRelativeSpeed = 0.1f) { velocity -> ... }` | Each time the animated value passes from one side of `value` to the other |
+| `onSettle { ... }` | When the animation reaches its target and ends |
+
+Both blocks use the same builder as [`buildHapticPattern`](/docs/api/jindong-core/core-api). Call `onCrossing` several times to follow several values. Haptics that overlap play like the branches of [`Parallel`](/docs/api/jindong-compose/composable-dsl/parallel).
+
+Starting on the value, touching it and turning back, and ending on it are not crossings. Use `onSettle` for the end. For example, a `tween` to 90 reaches 90 but never passes it, so `onCrossing(90f)` does not play.
+
+`velocity` is in units per second and is positive while the value increases. Use it to play in one direction only, or to make fast crossings stronger:
+
+```kotlin
+onCrossing(45f) { velocity ->
+    if (velocity > 0f) transient(HapticIntensity.STRONG)
+}
+```
+
+### Springs
+
+A bouncy spring crosses its target many times while it slows down. To avoid a buzz, a crossing is skipped when it is slower than `minRelativeSpeed` times the fastest earlier crossing of the same value. The first crossing always plays. Pass `0f` to play every crossing.
+
+## Interruption
+
+- Cancelling the coroutine stops the haptics. So does calling `animateTo`, `animateDecay`, `snapTo`, or `stop` on the same `Animatable`.
+- Calling `animateToWithHaptics` again starts new haptics from the current value and velocity.
+- If the animation ends at a bound set with `updateBounds`, only the crossings before the bound play. `onSettle` does not.
+- After the animation ends normally, the last haptic plays to its end.
+
+## Timing
+
+The animation is evaluated once per millisecond before it starts, and all haptics play as one native pattern. A crossing is never placed early and is less than 1 ms late in the animation's own time. A value that crosses and returns between two neighbouring milliseconds is not detected.
+
+Some offset between the picture and the vibration remains:
+
+- Playback is requested in the first animation frame, and the device needs time to start it. On iOS this includes the 10 ms that [Core Haptics playback](/docs/guide/ios-playback) is scheduled ahead.
+- When you retarget a running animation, the new one counts from the previous frame. Its haptics can start up to one more frame late.
+
+The offset does not grow during the animation.
+
+If the system animation scale stretches the animation, the haptics move with it. If the scale is 0, the value jumps to the target and nothing plays.
+
+## Limits
+
+- The animation must be finite and at most 60 seconds long before scaling. Infinite animations and undamped springs throw `IllegalArgumentException`.
+- Only `Float` animations are supported.
+- A value driven by a finger cannot be computed in advance.
+
+## Other animations
+
+For an animation that is not an `Animatable`, compute the pattern with `toHapticPattern` and play it yourself. You also have to stop it when the animation is interrupted.
+
+```kotlin
+val pattern = TargetBasedAnimation(
+    animationSpec = tween(300),
+    typeConverter = Float.VectorConverter,
+    initialValue = 0f,
+    targetValue = 90f,
+    initialVelocity = 0f,
+).toHapticPattern {
+    onCrossing(45f) { transient() }
+    onSettle { transient(HapticIntensity.LIGHT) }
+}
+
+val playback = executor.executeAsync(pattern)
+// On interruption
+playback.cancel()
+```
+
+Pass the value of `MotionDurationScale` as `durationScale` if the animation follows the system setting.

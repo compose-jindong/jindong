@@ -57,6 +57,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":jindong-core"))
+            api(libs.compose.animation.core)
             implementation(libs.compose.runtime)
             implementation(libs.kotlinx.coroutines.core)
         }

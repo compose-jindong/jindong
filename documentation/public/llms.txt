@@ -35,6 +35,7 @@ Jindong provides a declarative DSL for haptic feedback in Compose Multiplatform 
 - [HapticTicks](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/haptic-ticks): Plays a tick each time a value reaches or passes a multiple of a step. For slider notches, dials, pickers, and scroll snapping.
 - [HapticIntensity](https://compose-jindong.github.io/jindong/docs/api/jindong-core/haptic-intensity): A type-safe value class for defining vibration strength. Supports standard presets (`LIGHT`, `MEDIUM`, `STRONG`, `HIGH`) and custom normalized values (`Custom(0.0f..1.0f)`).
 - [JindongScope](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong-scope): The receiver scope for the `Jindong` content block. It restricts available functions to valid DSL operations like `Haptic`, `Delay`, and `Repeat`.
+- [Animation haptics](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/animation-haptics): Plays haptics when an `Animatable` crosses a value or settles, with `animateToWithHaptics`. `toHapticPattern` computes the same pattern for any finite `Float` animation.
 
 #### Composable DSL
 

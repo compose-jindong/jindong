@@ -12,6 +12,7 @@
     "jindong-compose/haptic-ticks",
     "jindong-compose/jindong-provider",
     "jindong-compose/jindong-scope",
+    "jindong-compose/animation-haptics",
     "---Composable DSL---",
     "jindong-compose/composable-dsl/haptic",
     "jindong-compose/composable-dsl/delay",

@@ -55,6 +55,27 @@ public abstract interface class io/github/compose/jindong/JindongScope {
 public abstract interface annotation class io/github/compose/jindong/JindongScopeMarker : java/lang/annotation/Annotation {
 }
 
+public final class io/github/compose/jindong/RememberHapticExecutorKt {
+	public static final fun rememberHapticExecutor (Landroidx/compose/runtime/Composer;I)Lio/github/compose/jindong/core/executor/HapticExecutor;
+}
+
+public final class io/github/compose/jindong/animation/AnimateToWithHapticsKt {
+	public static final fun animateToWithHaptics (Landroidx/compose/animation/core/Animatable;FLio/github/compose/jindong/core/executor/HapticExecutor;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun animateToWithHaptics$default (Landroidx/compose/animation/core/Animatable;FLio/github/compose/jindong/core/executor/HapticExecutor;Landroidx/compose/animation/core/AnimationSpec;FLkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/compose/jindong/animation/AnimationHapticsScope {
+	public static final field $stable I
+	public final fun onCrossing (FFLkotlin/jvm/functions/Function2;)V
+	public static synthetic fun onCrossing$default (Lio/github/compose/jindong/animation/AnimationHapticsScope;FFLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun onSettle (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class io/github/compose/jindong/animation/ToHapticPatternKt {
+	public static final fun toHapticPattern (Landroidx/compose/animation/core/TargetBasedAnimation;FLkotlin/jvm/functions/Function1;)Lio/github/compose/jindong/core/model/HapticPattern;
+	public static synthetic fun toHapticPattern$default (Landroidx/compose/animation/core/TargetBasedAnimation;FLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/compose/jindong/core/model/HapticPattern;
+}
+
 public final class io/github/compose/jindong/dsl/ClipKt {
 	public static final fun Clip (Lio/github/compose/jindong/JindongScope;Lio/github/compose/jindong/core/model/HapticPattern;Landroidx/compose/runtime/Composer;I)V
 }

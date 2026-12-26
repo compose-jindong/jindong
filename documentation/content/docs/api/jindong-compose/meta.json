@@ -5,6 +5,7 @@
     "haptic-ticks",
     "jindong-provider",
     "jindong-scope",
+    "animation-haptics",
     "...composable-dsl"
   ]
 }
