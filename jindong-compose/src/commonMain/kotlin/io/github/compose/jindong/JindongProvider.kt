@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticSettings
+import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.executor.SettingsHapticExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.executor.LocalHapticExecutor
@@ -48,6 +49,8 @@ import io.github.compose.jindong.executor.LocalHapticSettings
  * }
  * ```
  *
+ * @param usage What the haptics are for on Android. It has no effect on iOS. Changing it replaces the
+ *   executor, which stops a haptic in progress. It does not replay patterns.
  * [enabled] and [intensityScale] apply to every [Jindong] inside. Changing them neither replays a
  * pattern nor recreates the executor. Jindong does not store them; keep them in your app's settings.
  *
@@ -60,12 +63,13 @@ import io.github.compose.jindong.executor.LocalHapticSettings
  */
 @Composable
 fun JindongProvider(
+  usage: HapticUsage = HapticUsage.Touch,
   enabled: Boolean = true,
   intensityScale: Float = 1f,
   content: @Composable () -> Unit,
 ) {
   val context = platformContext()
-  val executor = remember(context) { createHapticExecutor(context) }
+  val executor = remember(context, usage) { createHapticExecutor(context, usage) }
 
   ProvideHapticExecutor(executor, enabled, intensityScale, content)
 }

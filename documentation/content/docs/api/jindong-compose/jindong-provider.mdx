@@ -16,6 +16,7 @@ Provider component that creates and provides a `HapticExecutor` to the compositi
 ```kotlin
 @Composable
 fun JindongProvider(
+    usage: HapticUsage = HapticUsage.Touch,
     enabled: Boolean = true,
     intensityScale: Float = 1f,
     content: @Composable () -> Unit
@@ -26,6 +27,7 @@ fun JindongProvider(
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
+| `usage` | `HapticUsage` | What the haptics are for on Android. No effect on iOS. See [Haptic Usage](#haptic-usage-android). |
 | `enabled` | `Boolean` | Whether patterns vibrate. Default: `true` |
 | `intensityScale` | `Float` | Multiplier in `0..1` for the intensity of every pattern. `0` is silent. Default: `1f` |
 | `content` | `@Composable () -> Unit` | The composable content to provide the executor to |
@@ -42,6 +44,36 @@ fun JindongProvider(
 The provider automatically obtains the platform context:
 - **Android**: Uses `LocalContext.current`
 - **iOS**: No context needed
+
+### Haptic Usage (Android)
+
+`usage` tells Android what the haptics are for:
+
+```kotlin
+import io.github.compose.jindong.core.executor.HapticUsage
+
+JindongProvider(usage = HapticUsage.Touch) {
+    MainScreen()
+}
+```
+
+| Usage | Use it for | Plays from the background |
+|-------|------------|---------------------------|
+| `Touch` | Feedback for a user action. Follows the touch feedback setting. | No |
+| `Media` | Haptics that accompany media or a game | No |
+| `Alarm` | Alarms | Yes |
+| `Notification` | Notifications | Yes |
+| `Ringtone` | Incoming calls | Yes |
+
+The default is `HapticUsage.Touch`. [Migrating to 2.0](/docs/guide/migration-2#touch-feedback-setting-on-android) describes the change from 1.x.
+
+- The background column applies to Android 10 and later.
+- Android 12 and earlier have no media category for vibration, so they can treat a short `Media` haptic as touch feedback.
+- The rules can differ between Android versions and vendors.
+- Changing `usage` replaces the executor, which stops a haptic in progress. It does not replay patterns.
+- iOS has no equivalent, so `usage` has no effect there.
+
+Outside Compose, call [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).
 
 ## Usage
 
@@ -130,11 +162,14 @@ fun AppContent() {
 The provider manages the `HapticExecutor` lifecycle:
 
 ```kotlin
-@Composable
 // Simplified: the settings are left out
-fun JindongProvider(content: @Composable () -> Unit) {
+@Composable
+fun JindongProvider(
+    usage: HapticUsage = HapticUsage.Touch,
+    content: @Composable () -> Unit
+) {
     val context = platformContext()
-    val executor = remember(context) { createHapticExecutor(context) }
+    val executor = remember(context, usage) { createHapticExecutor(context, usage) }
 
     DisposableEffect(executor) {
         onDispose {
@@ -148,7 +183,7 @@ fun JindongProvider(content: @Composable () -> Unit) {
 }
 ```
 
-- **Creation**: Executor created when provider enters composition or the platform context changes
+- **Creation**: Executor created when provider enters composition, or the platform context or `usage` changes
 - **Disposal**: `executor.release()` called when provider leaves composition or the executor is replaced
 
 ## Requirements

@@ -30,6 +30,20 @@ final enum class io.github.compose.jindong.core.executor/HapticPlaybackBackend :
     final fun values(): kotlin/Array<io.github.compose.jindong.core.executor/HapticPlaybackBackend> // io.github.compose.jindong.core.executor/HapticPlaybackBackend.values|values#static(){}[0]
 }
 
+final enum class io.github.compose.jindong.core.executor/HapticUsage : kotlin/Enum<io.github.compose.jindong.core.executor/HapticUsage> { // io.github.compose.jindong.core.executor/HapticUsage|null[0]
+    enum entry Alarm // io.github.compose.jindong.core.executor/HapticUsage.Alarm|null[0]
+    enum entry Media // io.github.compose.jindong.core.executor/HapticUsage.Media|null[0]
+    enum entry Notification // io.github.compose.jindong.core.executor/HapticUsage.Notification|null[0]
+    enum entry Ringtone // io.github.compose.jindong.core.executor/HapticUsage.Ringtone|null[0]
+    enum entry Touch // io.github.compose.jindong.core.executor/HapticUsage.Touch|null[0]
+
+    final val entries // io.github.compose.jindong.core.executor/HapticUsage.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.compose.jindong.core.executor/HapticUsage> // io.github.compose.jindong.core.executor/HapticUsage.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.compose.jindong.core.executor/HapticUsage // io.github.compose.jindong.core.executor/HapticUsage.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.compose.jindong.core.executor/HapticUsage> // io.github.compose.jindong.core.executor/HapticUsage.values|values#static(){}[0]
+}
+
 final enum class io.github.compose.jindong.core.model/HapticEventType : kotlin/Enum<io.github.compose.jindong.core.model/HapticEventType> { // io.github.compose.jindong.core.model/HapticEventType|null[0]
     enum entry CONTINUOUS // io.github.compose.jindong.core.model/HapticEventType.CONTINUOUS|null[0]
     enum entry TRANSIENT // io.github.compose.jindong.core.model/HapticEventType.TRANSIENT|null[0]
@@ -357,7 +371,23 @@ final object io.github.compose.jindong.core/HapticManager { // io.github.compose
     final fun executeAsync(io.github.compose.jindong.core.model/HapticPattern): io.github.compose.jindong.core.executor/HapticHandle // io.github.compose.jindong.core/HapticManager.executeAsync|executeAsync(io.github.compose.jindong.core.model.HapticPattern){}[0]
     final fun initialize(kotlin/Any? = ...) // io.github.compose.jindong.core/HapticManager.initialize|initialize(kotlin.Any?){}[0]
     final fun release() // io.github.compose.jindong.core/HapticManager.release|release(){}[0]
+    final fun setUsage(io.github.compose.jindong.core.executor/HapticUsage) // io.github.compose.jindong.core/HapticManager.setUsage|setUsage(io.github.compose.jindong.core.executor.HapticUsage){}[0]
     final suspend fun execute(io.github.compose.jindong.core.model/HapticPattern) // io.github.compose.jindong.core/HapticManager.execute|execute(io.github.compose.jindong.core.model.HapticPattern){}[0]
+}
+
+final object io.github.compose.jindong.core/HapticPresets { // io.github.compose.jindong.core/HapticPresets|null[0]
+    final val Error // io.github.compose.jindong.core/HapticPresets.Error|{}Error[0]
+        final fun <get-Error>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Error.<get-Error>|<get-Error>(){}[0]
+    final val HeavyImpact // io.github.compose.jindong.core/HapticPresets.HeavyImpact|{}HeavyImpact[0]
+        final fun <get-HeavyImpact>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.HeavyImpact.<get-HeavyImpact>|<get-HeavyImpact>(){}[0]
+    final val LightImpact // io.github.compose.jindong.core/HapticPresets.LightImpact|{}LightImpact[0]
+        final fun <get-LightImpact>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.LightImpact.<get-LightImpact>|<get-LightImpact>(){}[0]
+    final val Selection // io.github.compose.jindong.core/HapticPresets.Selection|{}Selection[0]
+        final fun <get-Selection>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Selection.<get-Selection>|<get-Selection>(){}[0]
+    final val Success // io.github.compose.jindong.core/HapticPresets.Success|{}Success[0]
+        final fun <get-Success>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Success.<get-Success>|<get-Success>(){}[0]
+    final val Warning // io.github.compose.jindong.core/HapticPresets.Warning|{}Warning[0]
+        final fun <get-Warning>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Warning.<get-Warning>|<get-Warning>(){}[0]
 }
 
 final val io.github.compose.jindong.core/ms // io.github.compose.jindong.core/ms|@kotlin.Int{}ms[0]
@@ -376,6 +406,6 @@ final fun (kotlin.time/Duration).io.github.compose.jindong.core/toHapticMillisec
 final fun io.github.compose.jindong.core.dsl/buildHapticPattern(kotlin/Function1<io.github.compose.jindong.core.dsl/HapticPatternScope, kotlin/Unit>): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core.dsl/buildHapticPattern|buildHapticPattern(kotlin.Function1<io.github.compose.jindong.core.dsl.HapticPatternScope,kotlin.Unit>){}[0]
 final fun io.github.compose.jindong.core.dsl/hapticCurve(kotlin/Function1<io.github.compose.jindong.core.dsl/HapticCurveScope, kotlin/Unit>): io.github.compose.jindong.core.model/HapticCurve // io.github.compose.jindong.core.dsl/hapticCurve|hapticCurve(kotlin.Function1<io.github.compose.jindong.core.dsl.HapticCurveScope,kotlin.Unit>){}[0]
 final fun io.github.compose.jindong.core.dsl/validateIndexedRepeatCount(kotlin/Int) // io.github.compose.jindong.core.dsl/validateIndexedRepeatCount|validateIndexedRepeatCount(kotlin.Int){}[0]
-final fun io.github.compose.jindong.core.executor/createHapticExecutor(kotlin/Any? = ...): io.github.compose.jindong.core.executor/HapticExecutor // io.github.compose.jindong.core.executor/createHapticExecutor|createHapticExecutor(kotlin.Any?){}[0]
+final fun io.github.compose.jindong.core.executor/createHapticExecutor(kotlin/Any? = ..., io.github.compose.jindong.core.executor/HapticUsage = ...): io.github.compose.jindong.core.executor/HapticExecutor // io.github.compose.jindong.core.executor/createHapticExecutor|createHapticExecutor(kotlin.Any?;io.github.compose.jindong.core.executor.HapticUsage){}[0]
 final suspend fun (io.github.compose.jindong.core.model/HapticPattern).io.github.compose.jindong.core/play() // io.github.compose.jindong.core/play|play@io.github.compose.jindong.core.model.HapticPattern(){}[0]
 final suspend fun io.github.compose.jindong.core/playHaptic(kotlin/Function1<io.github.compose.jindong.core.dsl/HapticPatternScope, kotlin/Unit>) // io.github.compose.jindong.core/playHaptic|playHaptic(kotlin.Function1<io.github.compose.jindong.core.dsl.HapticPatternScope,kotlin.Unit>){}[0]

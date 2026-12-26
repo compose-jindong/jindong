@@ -55,6 +55,11 @@ public class SettingsHapticExecutor(
       muted.forEach { it.mute() }
     }
 
+  /** Applies from the next playback, on platforms that distinguish usages. */
+  internal fun setUsage(usage: HapticUsage) {
+    (delegate as? UsageAwareExecutor)?.usage = usage
+  }
+
   override fun diagnose(pattern: HapticPattern): HapticPlaybackDiagnostics = diagnose(pattern, settings)
 
   /** Diagnoses [pattern] as if [settings] were already applied. */

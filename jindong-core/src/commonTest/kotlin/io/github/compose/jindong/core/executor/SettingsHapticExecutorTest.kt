@@ -205,6 +205,14 @@ class SettingsHapticExecutorTest :
       handle.failure shouldBe failure
     }
 
+    test("a usage change reaches the wrapped executor") {
+      val delegate = object : UsageAwareExecutor, HapticExecutor by MotorHapticExecutor() {
+        override var usage = HapticUsage.Touch
+      }
+      SettingsHapticExecutor(delegate).setUsage(HapticUsage.Alarm)
+      delegate.usage shouldBe HapticUsage.Alarm
+    }
+
     test("the scale must be a number in 0..1") {
       listOf(-0.01f, 1.01f, Float.NaN, Float.POSITIVE_INFINITY).forEach { scale ->
         shouldThrow<IllegalArgumentException> { HapticSettings(intensityScale = scale) }

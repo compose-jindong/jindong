@@ -21,6 +21,7 @@ import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
 import io.github.compose.jindong.core.executor.HapticPlaybackDiagnostics
 import io.github.compose.jindong.core.executor.HapticSettings
+import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.executor.SettingsHapticExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
@@ -94,6 +95,7 @@ object HapticManager {
   private var executor: SettingsHapticExecutor? = null
   private var settings = HapticSettings()
   private var currentHandle: HapticHandle? = null
+  private var playbackUsage: HapticUsage = HapticUsage.Touch
 
   /**
    * Initializes the HapticManager with the given context.
@@ -108,8 +110,21 @@ object HapticManager {
   fun initialize(context: Any? = null) {
     withStateLockBlocking {
       if (executor == null) {
-        executor = SettingsHapticExecutor(createHapticExecutor(context), settings)
+        executor = SettingsHapticExecutor(createHapticExecutor(context, playbackUsage), settings)
       }
+    }
+  }
+
+  /**
+   * Sets what the haptics are for on Android. The default is [HapticUsage.Touch].
+   *
+   * You can call this before or after the first haptic. It applies to haptics that start later, does
+   * not interrupt one in progress, and stays set after [release]. It has no effect on iOS.
+   */
+  fun setUsage(usage: HapticUsage) {
+    withStateLockBlocking {
+      playbackUsage = usage
+      executor?.setUsage(usage)
     }
   }
 
@@ -283,7 +298,7 @@ object HapticManager {
 
     // Try to get platform context automatically
     val context = getPlatformContext()
-    val newExecutor = SettingsHapticExecutor(createHapticExecutor(context), settings)
+    val newExecutor = SettingsHapticExecutor(createHapticExecutor(context, playbackUsage), settings)
     executor = newExecutor
     return newExecutor
   }
