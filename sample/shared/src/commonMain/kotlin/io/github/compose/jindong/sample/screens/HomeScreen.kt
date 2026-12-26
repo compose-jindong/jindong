@@ -16,213 +16,205 @@
 package io.github.compose.jindong.sample.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.compose.jindong.HapticCapabilities
 import io.github.compose.jindong.HapticPlatform
+import io.github.compose.jindong.core.ExperimentalJindongApi
+import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.rememberHapticCapabilities
-import io.github.compose.jindong.sample.components.CapabilityBadge
+import io.github.compose.jindong.rememberHapticPlayer
+import io.github.compose.jindong.sample.components.IconAction
 import io.github.compose.jindong.sample.components.JindongIcons
-import io.github.compose.jindong.sample.components.MonoLabel
-import io.github.compose.jindong.sample.components.ScreenDescription
-import io.github.compose.jindong.sample.components.SectionCard
-import io.github.compose.jindong.sample.components.VGap
+import io.github.compose.jindong.sample.components.MiniTrace
+import io.github.compose.jindong.sample.components.RealtimePlate
+import io.github.compose.jindong.sample.components.SandFigure
+import io.github.compose.jindong.sample.components.plateModes
 import io.github.compose.jindong.sample.nav.Screen
-import io.github.compose.jindong.sample.theme.Dimens
+import io.github.compose.jindong.sample.nav.ScreenGroup
 import io.github.compose.jindong.sample.theme.JindongTheme
 
-/**
- * Home / Device Capability hub (handoff 00). Reads live [rememberHapticCapabilities] into three
- * badges, then lists the feature modules. When the device lacks amplitude control on Android,
- * modules 02 and 05 carry a warn caption because their intensity steps will feel identical.
- */
+/** A plate to play with, the settings for the whole app, and the list of modules. */
 @Composable
 fun HomeScreen(
-  onModuleClick: (Screen) -> Unit,
+  isDark: Boolean,
+  onToggleTheme: () -> Unit,
+  onOpen: (Screen) -> Unit,
   hapticSettings: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val colors = JindongTheme.colors
-  val caps = rememberHapticCapabilities()
-  val isAndroid = caps.platform == HapticPlatform.Android
-  val amplitudeFlat = isAndroid && !caps.hasAmplitudeControl
-
-  Column(modifier = modifier.fillMaxWidth()) {
-    ScreenDescription(
-      buildAnnotatedString {
-        append("A verification harness for the Jindong haptic library. Each module isolates one ")
-        append("variable so you can ")
-        withStyle(SpanStyle(color = colors.text, fontWeight = FontWeight.SemiBold)) {
-          append("see vibration")
-        }
-        append(" on the timeline.")
-      },
-    )
-
-    VGap(18.dp)
-
-    SectionCard(radius = Dimens.radiusBigCard, padding = 0.dp) {
-      MonoLabel(
-        text = "DEVICE CAPABILITY",
-        modifier = Modifier.padding(start = 15.dp, top = 12.dp, end = 15.dp, bottom = 9.dp),
-      )
-      CapabilityRow(
-        key = "Haptics supported",
-        value = if (caps.isSupported) "Yes" else "No",
-        dotColor = if (caps.isSupported) colors.ok else colors.warn,
-      )
-      CapabilityRow(
-        key = "Amplitude control",
-        value =
-        when {
-          caps.platform == HapticPlatform.Ios -> "Continuous"
-          caps.hasAmplitudeControl -> "Yes"
-          else -> "No"
-        },
-        dotColor =
-        if (caps.platform == HapticPlatform.Ios || caps.hasAmplitudeControl) {
-          colors.ok
-        } else {
-          colors.warn
-        },
-      )
-      CapabilityRow(
-        key = "Platform",
-        value = if (isAndroid) "Android" else "iOS",
-        dotColor = colors.text3,
-      )
-    }
-
-    VGap(14.dp)
-
-    hapticSettings()
-
-    VGap(20.dp)
-
-    MonoLabel(text = "MODULES", modifier = Modifier.padding(bottom = 4.dp))
-
-    Screen.modules.forEach { module ->
-      val warnCaption =
-        if (amplitudeFlat && (module == Screen.Intensity || module == Screen.RepeatIdx)) {
-          "On this device, intensity levels feel identical"
-        } else {
-          null
-        }
-      ModuleRow(
-        screen = module,
-        warnCaption = warnCaption,
-        onClick = { onModuleClick(module) },
-      )
-    }
-  }
-}
-
-/** Single capability badge row with a top [divider] hairline and 11/15 padding. */
-@Composable
-private fun CapabilityRow(
-  key: String,
-  value: String,
-  dotColor: androidx.compose.ui.graphics.Color,
-) {
-  val colors = JindongTheme.colors
-  val strokePx = with(LocalDensity.current) { Dimens.stroke.toPx() }
-  Box(
-    modifier =
-    Modifier
-      .fillMaxWidth()
-      .drawBehind {
-        drawLine(
-          color = colors.divider,
-          start = Offset(0f, strokePx / 2f),
-          end = Offset(size.width, strokePx / 2f),
-          strokeWidth = strokePx,
-        )
-      }
-      .padding(horizontal = 15.dp, vertical = 11.dp),
+  BoxWithConstraints(
+    modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
   ) {
-    CapabilityBadge(key = key, value = value, dotColor = dotColor)
+    if (maxWidth > maxHeight) {
+      Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().padding(bottom = 16.dp)) {
+          TopBar(isDark, onToggleTheme)
+          Plate(Modifier.fillMaxWidth().weight(1f))
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
+          Modules(onOpen, hapticSettings)
+        }
+      }
+    } else {
+      Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        TopBar(isDark, onToggleTheme)
+        Plate(Modifier.fillMaxWidth().aspectRatio(1.12f))
+        Text(
+          "Press the plate and drag. Up is stronger, right is sharper. The sand settles where the plate stands still.",
+          style = JindongTheme.typography.body,
+          color = JindongTheme.colors.inkSoft,
+          modifier = Modifier.padding(top = 14.dp, bottom = 22.dp),
+        )
+        Modules(onOpen, hapticSettings)
+      }
+    }
   }
 }
 
-/** Tappable module row: mono number, title + subtitle stack, trailing chevron, divider underline. */
 @Composable
-private fun ModuleRow(
-  screen: Screen,
-  warnCaption: String?,
-  onClick: () -> Unit,
-) {
+private fun TopBar(isDark: Boolean, onToggleTheme: () -> Unit) {
+  Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    Text(
+      Screen.Home.title,
+      style = JindongTheme.typography.wordmark,
+      color = JindongTheme.colors.ink,
+      modifier = Modifier.weight(1f).semantics { heading() },
+    )
+    IconAction(
+      icon = if (isDark) JindongIcons.Sun else JindongIcons.Moon,
+      description = if (isDark) "Use light theme" else "Use dark theme",
+      onClick = onToggleTheme,
+    )
+  }
+}
+
+@OptIn(ExperimentalJindongApi::class)
+@Composable
+private fun Plate(modifier: Modifier) {
+  RealtimePlate(rememberHapticPlayer(), modifier)
+}
+
+@Composable
+private fun ColumnScope.Modules(onOpen: (Screen) -> Unit, hapticSettings: @Composable () -> Unit) {
   val colors = JindongTheme.colors
-  val strokePx = with(LocalDensity.current) { Dimens.stroke.toPx() }
+  val capabilities = rememberHapticCapabilities()
+  hapticSettings()
+  Text(
+    describe(capabilities),
+    style = JindongTheme.typography.caption,
+    color = if (capabilities.isSupported) colors.inkSoft else colors.alert,
+    modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+  )
+  ScreenGroup.entries.forEach { group ->
+    Text(
+      group.title,
+      style = JindongTheme.typography.title,
+      color = colors.ink,
+      modifier = Modifier.padding(top = 22.dp, bottom = 4.dp).semantics { heading() },
+    )
+    group.screens.forEachIndexed { index, screen ->
+      if (index > 0) HorizontalDivider(color = colors.line)
+      ModuleRow(screen, warning = warningFor(screen, capabilities), onClick = { onOpen(screen) })
+    }
+  }
+  Spacer(Modifier.navigationBarsPadding().height(24.dp))
+}
+
+@Composable
+private fun ModuleRow(screen: Screen, warning: String?, onClick: () -> Unit) {
+  val colors = JindongTheme.colors
   Row(
-    modifier =
     Modifier
       .fillMaxWidth()
-      .clip(RoundedCornerShape(Dimens.radiusSmall))
-      .clickable(onClick = onClick)
-      .drawBehind {
-        drawLine(
-          color = colors.divider,
-          start = Offset(0f, size.height - strokePx / 2f),
-          end = Offset(size.width, size.height - strokePx / 2f),
-          strokeWidth = strokePx,
-        )
-      }
-      .padding(vertical = 14.dp, horizontal = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(Dimens.rowGapLarge),
+      .heightIn(min = 76.dp)
+      .clip(RoundedCornerShape(12.dp))
+      .clickable(role = Role.Button, onClick = onClick)
+      .padding(vertical = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(
-      text = pad2(screen.index),
-      style = JindongTheme.typography.chipLabel.copy(fontWeight = FontWeight.Normal),
-      color = colors.text3,
-      modifier = Modifier.widthIn(min = 18.dp),
-    )
-    Column(modifier = Modifier.weight(1f)) {
-      Text(text = screen.title, style = JindongTheme.typography.cardTitle, color = colors.text)
-      Text(
-        text = screen.subtitle,
-        style = JindongTheme.typography.bodySmall,
-        color = colors.text3,
-        modifier = Modifier.padding(top = 1.dp),
-      )
-      if (warnCaption != null) {
-        Text(
-          text = warnCaption,
-          style = JindongTheme.typography.chipLabel.copy(fontWeight = FontWeight.Normal),
-          color = colors.warn,
-          modifier = Modifier.padding(top = 3.dp),
-        )
-      }
+    Column(Modifier.weight(1f)) {
+      Text(screen.title, style = JindongTheme.typography.heading, color = colors.ink)
+      Text(screen.summary, style = JindongTheme.typography.caption, color = colors.inkSoft)
+      if (warning != null) Text(warning, style = JindongTheme.typography.caption, color = colors.alert)
     }
-    Icon(
-      imageVector = JindongIcons.ChevronRight,
-      contentDescription = null,
-      tint = colors.border2,
-      modifier = Modifier.size(16.dp),
-    )
+    Preview(screen)
   }
 }
 
-private fun pad2(value: Int): String = if (value < 10) "0$value" else value.toString()
+/** A picture of what the module plays. */
+@Composable
+private fun Preview(screen: Screen) {
+  val colors = JindongTheme.colors
+  if (screen == Screen.Realtime) {
+    SandFigure(
+      plateModes.first(),
+      colors.sand,
+      Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(colors.dish).padding(3.dp),
+      grains = 260,
+    )
+  } else {
+    val pattern = remember(screen) { previewPattern(screen) }
+    MiniTrace(pattern, maxOf(400L, pattern.durationMs), Modifier.width(96.dp).height(44.dp))
+  }
+}
+
+private fun previewPattern(screen: Screen): HapticPattern = when (screen) {
+  Screen.Intensity -> staircasePattern()
+  Screen.Preset -> celebrationFeedback
+  Screen.Timing -> timingPattern(defaultRhythm)
+  Screen.Repeat -> repeatPattern(4)
+  Screen.RepeatIndex -> repeatIndexPattern(5, RampDirection.Out)
+  Screen.Algebra -> algebraBasePattern()
+  Screen.Reactive -> reactiveCountPattern(3)
+  Screen.Animation -> springPreviewPattern
+  else -> singlePattern(durationMs = 200, intensity = 0.8f, startMs = 100)
+}
+
+private fun describe(capabilities: HapticCapabilities): String = when {
+  !capabilities.isSupported -> "This device cannot vibrate. You can still see every pattern."
+  capabilities.platform == HapticPlatform.Ios -> "This device plays every strength and sharpness."
+  capabilities.hasAmplitudeControl -> "This device plays every strength."
+  else -> "This device vibrates at one strength only."
+}
+
+private fun warningFor(screen: Screen, capabilities: HapticCapabilities): String? {
+  val hasOneStrength = capabilities.platform == HapticPlatform.Android && !capabilities.hasAmplitudeControl
+  val needsStrength = screen == Screen.Intensity || screen == Screen.RepeatIndex
+  return if (hasOneStrength && needsStrength) "All strengths feel the same on this device" else null
+}
