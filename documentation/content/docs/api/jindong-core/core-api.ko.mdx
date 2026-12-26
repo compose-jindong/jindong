@@ -103,7 +103,7 @@ val sameEventsWithMoreSilence = tick.copy(durationMs = 150L)
 끝에 무진동 구간이 있는 타임라인을 만들 때는 `HapticPattern(events, durationMs = ...)`로 길이를 넘기세요.
 
 길이 입력은 유한하고 음수가 아니어야 합니다. 가장 가까운 밀리초로 반올림하며, 0.5밀리초는 올립니다.
-공통 변환 함수 `Duration.toHapticMilliseconds()`가 이 규칙을 적용합니다. 진동은 최소 1ms여야 하고, 0 delay는 허용합니다.
+진동은 최소 1ms여야 하고, 0 delay는 허용합니다.
 소스와 ABI 변경은 [2.0으로 마이그레이션](/docs/guide/migration-2)을 참고하세요.
 
 ## 패턴 실행하기

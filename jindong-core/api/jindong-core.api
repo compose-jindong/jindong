@@ -1,7 +1,6 @@
 public final class io/github/compose/jindong/core/DurationExtensionsKt {
 	public static final fun getMs (I)J
 	public static final fun getMs (J)J
-	public static final fun toHapticMilliseconds-LRDsOJo (J)J
 }
 
 public abstract interface annotation class io/github/compose/jindong/core/ExperimentalJindongApi : java/lang/annotation/Annotation {
@@ -73,73 +72,6 @@ public final class io/github/compose/jindong/core/dsl/HapticPatternScope {
 
 public final class io/github/compose/jindong/core/dsl/HapticPatternScopeKt {
 	public static final fun buildHapticPattern (Lkotlin/jvm/functions/Function1;)Lio/github/compose/jindong/core/model/HapticPattern;
-	public static final fun validateIndexedRepeatCount (I)V
-}
-
-public final class io/github/compose/jindong/core/element/DelayElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> (J)V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public final fun getDurationMs ()J
-	public fun totalDurationMs (J)J
-}
-
-public abstract interface class io/github/compose/jindong/core/element/HapticElement {
-	public abstract fun collectEvents (J)Ljava/util/List;
-	public abstract fun getChildren ()Ljava/util/List;
-	public abstract fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/ParallelElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> ()V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/PatternElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> (Lio/github/compose/jindong/core/model/HapticPattern;)V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public final fun getPattern ()Lio/github/compose/jindong/core/model/HapticPattern;
-	public fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/RepeatElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> (I)V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public final fun getCount ()I
-	public fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/RepeatForeverElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> ()V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/SequenceElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> ()V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public fun totalDurationMs (J)J
-}
-
-public final class io/github/compose/jindong/core/element/ToHapticPatternKt {
-	public static final fun toHapticPattern (Lio/github/compose/jindong/core/element/SequenceElement;)Lio/github/compose/jindong/core/model/HapticPattern;
-}
-
-public final class io/github/compose/jindong/core/element/VibrationElement : io/github/compose/jindong/core/element/HapticElement {
-	public fun <init> (JLio/github/compose/jindong/core/model/HapticIntensity;Lio/github/compose/jindong/core/model/IosHapticParameters;)V
-	public synthetic fun <init> (JLio/github/compose/jindong/core/model/HapticIntensity;Lio/github/compose/jindong/core/model/IosHapticParameters;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun collectEvents (J)Ljava/util/List;
-	public fun getChildren ()Ljava/util/List;
-	public final fun getDurationMs ()J
-	public final fun getIntensity ()Lio/github/compose/jindong/core/model/HapticIntensity;
-	public final fun getIosParameters ()Lio/github/compose/jindong/core/model/IosHapticParameters;
-	public fun totalDurationMs (J)J
 }
 
 public final class io/github/compose/jindong/core/executor/HapticDeviceCapabilities {

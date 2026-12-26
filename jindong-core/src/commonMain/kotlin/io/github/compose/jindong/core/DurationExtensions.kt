@@ -51,6 +51,7 @@ val Long.ms: Duration
  * Converts a finite non-negative duration to the nearest millisecond, rounding half up.
  * A vibration must additionally have a positive result; an explicit zero delay is allowed.
  */
+@InternalJindongApi
 public fun Duration.toHapticMilliseconds(): Long {
   require(isFinite() && this >= Duration.ZERO) { "duration must be finite and non-negative, was $this" }
   val whole = inWholeMilliseconds
