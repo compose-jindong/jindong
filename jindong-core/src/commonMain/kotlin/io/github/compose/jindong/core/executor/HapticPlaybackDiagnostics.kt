@@ -36,7 +36,7 @@ public data class HapticDeviceCapabilities(
  * Describes a planned playback without starting the motor.
  *
  * [logicalDurationMs] is the authored timeline; [estimatedNativeDurationMs] includes any native
- * pulse or compatibility tail. Neither duration is a measurement of physical actuator completion.
+ * pulse or compatibility tail. For an endless pattern both cover one pass. Neither duration is a measurement of physical actuator completion.
  * [approximations] reports changes such as lost sharpness or curve sampling. Native startup errors
  * are thrown by execution, rather than reported as successful playback here.
  */

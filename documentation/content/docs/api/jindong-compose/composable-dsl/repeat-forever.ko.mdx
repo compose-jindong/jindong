@@ -1,0 +1,96 @@
+---
+title: RepeatForever
+description: 재생을 멈출 때까지 내용을 반복하는 DSL 함수
+---
+
+# RepeatForever
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong.dsl`
+</Callout>
+
+재생을 멈출 때까지 content 블록을 반복합니다. 전화 수신 화면이나 녹음 중 표시에 사용하세요.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun JindongScope.RepeatForever(
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+## 사용법
+
+```kotlin
+if (ringing) {
+    Jindong(Unit, playOnInitialComposition = true) {
+        RepeatForever {
+            Haptic(400.ms)
+            Delay(600.ms)
+        }
+    }
+}
+```
+
+다음 경우에 진동이 멈춥니다.
+
+- `Jindong`이 컴포지션에서 사라질 때. 위 예제에서는 `ringing`이 `false`가 되면 멈춥니다.
+- `Jindong`의 키가 바뀔 때. 이때는 패턴을 처음부터 다시 재생합니다.
+- 같은 `JindongProvider` 안에서 다른 재생이 시작될 때.
+- `JindongProvider`가 컴포지션에서 사라질 때.
+
+타이머가 아니라 플랫폼이 직접 반복하므로 반복 간격이 밀리지 않습니다. 블록 끝의 `Delay`도 한 바퀴에 포함됩니다.
+
+### 도입부
+
+`RepeatForever` 앞에 있는 내용은 한 번만 재생합니다.
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Haptic(100.ms, HapticIntensity.STRONG)  // 한 번만 재생
+    Delay(200.ms)
+    RepeatForever {
+        Haptic(400.ms)
+        Delay(600.ms)
+    }
+}
+```
+
+## 규칙
+
+`RepeatForever`는 패턴 최상위의 마지막 항목이어야 합니다. 규칙을 어기면 패턴을 컴파일할 때 `IllegalArgumentException`이 발생합니다.
+
+| 허용하지 않는 경우 | 해결 방법 |
+|---|---|
+| `RepeatForever` 뒤에 내용이 있음 | `RepeatForever` 앞으로 옮기거나, 반복을 멈춘 뒤에 재생하세요 |
+| `Repeat`, `RepeatWithIndex`, `Parallel`, 다른 `RepeatForever` 안에 있음 | 최상위로 옮기세요 |
+| `Sequence` 안에 있음(마지막 항목이어도 안 됨) | `Sequence`를 없애세요. 최상위는 이미 순서대로 재생됩니다 |
+| `Transient`만 있는 경우처럼 내용의 길이가 0임 | 반복 사이에 `Delay`를 넣으세요 |
+| `RepeatForever` 바로 앞에 `Transient`가 있음 | `Transient` 뒤에 1ms 이상의 `Delay`를 넣으세요 |
+
+`Transient`는 길이가 없습니다. 그래서 반복 바로 앞에 두면 반복이 시작되는 시각과 겹쳐, 반복에 속한 이벤트와 구분할 수 없습니다. 반복 안에서는 어디에 두어도 됩니다.
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Transient()
+    Delay(1.ms)
+    RepeatForever {
+        Delay(500.ms)
+        Transient()
+    }
+}
+```
+
+끝없이 반복하는 패턴을 담은 `Clip`에도 같은 규칙이 적용됩니다.
+
+## 참고
+
+- 앱을 포그라운드에 두세요. Android는 백그라운드 앱의 진동을 보장하지 않고, iOS는 앱이 일시 중단되면 햅틱 엔진을 멈춥니다. 중단된 반복은 저절로 다시 시작되지 않습니다. 다시 재생하려면 키를 바꾸세요.
+- Android에서는 끝없이 반복하는 패턴을 항상 파형으로 재생합니다. [Android 재생](/docs/guide/android-playback)을 참고하세요.
+
+## 함께 보기
+
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [Core API](/docs/api/jindong-core/core-api)

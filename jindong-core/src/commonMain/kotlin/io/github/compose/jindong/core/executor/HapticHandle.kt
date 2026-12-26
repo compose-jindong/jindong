@@ -36,6 +36,7 @@ interface HapticHandle {
    * waits for every advanced player to finish, including the hardware-defined transient pulse.
    * On iOS this is also `true` while the haptic engine starts, before the vibration begins.
    * Both platforms preserve trailing logical silence. Native scheduling may introduce jitter.
+   * An endless pattern stays active until it is stopped or fails.
    * [cancel] flips this to `false` immediately; an empty or unsupported pattern ends immediately.
    */
   val isActive: Boolean

@@ -45,7 +45,9 @@ import io.github.compose.jindong.core.model.HapticPattern
  * Jindong(pattern) { Clip(pattern) }
  * ```
  *
- * [HapticPattern] compares events and logical duration, so trailing silence is part of the key.
+ * An endless [pattern] is allowed only as the last item at the top level.
+ *
+ * [HapticPattern] compares events, logical duration, and loop start, so trailing silence is part of the key.
  *
  * @param pattern The prebuilt pattern to place on the timeline
  */

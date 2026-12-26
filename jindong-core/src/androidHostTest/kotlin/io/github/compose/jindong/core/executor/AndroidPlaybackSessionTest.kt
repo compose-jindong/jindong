@@ -49,6 +49,10 @@ class AndroidPlaybackSessionTest {
   private lateinit var context: Context
   private lateinit var vibrator: ShadowVibrator
   private val pattern = buildHapticPattern { haptic(1000.ms) }
+  private val ringing = buildHapticPattern {
+    haptic(100.ms)
+    repeatForever { haptic(300.ms) }
+  }
 
   @Before
   fun setup() {
@@ -166,6 +170,38 @@ class AndroidPlaybackSessionTest {
     vibrator.setHasVibrator(false)
     val executor = DefaultAndroidHapticExecutor(context)
     executor.executeAsync(pattern).isActive shouldBe false
+    vibrator.isVibrating shouldBe false
+  }
+
+  @Test
+  fun `an endless pattern repeats natively and every stop path turns the vibrator off`() {
+    val stopActions = listOf<(DefaultAndroidHapticExecutor, HapticHandle) -> Unit>(
+      { _, handle -> handle.cancel() },
+      { executor, _ -> executor.release() },
+      { executor, _ -> executor.executeAsync(HapticPattern.Empty) },
+    )
+    for (stop in stopActions) {
+      val executor = DefaultAndroidHapticExecutor(context)
+      val handle = executor.executeAsync(ringing)
+      vibrator.repeat shouldBe 2
+      vibrator.pattern shouldBe longArrayOf(99, 1, 300)
+      handle.isActive shouldBe true
+      stop(executor, handle)
+      handle.isActive shouldBe false
+      vibrator.isVibrating shouldBe false
+    }
+  }
+
+  @Test
+  @OptIn(ExperimentalCoroutinesApi::class)
+  fun `execute keeps an endless pattern running until its coroutine is cancelled`() = runTest {
+    val executor = DefaultAndroidHapticExecutor(context, testTimeSource)
+    val job = launch(start = CoroutineStart.UNDISPATCHED) { executor.execute(ringing) }
+    testScheduler.advanceTimeBy(3_600_000)
+    job.isActive shouldBe true
+    vibrator.isVibrating shouldBe true
+    job.cancel()
+    job.join()
     vibrator.isVibrating shouldBe false
   }
 }

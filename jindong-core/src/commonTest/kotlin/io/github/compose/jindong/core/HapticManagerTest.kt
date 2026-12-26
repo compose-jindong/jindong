@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -394,6 +395,58 @@ class HapticManagerTest :
       shouldThrow<IllegalStateException> { HapticManager.cancel() } shouldBe handle.cleanupFailure
       HapticManager.executeAsync(HapticPattern.Empty).isActive shouldBe true
       handle.cancellations shouldBe 1
+    }
+
+    test("a later execute takes over an endless one instead of waiting for it") {
+      runTest {
+        val executor = FakeHapticExecutor(playbackDuration = Duration.INFINITE, timeSource = testTimeSource)
+        HapticManager.initializeExecutor(executor)
+        val endless = buildHapticPattern { repeatForever { haptic(100.ms) } }
+        val first = launch { HapticManager.execute(endless) }
+        advanceTimeBy(60_000)
+        first.isActive shouldBe true
+        val second = launch { HapticManager.execute(buildHapticPattern { haptic(100.ms) }) }
+        advanceTimeBy(100)
+        executor.asyncExecutedPatterns shouldHaveSize 2
+        first.isCompleted shouldBe true
+        executor.issuedHandles[0].cancelled shouldBe true
+        executor.issuedHandles[1].cancelled shouldBe false
+        second.cancel()
+        second.join()
+      }
+    }
+
+    test("every way of stopping ends an endless execute") {
+      val endless = buildHapticPattern { repeatForever { haptic(100.ms) } }
+      val stopActions = listOf<() -> Unit>(
+        { HapticManager.cancel() },
+        { HapticManager.release() },
+        { HapticManager.executeAsync(endless) },
+      )
+      for (stop in stopActions) {
+        runTest {
+          val executor = FakeHapticExecutor(playbackDuration = Duration.INFINITE, timeSource = testTimeSource)
+          HapticManager.initializeExecutor(executor)
+          val job = launch { HapticManager.execute(endless) }
+          advanceTimeBy(1_000)
+          stop()
+          executor.issuedHandles[0].cancelled shouldBe true
+          job.join()
+          HapticManager.release()
+        }
+      }
+    }
+
+    test("cancelling the caller stops an endless execute") {
+      runTest {
+        val executor = FakeHapticExecutor(playbackDuration = Duration.INFINITE, timeSource = testTimeSource)
+        HapticManager.initializeExecutor(executor)
+        val job = launch { HapticManager.execute(buildHapticPattern { repeatForever { haptic(100.ms) } }) }
+        advanceTimeBy(1_000)
+        job.cancel()
+        job.join()
+        executor.issuedHandles.single().cancelled shouldBe true
+      }
     }
   })
 

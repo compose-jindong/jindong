@@ -76,7 +76,7 @@ internal class DefaultAndroidHapticExecutor(
   override fun executeAsync(pattern: HapticPattern): PlaybackSessions.Session = sessions.start {
     val plan = planAndroidPlayback(pattern, capabilities)
     val effect = when (plan.diagnostics.backend) {
-      HapticPlaybackBackend.SILENT -> return@start NativePlayback(pattern.durationMs)
+      HapticPlaybackBackend.SILENT -> return@start NativePlayback(pattern.durationMs.takeUnless { pattern.isEndless })
 
       HapticPlaybackBackend.UNSUPPORTED -> return@start null
 
@@ -92,7 +92,7 @@ internal class DefaultAndroidHapticExecutor(
 
       HapticPlaybackBackend.ANDROID_WAVEFORM -> {
         val waveform = checkNotNull(plan.waveform)
-        VibrationEffect.createWaveform(waveform.timings, waveform.amplitudes, -1)
+        VibrationEffect.createWaveform(waveform.timings, waveform.amplitudes, waveform.repeatIndex)
       }
 
       else -> error("Unexpected Android playback backend: ${plan.diagnostics.backend}")
@@ -112,7 +112,7 @@ internal class DefaultAndroidHapticExecutor(
       }
       return@start failedPlayback(failure)
     }
-    NativePlayback(maxOf(pattern.durationMs, plan.diagnostics.estimatedNativeDurationMs)) {
+    NativePlayback(if (pattern.isEndless) null else maxOf(pattern.durationMs, plan.diagnostics.estimatedNativeDurationMs)) {
       synchronized(vibratorLock) {
         if (lastPlayed === effect) {
           lastPlayed = null

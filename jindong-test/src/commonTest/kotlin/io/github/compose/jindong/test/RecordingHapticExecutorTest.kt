@@ -60,6 +60,24 @@ class RecordingHapticExecutorTest {
   }
 
   @Test
+  fun anEndlessPatternPlaysUntilItIsStopped() = runTest {
+    val endless = buildHapticPattern { repeatForever { include(success) } }
+    listOf(true, false).forEach { finishesImmediately ->
+      val haptics = RecordingHapticExecutor(finishesImmediately = finishesImmediately, timeSource = testTimeSource)
+      val handle = haptics.executeAsync(endless)
+      advanceTimeBy(100_000)
+      assertTrue(handle.isActive)
+      handle.cancel()
+      val job = launch { haptics.execute(endless) }
+      advanceTimeBy(100_000)
+      assertTrue(job.isActive)
+      job.cancel()
+      job.join()
+      assertEquals(listOf(endless, endless), haptics.cancelledPatterns)
+    }
+  }
+
+  @Test
   fun recordsCoroutineCancellation() = runTest {
     val haptics = RecordingHapticExecutor(finishesImmediately = false)
     val job = launch { haptics.execute(success) }

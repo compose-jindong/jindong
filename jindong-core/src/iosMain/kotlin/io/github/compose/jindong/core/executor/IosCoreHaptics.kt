@@ -106,6 +106,11 @@ private class CoreHapticsEngine(private val native: CHHapticEngine) : IosHapticE
       }
       throw failure
     }
+    plan.loopMs?.let { loopMs ->
+      player.loopEnabled = true
+      // Without an explicit end the loop stops at the last event and drops trailing silence.
+      player.loopEnd = loopMs / 1000.0
+    }
     CoreHapticsPlayer(player)
   }
 

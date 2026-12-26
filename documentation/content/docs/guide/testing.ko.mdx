@@ -78,7 +78,7 @@ setContent {
 
 ## 테스트 시계 따라가기
 
-기본 설정에서는 재생이 바로 끝나므로 취소되는 패턴도 없습니다. 타이밍이나 취소를 테스트하려면 `finishesImmediately = false`로 설정하세요. 그러면 `execute`가 `runComposeUiTest`와 `runTest`의 테스트 시계를 기준으로 패턴의 논리 길이만큼 기다립니다.
+기본 설정에서는 재생이 바로 끝나므로 취소되는 패턴도 없습니다. 끝없는 패턴만 멈출 때까지 재생됩니다. 타이밍이나 취소를 테스트하려면 `finishesImmediately = false`로 설정하세요. 그러면 `execute`가 `runComposeUiTest`와 `runTest`의 테스트 시계를 기준으로 패턴의 논리 길이만큼 기다립니다.
 
 ```kotlin
 @Test

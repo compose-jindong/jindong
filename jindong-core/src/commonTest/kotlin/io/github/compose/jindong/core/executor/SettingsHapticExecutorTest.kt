@@ -31,11 +31,13 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
+import kotlin.time.Duration.Companion.days
 import kotlin.time.TestTimeSource
 
 private val pulse = buildHapticPattern {
@@ -206,6 +208,28 @@ class SettingsHapticExecutorTest :
       val handle = executor.executeAsync(pulse)
       executor.settings = disabled
       handle.failure shouldBe failure
+    }
+
+    test("a muted endless pattern stays active until it is stopped") {
+      runTest {
+        val endless = buildHapticPattern { repeatForever { include(pulse) } }
+        val motor = MotorHapticExecutor(testTimeSource)
+        val executor = SettingsHapticExecutor(motor, disabled, testTimeSource)
+
+        val handle = executor.executeAsync(endless)
+        val execution = launch { executor.execute(endless) }
+        advanceTimeBy(1.days)
+        execution.isCompleted shouldBe false
+        handle.cancel()
+        execution.cancelAndJoin()
+
+        val second = executor.executeAsync(endless)
+        advanceTimeBy(1.days)
+        second.isActive shouldBe true
+        second.cancel()
+        second.isActive shouldBe false
+        motor.played.shouldBeEmpty()
+      }
     }
 
     test("a realtime player follows the settings") {

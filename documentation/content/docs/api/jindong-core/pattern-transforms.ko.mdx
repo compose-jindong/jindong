@@ -89,6 +89,12 @@ val spaced = buildHapticPattern {
 
 `reversed()`를 쓰면 이 간격이 패턴의 앞으로 옮겨집니다.
 
+## 끝없이 반복하는 패턴
+
+`scaleIntensity`와 `timeStretch`는 `repeatForever` 패턴의 반복을 유지합니다. `intro then endless`처럼 앞에 다른 패턴을 붙일 수도 있으며, 앞의 패턴은 한 번만 재생됩니다.
+
+`reversed`와 `repeated`, 그리고 끝없이 반복하는 패턴 뒤에 붙이는 `then`은 패턴의 끝이 있어야 하므로 `IllegalArgumentException`이 발생합니다. 한 번 재생할 분량만 변환하려면 먼저 `copy(loopStartMs = null)`로 반복을 없애세요.
+
 ## 변환한 패턴 재생하기
 
 Core API에서는 결과에 `play()`를 호출합니다. Compose에서는 `Clip`으로 배치하고, 패턴의 모양을 정하는 값을 키로 넘깁니다.

@@ -20,6 +20,7 @@ import org.junit.Test
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 class PlaybackSessionsConcurrencyTest {
@@ -97,5 +98,33 @@ class PlaybackSessionsConcurrencyTest {
     completion.finished.isCompleted shouldBe true
     next.isActive shouldBe true
     sessions.release { }
+  }
+
+  @Test
+  fun `cancel and release racing with an endless start always stop it`() {
+    for (stopAll in listOf<(PlaybackSessions) -> Unit>({ it.cancel() }, { sessions -> sessions.release { } })) {
+      val sessions = PlaybackSessions()
+      val starting = CountDownLatch(1)
+      val allowStart = CountDownLatch(1)
+      val vibrating = AtomicBoolean(false)
+      val starter = thread {
+        sessions.start {
+          starting.countDown()
+          check(allowStart.await(5, TimeUnit.SECONDS))
+          vibrating.set(true)
+          NativePlayback(null) { vibrating.set(false) }
+        }
+      }
+      check(starting.await(5, TimeUnit.SECONDS))
+      val stopper = thread { stopAll(sessions) }
+      val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+      while (stopper.state != Thread.State.WAITING && System.nanoTime() < deadline) Thread.sleep(1)
+      stopper.state shouldBe Thread.State.WAITING
+      allowStart.countDown()
+      starter.join(5_000)
+      stopper.join(5_000)
+      stopper.isAlive shouldBe false
+      vibrating.get() shouldBe false
+    }
   }
 }

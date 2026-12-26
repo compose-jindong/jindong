@@ -22,8 +22,11 @@ import io.github.compose.jindong.core.element.HapticElement
 import io.github.compose.jindong.core.element.ParallelElement
 import io.github.compose.jindong.core.element.PatternElement
 import io.github.compose.jindong.core.element.RepeatElement
+import io.github.compose.jindong.core.element.RepeatForeverElement
 import io.github.compose.jindong.core.element.SequenceElement
 import io.github.compose.jindong.core.element.VibrationElement
+import io.github.compose.jindong.core.element.isEndless
+import io.github.compose.jindong.core.element.toHapticPattern
 import io.github.compose.jindong.core.model.HapticCurve
 import io.github.compose.jindong.core.model.HapticEventType
 import io.github.compose.jindong.core.model.HapticIntensity
@@ -177,9 +180,43 @@ class HapticPatternScope internal constructor() {
    */
   fun repeatWithIndex(count: Int, block: HapticPatternScope.(index: Int) -> Unit) {
     validateIndexedRepeatCount(count)
+    val firstChild = rootElement.children.size
     for (i in 0 until count) {
       block(i)
     }
+    // Iterations expand in place, so the finished tree no longer shows that this content was nested.
+    require(rootElement.children.drop(firstChild).none { it.isEndless }) {
+      "repeatForever or an endless clip must be the last item at the top level of a pattern, not inside repeatWithIndex"
+    }
+  }
+
+  /**
+   * Repeats the given block until playback is stopped.
+   *
+   * It must be the last item at the top level of the pattern, and the block must have a duration above
+   * zero. Content before it plays once as an intro. The platform repeats the block, so laps do not drift
+   * with coroutine timing.
+   *
+   * Example:
+   * ```kotlin
+   * val ringing = buildHapticPattern {
+   *     repeatForever {
+   *         haptic(400.ms)
+   *         delay(600.ms)
+   *     }
+   * }
+   * val handle = ringing.playAsync()
+   * handle.cancel()
+   * ```
+   *
+   * @param block Block that forms one lap
+   */
+  fun repeatForever(block: HapticPatternScope.() -> Unit) {
+    val innerScope = HapticPatternScope()
+    innerScope.block()
+    val element = RepeatForeverElement()
+    element.children.addAll(innerScope.rootElement.children)
+    rootElement.children.add(element)
   }
 
   /**
@@ -221,7 +258,8 @@ class HapticPatternScope internal constructor() {
   /**
    * Includes an existing [HapticPattern] at the current position.
    *
-   * This enables pattern composition and reuse.
+   * This enables pattern composition and reuse. An endless pattern is allowed only as the last item
+   * at the top level.
    *
    * Example:
    * ```kotlin
@@ -261,10 +299,7 @@ class HapticPatternScope internal constructor() {
    */
   fun clip(pattern: HapticPattern) = include(pattern)
 
-  internal fun build(): HapticPattern {
-    val events = rootElement.collectEvents(startTimeMs = 0L)
-    return HapticPattern(events = events, durationMs = rootElement.totalDurationMs(0L))
-  }
+  internal fun build(): HapticPattern = rootElement.toHapticPattern()
 }
 
 /**

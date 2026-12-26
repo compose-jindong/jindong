@@ -78,7 +78,7 @@ Patterns that you play with `HapticManager`, `play()`, or `playAsync()` do not p
 
 ## Follow the Test Clock
 
-By default, playback finishes at once and nothing is ever cancelled. To test timing or cancellation, set `finishesImmediately = false`. `execute` then waits for the pattern's logical duration on the test clock, both in `runComposeUiTest` and in `runTest`:
+By default, playback finishes at once and nothing is ever cancelled. Only an endless pattern plays until it is stopped. To test timing or cancellation, set `finishesImmediately = false`. `execute` then waits for the pattern's logical duration on the test clock, both in `runComposeUiTest` and in `runTest`:
 
 ```kotlin
 @Test

@@ -15,17 +15,20 @@
  */
 package io.github.compose.jindong.core.model
 
-/** Reflects events across [HapticPattern.durationMs], exchanging leading and trailing silence. */
-public fun HapticPattern.reversed(): HapticPattern = copy(
-  events = events.map { event ->
-    fun reverse(curve: HapticCurve?): HapticCurve? = curve?.let {
-      HapticCurve(it.points.asReversed().map { point -> point.copy(timeMs = event.durationMs - point.timeMs) })
-    }
-    event.copy(
-      startTimeMs = durationMs - checkedTimeAdd(event.startTimeMs, event.durationMs, "reversed event"),
-      eventType = event.eventType,
-      intensityCurve = reverse(event.intensityCurve),
-      sharpnessCurve = reverse(event.sharpnessCurve),
-    )
-  },
-)
+/** Reflects events across [HapticPattern.durationMs], exchanging leading and trailing silence. Rejects an endless pattern. */
+public fun HapticPattern.reversed(): HapticPattern {
+  requireFinite(this, "reversed")
+  return copy(
+    events = events.map { event ->
+      fun reverse(curve: HapticCurve?): HapticCurve? = curve?.let {
+        HapticCurve(it.points.asReversed().map { point -> point.copy(timeMs = event.durationMs - point.timeMs) })
+      }
+      event.copy(
+        startTimeMs = durationMs - checkedTimeAdd(event.startTimeMs, event.durationMs, "reversed event"),
+        eventType = event.eventType,
+        intensityCurve = reverse(event.intensityCurve),
+        sharpnessCurve = reverse(event.sharpnessCurve),
+      )
+    },
+  )
+}

@@ -17,6 +17,7 @@ package io.github.compose.jindong.core.executor
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.selects.select
@@ -88,7 +89,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   }
 
   inner class Session internal constructor(playback: NativePlayback?) : HapticHandle {
-    private var durationMs = playback?.durationMs ?: 0L
+    private var durationMs: Long? = if (playback == null) 0L else playback.durationMs
     private var completion = playback?.completion
     private var stop = playback?.stop
     private var pendingBegin = playback?.begin
@@ -114,7 +115,7 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
       pendingBegin = null
       try {
         val native = if (failure == null) begin() else failedPlayback(failure)
-        durationMs = native?.durationMs ?: 0L
+        durationMs = if (native == null) 0L else native.durationMs
         completion = native?.completion
         stop = native?.stop
       } finally {
@@ -163,10 +164,12 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
         val completion = completion
         val durationMs = durationMs
         if (completion == null) {
-          if (isActive) withTimeoutOrNull(durationMs) { finished.await() }
+          if (isActive) {
+            if (durationMs == null) finished.await() else withTimeoutOrNull(durationMs) { finished.await() }
+          }
         } else {
           coroutineScope {
-            val logicalEnd = async { delay(durationMs) }
+            val logicalEnd = async { if (durationMs == null) awaitCancellation() else delay(durationMs) }
             try {
               select<Unit> {
                 finished.onAwait { }
@@ -198,8 +201,9 @@ internal class PlaybackSessions(private val timeSource: TimeSource = TimeSource.
   }
 }
 
+/** A started playback. A null [durationMs] stays active until it is stopped or fails. */
 internal class NativePlayback(
-  val durationMs: Long,
+  val durationMs: Long?,
   val completion: NativePlaybackCompletion? = null,
   val begin: (() -> NativePlayback?)? = null,
   val stop: (() -> Unit)? = null,

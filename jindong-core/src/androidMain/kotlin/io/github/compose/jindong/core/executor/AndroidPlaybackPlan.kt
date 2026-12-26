@@ -21,6 +21,7 @@ import io.github.compose.jindong.core.model.HapticEventType
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.github.compose.jindong.core.model.checkedTimeAdd
+import io.github.compose.jindong.core.model.checkedTimeMultiply
 import kotlin.math.abs
 
 internal data class AndroidEnvelopeLimits(
@@ -57,13 +58,14 @@ internal data class AndroidPlaybackPlan(
   val waveform: AndroidWaveform? = null,
 )
 
-internal data class AndroidWaveform(val timings: LongArray, val amplitudes: IntArray) {
+/** [repeatIndex] is the segment that starts each lap, or -1 to play once. */
+internal data class AndroidWaveform(val timings: LongArray, val amplitudes: IntArray, val repeatIndex: Int = -1) {
   val durationMs: Long = timings.fold(0L) { total, timing -> checkedTimeAdd(total, timing, "native waveform duration") }
 
   override fun equals(other: Any?): Boolean = other is AndroidWaveform &&
-    timings.contentEquals(other.timings) && amplitudes.contentEquals(other.amplitudes)
+    timings.contentEquals(other.timings) && amplitudes.contentEquals(other.amplitudes) && repeatIndex == other.repeatIndex
 
-  override fun hashCode(): Int = 31 * timings.contentHashCode() + amplitudes.contentHashCode()
+  override fun hashCode(): Int = 31 * (31 * timings.contentHashCode() + amplitudes.contentHashCode()) + repeatIndex
 }
 
 /** Selects one native effect for the whole timeline, with no platform calls or coroutine timers. */
@@ -100,7 +102,12 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
     if (hasCurves) approximations += "Overlapping curve crossings use a millisecond grid (at most 1 ms timing error)."
   }
 
-  if (capabilities.apiLevel >= 36 && capabilities.supportsEnvelopeEffects) {
+  if (pattern.isEndless) {
+    approximations += "Endless playback always uses a repeating waveform, not envelope or primitive effects."
+    approximations += "Durations describe one pass: the intro and one lap. Playback continues until it is stopped."
+  }
+
+  if (!pattern.isEndless && capabilities.apiLevel >= 36 && capabilities.supportsEnvelopeEffects) {
     val envelope = try {
       envelopePoints(pattern, capabilities.envelopeLimits, approximations)
     } catch (limit: HapticPlanningLimitException) {
@@ -116,7 +123,7 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
     approximations += "Envelope start/end, device point/time, or planning limits require fallback; no logical time was added."
   }
 
-  if (capabilities.apiLevel >= 31 && audible.all { it.eventType == HapticEventType.TRANSIENT }) {
+  if (!pattern.isEndless && capabilities.apiLevel >= 31 && audible.all { it.eventType == HapticEventType.TRANSIENT }) {
     val primitives = primitiveSteps(audible, capabilities.primitiveDurationsMs)
     if (primitives != null) {
       val last = audible.maxBy { it.startTimeMs }
@@ -128,18 +135,31 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
     approximations += "Primitive support, duration, or spacing constraints require waveform fallback; requested onsets are preserved."
   }
 
-  val pulseEvents = waveformEvents(pattern.events)
+  val pulseEvents = waveformEvents(pattern.loopStartMs?.let { pattern.eventsOverThreeLaps(it) } ?: pattern.events)
   if (hasTransients && hasOverlap(pulseEvents.filter { it.isAudible() }) && !hasOverlap(audible)) {
     approximations += "Transient waveform pulse widths overlap other events; maximum intensity composes their output."
   }
-  val serial = mergeToSerial(pulseEvents)
+  val serial = mergeToSerial(pulseEvents).let { if (pattern.isEndless) it.coveringLastLap(pattern) else it }
   val segments = if (capabilities.device.supportsAmplitudeControl && !hasCurves) insertFallRamps(serial) else serial
   if (segments != serial) approximations += "Legacy fall-ramp compatibility borrows up to 8 ms from following gaps."
   if (hasTransients) approximations += "Transients use waveform pulses of at most 10 ms, shortened at the next transient onset."
   approximations += "Waveform playback drops sharpness."
   if (!capabilities.device.supportsAmplitudeControl) approximations += "No amplitude control: every positive intensity is approximated as ON at full amplitude."
-  val waveform = sampledWaveform(segments, capabilities.device.supportsAmplitudeControl, approximations)
+  val loopStart = pattern.loopStartMs
+  val lapStarts = if (loopStart == null) emptyList() else List(3) { loopStart + it * (pattern.durationMs - loopStart) }
+  val waveform = sampledWaveform(segments.splitAt(lapStarts), capabilities.device.supportsAmplitudeControl, approximations, lapStarts)
   if (waveform == null) return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.SILENT))
+  if (loopStart != null) {
+    var looped = waveform.loopedAt(loopStart, pattern.durationMs - loopStart)
+    if (capabilities.apiLevel < 29 && looped.neverTurnsOffAfterIntro()) {
+      looped = looped.withOffBeforeLoop()
+      approximations += "The last 1 ms before the loop is silent once, because Android 9 and older cannot stop a waveform that enters a loop with no silence."
+    }
+    if (looped.timings.size > MAX_ANDROID_WAVEFORM_SEGMENTS) {
+      throw HapticPlanningLimitException("Android waveform exceeds $MAX_ANDROID_WAVEFORM_SEGMENTS Binder transport segments")
+    }
+    return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.ANDROID_WAVEFORM, pattern.durationMs, approximations), waveform = looped)
+  }
   val timings = waveform.timings.toMutableList()
   val amplitudes = waveform.amplitudes.toMutableList()
   // Keep the existing single-step recognition primer, but never re-energize a curve's zero ending.
@@ -273,7 +293,71 @@ private fun waveformEvents(events: List<ScheduledHapticEvent>): List<ScheduledHa
   }
 }
 
-private fun sampledWaveform(segments: List<HapticSegment>, amplitudeControl: Boolean, approximations: MutableList<String>): AndroidWaveform? {
+/**
+ * Unrolls the loop so that pulses and fall ramps crossing a lap boundary render as they do in steady state.
+ * The second lap has real neighbors on both sides; the third only supplies its right one.
+ */
+private fun HapticPattern.eventsOverThreeLaps(loopStartMs: Long): List<ScheduledHapticEvent> {
+  val lapMs = durationMs - loopStartMs
+  checkedTimeAdd(durationMs, checkedTimeMultiply(lapMs, 2, "unrolled laps"), "unrolled laps")
+  val lap = events.filter { it.startTimeMs >= loopStartMs }
+  return events + (1..2).flatMap { index -> lap.map { it.copy(startTimeMs = it.startTimeMs + index * lapMs) } }
+}
+
+/** Trailing silence is part of a lap, so it must exist as a gap that fall ramps and later laps can see. */
+private fun List<HapticSegment>.coveringLastLap(pattern: HapticPattern): List<HapticSegment> {
+  val end = pattern.durationMs + 2L * (pattern.durationMs - checkNotNull(pattern.loopStartMs))
+  val covered = last().let { it.startTimeMs + it.durationMs }
+  return if (covered < end) this + HapticSegment(covered, end - covered, 0f, 0.5f, isGap = true) else this
+}
+
+private fun List<HapticSegment>.splitAt(times: List<Long>): List<HapticSegment> = times.fold(this) { segments, time ->
+  segments.flatMap { segment ->
+    val offset = time - segment.startTimeMs
+    // Events never cross a lap boundary, so only constant pulses, ramps, and gaps are cut here.
+    if (offset <= 0L || offset >= segment.durationMs) {
+      listOf(segment)
+    } else {
+      listOf(segment.copy(durationMs = offset), segment.copy(startTimeMs = time, durationMs = segment.durationMs - offset))
+    }
+  }
+}
+
+/**
+ * Before API 29 the vibrator service measures the current ON run by following the loop until it is back
+ * at the segment it started from. A run that starts before the loop never gets back there, so the service
+ * spins while holding the lock that cancel() needs.
+ */
+private fun AndroidWaveform.neverTurnsOffAfterIntro(): Boolean = repeatIndex > 0 && amplitudes.drop(repeatIndex - 1).none { it == 0 }
+
+private fun AndroidWaveform.withOffBeforeLoop(): AndroidWaveform {
+  val last = repeatIndex - 1
+  if (timings[last] == 1L) return copy(amplitudes = amplitudes.copyOf().also { it[last] = 0 })
+  val newTimings = timings.toMutableList().also {
+    it[last] -= 1L
+    it.add(repeatIndex, 1L)
+  }
+  val newAmplitudes = amplitudes.toMutableList().also { it.add(repeatIndex, 0) }
+  return AndroidWaveform(newTimings.toLongArray(), newAmplitudes.toIntArray(), repeatIndex + 1)
+}
+
+/** Cuts a waveform of three laps into the intro and one repeating lap. */
+private fun AndroidWaveform.loopedAt(loopStartMs: Long, lapMs: Long): AndroidWaveform {
+  val ends = timings.runningFold(0L) { end, timing -> end + timing }
+  val (first, second, third) = List(3) { ends.indexOf(loopStartMs + it * lapMs) }
+  fun lap(from: Int, to: Int) = timings.slice(from until to) to amplitudes.slice(from until to)
+  // A pulse or ramp from the previous lap can make the first lap differ. It then plays once, before the loop.
+  val repeatIndex = if (lap(first, second) == lap(second, third)) first else second
+  val end = if (repeatIndex == first) second else third
+  return AndroidWaveform(timings.copyOf(end), amplitudes.copyOf(end), repeatIndex)
+}
+
+private fun sampledWaveform(
+  segments: List<HapticSegment>,
+  amplitudeControl: Boolean,
+  approximations: MutableList<String>,
+  keptBoundaries: List<Long>,
+): AndroidWaveform? {
   require(segments.size <= 200_000) { "Android waveform exceeds 200000 timeline segments" }
   val timings = mutableListOf<Long>()
   val amplitudes = mutableListOf<Int>()
@@ -298,7 +382,8 @@ private fun sampledWaveform(segments: List<HapticSegment>, amplitudeControl: Boo
         else -> (intensity * 255).toInt().coerceIn(1, 255)
       }
       // Android stores each waveform duration in an Int, even though createWaveform takes Longs.
-      if (amplitudes.lastOrNull() == amplitude && timings.last() <= Int.MAX_VALUE.toLong() - (end - start)) {
+      val keepBoundary = sample == 0 && segment.startTimeMs in keptBoundaries
+      if (!keepBoundary && amplitudes.lastOrNull() == amplitude && timings.last() <= Int.MAX_VALUE.toLong() - (end - start)) {
         timings[timings.lastIndex] += end - start
       } else {
         timings += end - start

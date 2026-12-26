@@ -42,9 +42,9 @@ import kotlin.time.TimeSource
  * @param isSupported Whether the fake device has haptics. If false, playback finishes at once, but
  *   the requested patterns are still recorded
  * @param hasAmplitudeControl Whether the fake device renders intermediate intensities
- * @param finishesImmediately If true, playback finishes at once and is never cancelled. If false, it
+ * @param finishesImmediately If true, a finite playback finishes at once and is never cancelled. If false, it
  *   takes [HapticPattern.durationMs]. [execute] waits with a coroutine delay, so it follows the test
- *   clock of `runTest` or `runComposeUiTest`
+ *   clock of `runTest` or `runComposeUiTest`. An endless pattern always plays until it is stopped
  * @param timeSource Clock for the handles of [executeAsync] when [finishesImmediately] is false. In
  *   `runTest`, pass `testTimeSource`
  */
@@ -95,7 +95,12 @@ public class RecordingHapticExecutor(
     timer.cancel()
   }
 
-  private fun HapticPattern.playbackDuration(): Duration = if (takesTime) durationMs.milliseconds else Duration.ZERO
+  private fun HapticPattern.playbackDuration(): Duration = when {
+    !isSupported -> Duration.ZERO
+    isEndless -> Duration.INFINITE
+    takesTime -> durationMs.milliseconds
+    else -> Duration.ZERO
+  }
 
   private fun start(playback: Playback): Playback {
     current.getAndUpdate { playback }?.cancel()

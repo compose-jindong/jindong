@@ -23,6 +23,18 @@ internal fun List<ScheduledHapticEvent>.eventSpanMs(): Long {
   return maxOfOrNull { event -> checkedTimeAdd(event.startTimeMs, event.durationMs, "event end") } ?: 0L
 }
 
+internal fun requireFinite(pattern: HapticPattern, operation: String) {
+  require(!pattern.isEndless) { "$operation needs a pattern that ends, but this pattern repeats forever" }
+}
+
+/** A transient has no length, so one on the boundary is indistinguishable from the loop's first event. */
+internal fun requireIntroEndsBeforeLoop(intro: List<ScheduledHapticEvent>, loopStartMs: Long) {
+  require(intro.none { it.eventType == HapticEventType.TRANSIENT && it.startTimeMs >= loopStartMs }) {
+    "A transient cannot sit exactly where the endless loop starts, because the loop would replay it. " +
+      "Add a delay of at least 1 ms between the transient and the loop"
+  }
+}
+
 internal fun checkedTimeAdd(left: Long, right: Long, location: String): Long {
   require(left >= 0L && right >= 0L && left <= Long.MAX_VALUE - right) {
     "$location: non-negative millisecond sum overflows or has negative input ($left + $right)"

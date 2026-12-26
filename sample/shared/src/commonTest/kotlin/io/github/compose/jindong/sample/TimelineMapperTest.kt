@@ -24,6 +24,7 @@ import io.github.compose.jindong.sample.components.TimelineBar
 import io.github.compose.jindong.sample.components.TimelineMapper
 import io.github.compose.jindong.sample.screens.celebrationFeedback
 import io.github.compose.jindong.sample.screens.correctFeedback
+import io.github.compose.jindong.sample.screens.ringingPattern
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,6 +45,12 @@ class TimelineMapperTest {
     assertEquals(rise.endHeightFraction, fall.heightFraction)
     assertEquals(0f, fall.endHeightFraction)
     assertEquals(1f, fall.leftFraction + fall.widthFraction, 0.00001f)
+  }
+
+  @Test
+  fun endlessPatternFillsTheWindowWithLaps() {
+    val bars = TimelineMapper.toBars(ringingPattern, 3000L) { Color.Red }
+    assertEquals(listOf(0f, 0.1f, 1300f / 3000f, 2300f / 3000f), bars.map { it.leftFraction })
   }
 
   @Test

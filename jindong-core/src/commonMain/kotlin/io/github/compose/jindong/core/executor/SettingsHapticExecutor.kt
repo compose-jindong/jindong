@@ -21,6 +21,7 @@ import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -34,7 +35,7 @@ import kotlin.time.TimeSource
  * Applies [settings] to every playback of [delegate], which it owns and never recreates.
  *
  * Disabling mutes: it stops the motor, but every playback, running or new, still ends at its
- * pattern's logical duration. While disabled, patterns do not reach [delegate].
+ * pattern's logical duration, and an endless one stays active until it is stopped. While disabled, patterns do not reach [delegate].
  */
 @InternalJindongApi
 public class SettingsHapticExecutor(
@@ -85,7 +86,7 @@ public class SettingsHapticExecutor(
     val playback = begin(pattern)
     try {
       coroutineScope {
-        val logicalEnd = launch(start = CoroutineStart.UNDISPATCHED) { delay(pattern.durationMs) }
+        val logicalEnd = launch(start = CoroutineStart.UNDISPATCHED) { if (pattern.isEndless) awaitCancellation() else delay(pattern.durationMs) }
         val native = playback.audiblePattern?.let { audible ->
           async(start = CoroutineStart.UNDISPATCHED) { delegate.execute(audible) }
         }
@@ -145,7 +146,7 @@ public class SettingsHapticExecutor(
       replaced = playbacks.filter { it.muted.isCompleted }
       playbacks.removeAll { it.muted.isCompleted || !it.isActive }
       val audible = if (currentSettings.isEnabled) currentSettings.scale(pattern) else null
-      Playback(pattern.durationMs, audible).also { playbacks += it }
+      Playback(pattern.durationMs.takeUnless { pattern.isEndless }, audible).also { playbacks += it }
     }
     // Completing resumes unconfined waiters inline, so do it outside the lock.
     replaced.forEach { it.ended.complete(Unit) }
@@ -187,7 +188,7 @@ public class SettingsHapticExecutor(
     private fun scaled(intensity: Float) = intensity.coerceIn(0f, 1f) * scale
   }
 
-  private inner class Playback(durationMs: Long, val audiblePattern: HapticPattern?) : HapticHandle {
+  private inner class Playback(durationMs: Long?, val audiblePattern: HapticPattern?) : HapticHandle {
     private val timeline = HandleExpiry(durationMs, timeSource)
     private var native: HapticHandle? = null
     private var stopFailure: Throwable? = null

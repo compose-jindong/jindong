@@ -61,6 +61,7 @@ data class TimelineBar(
  * - `widthFraction = max(0.006, dur / window)` (instantaneous impacts remain visible)
  * - `heightFraction = intensity * 0.98`; zero intensity remains zero.
  * - Intensity curves produce one trapezoid per control-point interval.
+ * - An endless pattern repeats its lap until the window is full.
  */
 object TimelineMapper {
   fun toBars(
@@ -70,7 +71,7 @@ object TimelineMapper {
   ): List<TimelineBar> {
     if (windowMs <= 0L) return emptyList()
     val window = windowMs.toFloat()
-    return pattern.events.flatMap { event ->
+    return pattern.eventsWithin(windowMs).flatMap { event ->
       val tone = color(event)
       fun bar(start: Long, duration: Long, intensity: Float, endIntensity: Float = intensity): TimelineBar = TimelineBar(
         leftFraction = (start / window).coerceIn(0f, 1f),
@@ -84,6 +85,16 @@ object TimelineMapper {
       } ?: listOf(bar(event.startTimeMs, event.durationMs, event.intensity.value))
     }
   }
+}
+
+private fun HapticPattern.eventsWithin(windowMs: Long): List<ScheduledHapticEvent> {
+  val loopStart = loopStartMs ?: return events
+  val lapMs = durationMs - loopStart
+  val lap = events.filter { it.startTimeMs >= loopStart }
+  val laterLaps = (1..(windowMs - loopStart) / lapMs).flatMap { index ->
+    lap.map { it.copy(startTimeMs = it.startTimeMs + index * lapMs) }
+  }
+  return events + laterLaps.filter { it.startTimeMs < windowMs }
 }
 
 /**

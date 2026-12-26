@@ -29,14 +29,14 @@ import kotlin.time.TimeSource
  * Silent sessions use the logical duration on both platforms.
  *
  * @param totalDurationMs Expected playback length. A non-positive value means nothing is playing, so
- *   the handle is expired from the start (an empty pattern is never active).
+ *   the handle is expired from the start (an empty pattern is never active). Null never expires.
  * @param timeSource Monotonic clock; injectable so tests can advance time deterministically.
  */
 internal class HandleExpiry(
-  totalDurationMs: Long,
+  totalDurationMs: Long?,
   timeSource: TimeSource = TimeSource.Monotonic,
 ) {
-  private val totalDuration: Duration = totalDurationMs.coerceAtLeast(0L).milliseconds
+  private val totalDuration: Duration = totalDurationMs?.coerceAtLeast(0L)?.milliseconds ?: Duration.INFINITE
   private val start: TimeMark = timeSource.markNow()
 
   /** True once the estimated playback window has elapsed (best-effort; ±OS scheduling jitter). */
