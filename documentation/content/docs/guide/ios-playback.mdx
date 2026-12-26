@@ -9,7 +9,9 @@ A supplied curve replaces the corresponding constant value. Intensity curves use
 
 Players are constructed before a common engine start time is chosen. They start 10ms ahead on that clock; diagnostics report the scheduling lead. Continuous events longer than 30 seconds are split without shifting the authored timeline. Diagnostics report possible boundary retriggering.
 
-A session stays active until every native player completes and the logical timeline, including trailing silence, ends. A final transient is allowed to finish even when its logical duration is zero. Natural completion detaches callbacks. Cancellation, replacement, engine reset, and release stop all owned players; old callbacks cannot affect a replacement session. Interrupted UI feedback is not replayed automatically.
+A pattern with `RepeatForever` uses separate players for the intro and the loop, scheduled on the same clock. Every looping player has the same loop length, which includes trailing silence. The session stays active until it is stopped. If a looping player cannot be stopped, Jindong stops the engine.
+
+Any other session stays active until every native player completes and the logical timeline, including trailing silence, ends. A final transient is allowed to finish even when its logical duration is zero. Natural completion detaches callbacks. Cancellation, replacement, engine reset, and release stop all owned players; old callbacks cannot affect a replacement session. Interrupted UI feedback is not replayed automatically.
 
 ```kotlin
 val diagnostics = rememberHapticPlaybackDiagnostics(pattern)

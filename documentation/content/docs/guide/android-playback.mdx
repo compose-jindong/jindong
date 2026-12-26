@@ -72,6 +72,14 @@ The fall ramp borrows time from a following gap. It never borrows from an explic
 The existing single-event recognition primer and trailing OFF segment add up to three milliseconds of native playback.
 A curve that ends at zero receives no recognition primer. All-zero patterns receive no compatibility pulses.
 
+## Endless playback
+
+A pattern with `RepeatForever` always uses `ANDROID_WAVEFORM` with a native repeat index, even when the device supports envelopes or primitives. Diagnostics report this choice.
+The primer and the trailing OFF segment are left out, so each lap has exactly its authored length. A pulse or fall ramp that crosses the end of a lap continues into the next one.
+On Android 9 and older, if the intro leads into a loop with no silence, the last millisecond of the intro is silent. This happens once, not in every lap.
+
+Reported durations cover the intro and one lap. The playback handle stays active until it is stopped.
+
 ## Diagnostics and completion
 
 Call `executor.diagnose(pattern)` to inspect the selected backend without starting vibration.

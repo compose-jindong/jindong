@@ -258,6 +258,29 @@ repeatWithIndex(5) { index ->
 }
 ```
 
+### repeatForever
+
+멈출 때까지 블록을 반복합니다. 앞에 있는 내용은 한 번만 재생합니다.
+
+```kotlin
+val ringing = buildHapticPattern {
+    haptic(100.ms)  // 한 번만 재생
+    delay(200.ms)
+    repeatForever {
+        haptic(400.ms)
+        delay(600.ms)
+    }
+}
+val handle = ringing.playAsync()
+handle.cancel()
+```
+
+`play()`는 코루틴이 취소되거나, `HapticManager.cancel()`이 호출되거나, 다른 재생이 시작될 때까지 일시 중단됩니다.
+이 패턴의 `HapticPattern.isEndless`는 `true`입니다. `loopStartMs`는 반복이 시작되는 시각이고, `durationMs`는 도입부와 반복 한 번을 더한 길이입니다.
+
+`repeatForever`는 최상위의 마지막 항목이어야 하므로 `sequence` 안에 둘 수 없습니다. 바로 앞에 `transient`가 있으면 그 사이에 1ms 이상의 `delay`를 넣어야 합니다.
+전체 규칙은 [RepeatForever](/docs/api/jindong-compose/composable-dsl/repeat-forever#규칙)를 참고하세요.
+
 ### sequence
 
 요소를 묶습니다(선택 사항이며 코드 정리용).

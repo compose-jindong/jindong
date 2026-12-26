@@ -1,0 +1,96 @@
+---
+title: RepeatForever
+description: DSL function that repeats content until playback stops
+---
+
+# RepeatForever
+
+<Callout type="info">
+**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong.dsl`
+</Callout>
+
+Repeats the content block until playback stops. Use it for an incoming call or a recording indicator.
+
+## Signature
+
+```kotlin
+@Composable
+fun JindongScope.RepeatForever(
+    content: @Composable JindongScope.() -> Unit
+)
+```
+
+## Usage
+
+```kotlin
+if (ringing) {
+    Jindong(Unit, playOnInitialComposition = true) {
+        RepeatForever {
+            Haptic(400.ms)
+            Delay(600.ms)
+        }
+    }
+}
+```
+
+The vibration stops when:
+
+- `Jindong` leaves the composition. In the example, this happens when `ringing` becomes `false`.
+- A key of `Jindong` changes. The pattern then starts again from the beginning.
+- Other playback in the same `JindongProvider` replaces it.
+- `JindongProvider` leaves the composition.
+
+The platform repeats the pattern without a timer, so the laps do not drift. One lap includes the `Delay` at its end.
+
+### Intro
+
+Content before `RepeatForever` plays once.
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Haptic(100.ms, HapticIntensity.STRONG)  // Plays once
+    Delay(200.ms)
+    RepeatForever {
+        Haptic(400.ms)
+        Delay(600.ms)
+    }
+}
+```
+
+## Rules
+
+`RepeatForever` must be the last item at the top level of the pattern. Breaking a rule throws `IllegalArgumentException` when the pattern is compiled.
+
+| Not allowed | What to do instead |
+|---|---|
+| Content after `RepeatForever` | Move it before `RepeatForever`, or play it after you stop the loop |
+| `RepeatForever` inside `Repeat`, `RepeatWithIndex`, `Parallel`, or another `RepeatForever` | Move it to the top level |
+| `RepeatForever` inside `Sequence`, even at the end | Remove the `Sequence`. The top level is already sequential |
+| Content with no duration, such as only a `Transient` | Add a `Delay` between laps |
+| A `Transient` directly before `RepeatForever` | Add a `Delay` of at least 1ms after the `Transient` |
+
+A `Transient` has no duration, so one directly before the loop would sit exactly where each lap starts and could not be told apart from the loop. A `Transient` inside the loop can be anywhere:
+
+```kotlin
+Jindong(Unit, playOnInitialComposition = true) {
+    Transient()
+    Delay(1.ms)
+    RepeatForever {
+        Delay(500.ms)
+        Transient()
+    }
+}
+```
+
+A `Clip` that contains an endless pattern follows the same rules.
+
+## Notes
+
+- Keep the app in the foreground. Android does not guarantee vibration for background apps, and iOS stops the haptic engine when the app is suspended. An interrupted loop does not start again by itself. Change a key to restart it.
+- Android always plays an endless pattern as a waveform. See [Android Playback](/docs/guide/android-playback).
+
+## See Also
+
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [Core API](/docs/api/jindong-core/core-api)

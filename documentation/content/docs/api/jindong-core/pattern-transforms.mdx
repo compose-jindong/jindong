@@ -89,6 +89,12 @@ val spaced = buildHapticPattern {
 
 `reversed()` moves the gap to the start of the pattern.
 
+## Endless patterns
+
+`scaleIntensity` and `timeStretch` keep the loop of a `repeatForever` pattern. `intro then endless` is also allowed, and the first pattern then plays once.
+
+`reversed`, `repeated`, and `then` after an endless pattern need an end, so they throw `IllegalArgumentException`. To transform a single pass, remove the loop first with `copy(loopStartMs = null)`.
+
 ## Playing a transformed pattern
 
 With the Core API, call `play()` on the result. In Compose, place it with `Clip` and pass the value that shapes it as a key:
