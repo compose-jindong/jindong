@@ -176,6 +176,21 @@ HapticManager.cancel()
 HapticManager.release()
 ```
 
+### Haptics Switch and Strength
+
+```kotlin
+HapticManager.isEnabled = settings.haptics
+HapticManager.intensityScale = settings.hapticStrength // 0f..1f
+```
+
+- Setting `isEnabled` to `false` stops the current playback. `execute` and `play()` still return after the pattern's logical duration, and a `HapticHandle` stays active until then or until you cancel it.
+- A new `intensityScale` applies from the next playback. It also scales intensity curves. `0` is silent, and values outside `0..1` or `NaN` throw `IllegalArgumentException`.
+- Changing a setting does not replay a pattern.
+- While `isEnabled` is `false`, `diagnose` reports the `SILENT` backend. `isSupported` still describes the device.
+- `release()` keeps both settings, but Jindong does not store them. Set them again when your app starts.
+
+These settings do not affect [`JindongProvider`](/docs/api/jindong-compose/jindong-provider#haptics-switch-and-strength), which has its own parameters.
+
 ### Platform Initialization
 
 #### Android
@@ -192,6 +207,22 @@ HapticManager.initialize(applicationContext)
 #### iOS
 
 No initialization required.
+
+### Haptic Usage (Android)
+
+`setUsage` tells Android what the haptics are for:
+
+```kotlin
+import io.github.compose.jindong.core.executor.HapticUsage
+
+HapticManager.setUsage(HapticUsage.Alarm)
+```
+
+You can call it at any time. It applies to haptics that start later and does not interrupt one in progress. It stays set after `release()`.
+The default is `HapticUsage.Touch`.
+An executor that you create yourself takes the usage as an argument: `createHapticExecutor(context, HapticUsage.Alarm)`.
+
+[JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) lists the options and their rules.
 
 ## DSL Reference
 

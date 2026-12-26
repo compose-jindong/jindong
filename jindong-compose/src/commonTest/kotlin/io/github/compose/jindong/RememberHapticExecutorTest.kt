@@ -19,22 +19,27 @@ package io.github.compose.jindong
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.executor.HapticExecutor
+import io.github.compose.jindong.core.model.scaleIntensity
+import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.executor.RecordingHapticExecutor
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.types.shouldBeSameInstanceAs
+import io.kotest.matchers.shouldBe
 
 class RememberHapticExecutorTest :
   FunSpec({
-    test("returns the executor of the provider") {
+    test("plays on the executor of the provider with its settings") {
       runComposeUiTest {
+        val pattern = buildHapticPattern { haptic(50.ms) }
         val provided = RecordingHapticExecutor()
         lateinit var remembered: HapticExecutor
         setContent {
-          ProvideHapticExecutor(provided) { remembered = rememberHapticExecutor() }
+          ProvideHapticExecutor(provided, intensityScale = 0.5f) { remembered = rememberHapticExecutor() }
         }
         waitForIdle()
-        remembered shouldBeSameInstanceAs provided
+        remembered.executeAsync(pattern)
+        provided.asyncPlaybacks.single().pattern shouldBe pattern.scaleIntensity(0.5f)
       }
     }
   })

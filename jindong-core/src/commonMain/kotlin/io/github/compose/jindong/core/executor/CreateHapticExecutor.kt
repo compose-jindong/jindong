@@ -26,7 +26,11 @@ package io.github.compose.jindong.core.executor
  * creation and lifecycle automatically.
  *
  * @param context Platform-specific context (Android: Context, iOS: null)
+ * @param usage What the haptics are for on Android. It has no effect on iOS.
  * @return A platform-specific HapticExecutor implementation
  * @throws IllegalArgumentException if required context is not provided on Android
  */
-public expect fun createHapticExecutor(context: Any? = null): HapticExecutor
+public expect fun createHapticExecutor(
+  context: Any? = null,
+  usage: HapticUsage = HapticUsage.Touch,
+): HapticExecutor

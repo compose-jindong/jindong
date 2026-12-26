@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.compose.jindong.HapticTicks
 import io.github.compose.jindong.Jindong
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
@@ -55,6 +56,7 @@ import io.github.compose.jindong.dsl.Repeat
 import io.github.compose.jindong.sample.components.HapticTimeline
 import io.github.compose.jindong.sample.components.LabeledSlider
 import io.github.compose.jindong.sample.components.ScreenDescription
+import io.github.compose.jindong.sample.components.SectionCard
 import io.github.compose.jindong.sample.components.TimelineMapper
 import io.github.compose.jindong.sample.components.VGap
 import io.github.compose.jindong.sample.components.formatFixed
@@ -99,6 +101,7 @@ fun ReactiveScreen(modifier: Modifier = Modifier) {
     ThresholdCard()
     CountCard()
     MultiInputCard()
+    StepTicksCard()
   }
 }
 
@@ -243,6 +246,31 @@ private fun MultiInputCard() {
   Jindong(rxDur, rxInt) {
     Haptic(rxDur.ms, HapticIntensity.Custom(rxInt))
   }
+}
+
+/** Card D — Step ticks. The slider moves freely and ticks only at the notches. */
+@Composable
+private fun StepTicksCard() {
+  val colors = JindongTheme.colors
+  var value by remember { mutableFloatStateOf(0.5f) }
+
+  SectionCard(radius = Dimens.radiusBigCard, padding = 16.dp) {
+    Text(text = "Step ticks", style = JindongTheme.typography.cardTitle, color = colors.text)
+    Text(
+      text = "Ticks at every 0.1, in both directions. Moving between two notches is silent.",
+      style = JindongTheme.typography.bodySmall,
+      color = colors.text3,
+      modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
+    )
+    LabeledSlider(
+      label = "Value",
+      valueText = formatFixed(value, 2),
+      value = value,
+      onValueChange = { value = it },
+    )
+  }
+
+  HapticTicks(value = { value }, step = 0.1f)
 }
 
 /** Shared case-card chrome: flash bar, header, rule, live timeline, controls, Expected/Actual. */
