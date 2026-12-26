@@ -34,11 +34,14 @@ internal class DefaultIosHapticExecutor(
   private val enqueueEngineStart: (() -> Unit) -> Unit = { start ->
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u), start)
   },
+  private val scheduleIdleStop: (delayMs: Long, stop: () -> Unit) -> Unit = ::dispatchAfter,
 ) : HapticExecutor {
   private val sessions = PlaybackSessions(timeSource)
   private var engine: IosEngineState? = null
   private var isStartingEngine = false
   private var playbackEngine: IosEngineState? = null
+  private var playingGroup: IosPlayerGroup? = null
+  private var lastEngineUse = 0L
 
   override val isSupported: Boolean get() = driver.supportsHaptics
   override val hasAmplitudeControl: Boolean get() = isSupported
@@ -68,6 +71,7 @@ internal class DefaultIosHapticExecutor(
       try {
         startPlayers(plan, logicalDeadline)
       } catch (failure: Exception) {
+        stopEngineWhenIdle()
         failedPlayback(failure)
       }
     }
@@ -91,7 +95,11 @@ internal class DefaultIosHapticExecutor(
           // Native start/stop can call back synchronously on another thread; never acquire session state here.
           enqueueCallback {
             completion.completePlayer(index, nativeError) {
-              if (nativeError == null) group.finish() else group.stop()
+              try {
+                if (nativeError == null) group.finish() else group.stop()
+              } finally {
+                finishPlaying(group)
+              }
             }
           }
         }
@@ -100,11 +108,13 @@ internal class DefaultIosHapticExecutor(
       group.start(startTime)
       check(currentEngine.isValid) { "Core Haptics engine stopped while starting playback" }
       playbackEngine = currentEngine
+      playingGroup = group
       return NativePlayback(logicalDeadline, completion) {
         try {
           group.stop()
         } finally {
           if (playbackEngine === currentEngine) playbackEngine = null
+          finishPlaying(group)
         }
       }
     } catch (failure: Throwable) {
@@ -122,6 +132,28 @@ internal class DefaultIosHapticExecutor(
     engine = null
     playbackEngine = null
     oldEngine?.dispose()
+  }
+
+  private fun finishPlaying(group: IosPlayerGroup) = sessions.withLock {
+    if (playingGroup === group) {
+      playingGroup = null
+      stopEngineWhenIdle()
+    }
+  }
+
+  // Core Haptics' own idle stop has an undocumented delay and reports through the stopped handler, which
+  // could cancel a newer playback. Deciding under the session lock cannot race with one that is starting.
+  private fun stopEngineWhenIdle() {
+    val idleEngine = engine ?: return
+    val use = ++lastEngineUse
+    scheduleIdleStop(ENGINE_IDLE_STOP_DELAY_MS) {
+      sessions.withLock {
+        if (use == lastEngineUse && playingGroup == null && engine === idleEngine) {
+          engine = null
+          runCatching { idleEngine.dispose() }
+        }
+      }
+    }
   }
 
   // Creating and starting an engine waits for the haptic server, so neither the caller's thread nor the
@@ -143,6 +175,7 @@ internal class DefaultIosHapticExecutor(
       sessions.withLock {
         isStartingEngine = false
         if (sessions.isReleased) runCatching { newEngine?.dispose() } else engine = newEngine
+        stopEngineWhenIdle()
         sessions.beginPending(failure)
       }
     }
