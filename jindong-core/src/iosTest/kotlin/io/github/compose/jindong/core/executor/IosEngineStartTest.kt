@@ -184,6 +184,26 @@ class IosEngineStartTest :
       }
     }
 
+    test("an engine whose playback was cancelled while it started stops when idle") {
+      val starts = mutableListOf<() -> Unit>()
+      val timers = mutableListOf<() -> Unit>()
+      val driver = StartDriver()
+      val executor = DefaultIosHapticExecutor(
+        TestTimeSource(),
+        driver,
+        enqueueEngineStart = { starts += it },
+        scheduleIdleStop = { _, stop -> timers += stop },
+      )
+      executor.executeAsync(pulses(1)).cancel()
+      starts.single()()
+      timers.single()()
+      driver.engines.single().disposals shouldBe 1
+      executor.executeAsync(pulses(2))
+      starts.last()()
+      driver.engines.last().played shouldBe listOf(2)
+      executor.release()
+    }
+
     test("a late stop of the old engine cannot cancel a playback whose engine is starting") {
       val fixture = StartFixture()
       fixture.executor.executeAsync(pulses(1))

@@ -49,11 +49,13 @@ internal class DefaultIosHapticExecutor(
   private val enqueueEngineStart: (() -> Unit) -> Unit = { start ->
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u), start)
   },
+  private val scheduleIdleStop: (delayMs: Long, stop: () -> Unit) -> Unit = ::dispatchAfter,
 ) : HapticExecutor {
 
   private val sessions = PlaybackSessions(timeSource)
   private var engine: IosHapticEngine? = null
   private var isStartingEngine = false
+  private var lastEngineUse = 0L
 
   override val isSupported: Boolean get() = driver.supportsHaptics
 
@@ -77,16 +79,42 @@ internal class DefaultIosHapticExecutor(
     }
     if (!isSupported) return null
     val hapticPattern = pattern.toCHHapticPattern() ?: return null
-    val play = {
-      engine?.play(hapticPattern)?.let { stop -> NativePlayback(pattern.playbackDurationMs(), stop = stop) }
-    }
+    val play = { engine?.let { play(it, hapticPattern, pattern.playbackDurationMs()) } }
     return if (engine != null) play() else pendingPlayback(play)
+  }
+
+  private fun play(currentEngine: IosHapticEngine, pattern: CHHapticPattern, durationMs: Long): NativePlayback? {
+    val stop = currentEngine.play(pattern)
+    stopEngineWhenIdle(busyMs = if (stop == null) 0L else durationMs)
+    if (stop == null) return null
+    return NativePlayback(durationMs) {
+      // A handle can outlive its engine, whose players need no stop.
+      if (engine === currentEngine) {
+        stop()
+        stopEngineWhenIdle()
+      }
+    }
   }
 
   override fun release() = sessions.release {
     val oldEngine = engine
     engine = null
     oldEngine?.dispose()
+  }
+
+  // Core Haptics' own idle stop has an undocumented delay and reports through the stopped handler, which
+  // could cancel a newer playback. Deciding under the session lock cannot race with one that is starting.
+  private fun stopEngineWhenIdle(busyMs: Long = 0L) {
+    val idleEngine = engine ?: return
+    val use = ++lastEngineUse
+    scheduleIdleStop(busyMs + ENGINE_IDLE_STOP_DELAY_MS) {
+      sessions.withLock {
+        if (use == lastEngineUse && engine === idleEngine) {
+          engine = null
+          idleEngine.dispose()
+        }
+      }
+    }
   }
 
   // Creating and starting an engine waits for the haptic server, so neither the caller's thread nor the
@@ -107,6 +135,7 @@ internal class DefaultIosHapticExecutor(
       sessions.withLock {
         isStartingEngine = false
         if (isStarted && !isStopped && !sessions.isReleased) engine = newEngine else newEngine?.dispose()
+        stopEngineWhenIdle()
         sessions.beginPending()
       }
     }
