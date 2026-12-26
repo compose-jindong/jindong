@@ -79,7 +79,9 @@ internal class DefaultIosHapticExecutor(
     }
     if (!isSupported) return null
     val hapticPattern = pattern.toCHHapticPattern() ?: return null
-    val play = { engine?.let { play(it, hapticPattern, pattern.playbackDurationMs()) } }
+    // The caller may still change its event list while the engine starts.
+    val durationMs = pattern.playbackDurationMs()
+    val play = { engine?.let { play(it, hapticPattern, durationMs) } }
     return if (engine != null) play() else pendingPlayback(play)
   }
 
