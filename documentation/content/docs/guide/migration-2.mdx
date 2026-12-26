@@ -30,6 +30,11 @@ Jindong(Unit, playOnInitialComposition = true) {
 }
 ```
 
+## CompositionLocals inside a pattern
+
+The `Jindong` block now reads the `CompositionLocal` values of the composition around it. In 1.x it saw only their defaults, and a local without a default threw an error.
+This changes behavior without a compile error. If a block reads `LocalX.current`, check that the provided value is the one you want in the pattern.
+
 ## Touch feedback setting on Android
 
 Haptics now play as touch feedback by default. In 1.x, Android classified each pattern itself, and Android 13 and later handled most of them as media.

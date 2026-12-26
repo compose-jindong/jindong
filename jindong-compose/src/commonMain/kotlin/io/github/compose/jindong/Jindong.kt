@@ -17,6 +17,8 @@ package io.github.compose.jindong
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composition
+import androidx.compose.runtime.CompositionLocalContext
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.SideEffect
@@ -37,7 +39,8 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * 1. Values read inside [content] are frozen at compile time. The pattern is compiled once per key
  *    change through a single-shot composition that never recomposes (see [compilePattern]), so a
- *    state value the block captures is read once and does not update on its own.
+ *    state value the block captures is read once and does not update on its own. The same applies to
+ *    a CompositionLocal of the surrounding composition.
  * 2. Keys are the playback trigger. Put a value in [keys] exactly when its change should fire
  *    playback. A slider value passed as a key fires on every drag step; state that only shapes the
  *    pattern belongs inside [content] as a parameter.
@@ -146,11 +149,11 @@ private class JindongCompositionHost : AutoCloseable {
     dispose()
   }
 
-  fun setContent(content: @Composable JindongScope.() -> Unit) {
+  fun setContent(locals: CompositionLocalContext?, content: @Composable JindongScope.() -> Unit) {
     // setContent applies the initial tree synchronously; compilation must never recompose it.
     composition.setContent {
       val scope = JindongScopeImpl()
-      scope.content()
+      if (locals == null) scope.content() else CompositionLocalProvider(locals) { scope.content() }
     }
   }
 
@@ -168,13 +171,15 @@ private class JindongCompositionHost : AutoCloseable {
  * This function creates an internal Composition to build the node tree,
  * collects events from the tree, and disposes the Composition.
  *
+ * @param locals CompositionLocals that [content] can read, or null for their defaults
  * @param content The DSL block defining the haptic pattern
  * @return The compiled [HapticPattern] containing scheduled events
  */
 internal fun compilePattern(
+  locals: CompositionLocalContext? = null,
   content: @Composable JindongScope.() -> Unit,
 ): HapticPattern = JindongCompositionHost()
   .use { host ->
-    host.setContent(content)
+    host.setContent(locals, content)
     host.buildPattern()
   }

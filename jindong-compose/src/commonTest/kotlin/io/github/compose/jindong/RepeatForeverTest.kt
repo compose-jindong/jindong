@@ -78,7 +78,7 @@ class RepeatForeverTest :
           RepeatForever { Haptic(10.ms) }
         },
       ).forEach { (message, content) ->
-        shouldThrow<IllegalArgumentException> { compilePattern(content) }.message!! shouldContain message
+        shouldThrow<IllegalArgumentException> { compilePattern(content = content) }.message!! shouldContain message
       }
     }
 
