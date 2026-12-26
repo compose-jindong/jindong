@@ -1,3 +1,9 @@
+public final class io/github/compose/jindong/ComposableSingletons$HapticTicksKt {
+	public static final field INSTANCE Lio/github/compose/jindong/ComposableSingletons$HapticTicksKt;
+	public fun <init> ()V
+	public final fun getLambda$-1062638690$io_github_compose_jindong_jindong_compose ()Lkotlin/jvm/functions/Function3;
+}
+
 public final class io/github/compose/jindong/HapticCapabilities {
 	public static final field $stable I
 	public fun <init> (ZZLio/github/compose/jindong/HapticPlatform;)V
@@ -30,13 +36,17 @@ public final class io/github/compose/jindong/HapticPlaybackDiagnosticsKt {
 	public static final fun rememberHapticPlaybackDiagnostics (Lio/github/compose/jindong/core/model/HapticPattern;Landroidx/compose/runtime/Composer;I)Lio/github/compose/jindong/core/executor/HapticPlaybackDiagnostics;
 }
 
+public final class io/github/compose/jindong/HapticTicksKt {
+	public static final fun HapticTicks (Lkotlin/jvm/functions/Function0;FLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/compose/jindong/JindongKt {
 	public static final fun Jindong ([Ljava/lang/Object;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 	public static final fun Jindong ([Ljava/lang/Object;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class io/github/compose/jindong/JindongProviderKt {
-	public static final fun JindongProvider (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun JindongProvider (Lio/github/compose/jindong/core/executor/HapticUsage;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public abstract interface class io/github/compose/jindong/JindongScope {

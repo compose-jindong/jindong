@@ -17,6 +17,7 @@ package io.github.compose.jindong.core.executor
 
 import android.content.Context
 import android.os.Parcel
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.vibrator.VibratorEnvelopeEffectInfo
@@ -172,8 +173,8 @@ open class PlanningVibratorCapabilitiesShadow : ShadowVibrator() {
   var stopped = true
   var cancelCount = 0
 
-  @Implementation
-  protected fun vibrate(effect: VibrationEffect) {
+  @Implementation(minSdk = 33)
+  protected fun vibrate(effect: VibrationEffect, attributes: VibrationAttributes) {
     stopped = false
     if (failStart) error("native start failed")
     effects += effect

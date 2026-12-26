@@ -9,6 +9,7 @@
     "jindong-core/haptic-presets",
     "---jindong-compose---",
     "jindong-compose/jindong",
+    "jindong-compose/haptic-ticks",
     "jindong-compose/jindong-provider",
     "jindong-compose/jindong-scope",
     "---Composable DSL---",
