@@ -1,0 +1,102 @@
+---
+title: HapticPlayer
+description: Experimental player for a vibration that follows a gesture
+---
+
+# HapticPlayer
+
+<Callout type="info">
+**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong`
+</Callout>
+
+<Callout type="warn">
+This API is experimental and can change in any release. Opt in with `@OptIn(ExperimentalJindongApi::class)`.
+Its feel has not been tested on physical Android devices.
+</Callout>
+
+`rememberHapticPlayer()` returns a player for one continuous vibration. You change its intensity and sharpness while it plays, for example with the distance of a pull.
+For a fixed pattern that plays when state changes, use [Jindong](/docs/api/jindong-compose/jindong).
+
+## Signature
+
+```kotlin
+@ExperimentalJindongApi
+@Composable
+fun rememberHapticPlayer(): HapticPlayer
+
+@ExperimentalJindongApi
+interface HapticPlayer {
+    val isActive: Boolean
+    val failure: Throwable?
+    fun start(intensity: Float, sharpness: Float = 0.5f)
+    fun update(intensity: Float, sharpness: Float)
+    fun stop()
+}
+```
+
+## Usage
+
+```kotlin
+@OptIn(ExperimentalJindongApi::class)
+@Composable
+fun PullArea() {
+    val player = rememberHapticPlayer()
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(player) {
+                detectVerticalDragGestures(
+                    onDragStart = { player.start(intensity = 0.2f) },
+                    onDragEnd = { player.stop() },
+                    onDragCancel = { player.stop() },
+                ) { change, _ ->
+                    val pull = change.position.y / size.height
+                    player.update(intensity = pull, sharpness = 0.5f)
+                }
+            }
+    )
+}
+```
+
+| Member | Behavior |
+|--------|----------|
+| `start` | Starts vibrating. If the player is already active, the vibration restarts. |
+| `update` | Changes the running vibration. Does nothing if the player is not active. You can call it for every pointer event. |
+| `stop` | Stops the vibration. |
+| `isActive` | Whether the player owns the current playback. It is not Compose state, so a change does not cause recomposition. |
+| `failure` | The cause if the latest `start` failed, for example a missing `VIBRATE` permission on Android. Otherwise `null`. |
+
+- Intensity and sharpness are clamped to `0..1`. A call that passes `NaN` is ignored.
+- Intensity `0` is silent, but the player stays active.
+- No function throws when playback fails. The player becomes inactive and `failure` keeps the cause.
+
+## Safety limit
+
+The vibration ends by itself 10 seconds after the last `start` or `update`, in case the app never calls `stop`.
+
+A finger that is held still sends no pointer events. To keep vibrating for more than 10 seconds in that case, call `update` again with the same values, for example once per second. Repeating the same values does not restart the vibration.
+
+## Lifecycle
+
+Leaving composition stops the vibration. After that, the player does nothing.
+
+The player and `Jindong` patterns under the same `JindongProvider` replace each other. The newest one plays, and stopping an older one never stops it.
+
+## Platform differences
+
+| | iOS | Android |
+|---|---|---|
+| Update | Changes the running vibration | Replaces the effect, at most 20 times per second |
+| Small changes | Applied | Skipped below 5% of the playing amplitude |
+| Sharpness | Applied | Ignored |
+| Longest single `start` | 10 minutes | No limit while updates arrive |
+
+- On Android, the 5% rule also applies to the last value of a gesture. The vibration can therefore stay up to 5% away from the last requested value. Changes to and from `0` are always applied.
+- On Android devices without amplitude control, every intensity above `0` plays at full strength.
+- On iOS, the vibration is built from 30-second events and may be felt to restart where they meet.
+
+## See Also
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [JindongProvider](/docs/api/jindong-compose/jindong-provider)

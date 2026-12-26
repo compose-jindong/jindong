@@ -3,6 +3,7 @@
   "pages": [
     "jindong",
     "jindong-provider",
+    "haptic-player",
     "jindong-scope",
     "...composable-dsl"
   ]
