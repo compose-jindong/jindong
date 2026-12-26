@@ -349,6 +349,21 @@ final object io.github.compose.jindong.core/HapticManager { // io.github.compose
     final suspend fun execute(io.github.compose.jindong.core.model/HapticPattern) // io.github.compose.jindong.core/HapticManager.execute|execute(io.github.compose.jindong.core.model.HapticPattern){}[0]
 }
 
+final object io.github.compose.jindong.core/HapticPresets { // io.github.compose.jindong.core/HapticPresets|null[0]
+    final val Error // io.github.compose.jindong.core/HapticPresets.Error|{}Error[0]
+        final fun <get-Error>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Error.<get-Error>|<get-Error>(){}[0]
+    final val HeavyImpact // io.github.compose.jindong.core/HapticPresets.HeavyImpact|{}HeavyImpact[0]
+        final fun <get-HeavyImpact>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.HeavyImpact.<get-HeavyImpact>|<get-HeavyImpact>(){}[0]
+    final val LightImpact // io.github.compose.jindong.core/HapticPresets.LightImpact|{}LightImpact[0]
+        final fun <get-LightImpact>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.LightImpact.<get-LightImpact>|<get-LightImpact>(){}[0]
+    final val Selection // io.github.compose.jindong.core/HapticPresets.Selection|{}Selection[0]
+        final fun <get-Selection>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Selection.<get-Selection>|<get-Selection>(){}[0]
+    final val Success // io.github.compose.jindong.core/HapticPresets.Success|{}Success[0]
+        final fun <get-Success>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Success.<get-Success>|<get-Success>(){}[0]
+    final val Warning // io.github.compose.jindong.core/HapticPresets.Warning|{}Warning[0]
+        final fun <get-Warning>(): io.github.compose.jindong.core.model/HapticPattern // io.github.compose.jindong.core/HapticPresets.Warning.<get-Warning>|<get-Warning>(){}[0]
+}
+
 final val io.github.compose.jindong.core/ms // io.github.compose.jindong.core/ms|@kotlin.Int{}ms[0]
     final fun (kotlin/Int).<get-ms>(): kotlin.time/Duration // io.github.compose.jindong.core/ms.<get-ms>|<get-ms>@kotlin.Int(){}[0]
 final val io.github.compose.jindong.core/ms // io.github.compose.jindong.core/ms|@kotlin.Long{}ms[0]
