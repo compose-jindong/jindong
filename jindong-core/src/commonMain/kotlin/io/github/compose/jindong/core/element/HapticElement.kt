@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 
 /**
@@ -26,6 +27,7 @@ import io.github.compose.jindong.core.model.ScheduledHapticEvent
  * This is the core building block of the haptic pattern system,
  * used by both the Kotlin DSL and Compose Runtime integration.
  */
+@InternalJindongApi
 interface HapticElement {
   /**
    * Child elements managed by this element.

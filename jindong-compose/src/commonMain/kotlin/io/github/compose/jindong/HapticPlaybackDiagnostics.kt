@@ -17,7 +17,6 @@ package io.github.compose.jindong
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.executor.HapticPlaybackDiagnostics
 import io.github.compose.jindong.core.executor.SettingsHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
@@ -28,7 +27,6 @@ import io.github.compose.jindong.executor.LocalHapticSettings
  * Reads the active provider's playback plan without starting [pattern]. The plan includes the
  * provider's intensity scale and is silent while the provider is disabled.
  */
-@OptIn(InternalJindongApi::class)
 @Composable
 public fun rememberHapticPlaybackDiagnostics(pattern: HapticPattern): HapticPlaybackDiagnostics {
   val executor = LocalHapticExecutor.current

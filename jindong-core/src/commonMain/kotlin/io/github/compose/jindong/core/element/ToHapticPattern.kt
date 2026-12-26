@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.checkedTimeAdd
 import io.github.compose.jindong.core.model.requireIntroEndsBeforeLoop
@@ -25,6 +26,7 @@ import io.github.compose.jindong.core.model.requireIntroEndsBeforeLoop
  * @throws IllegalArgumentException if a [RepeatForeverElement] or an endless [PatternElement] is
  *   nested, is followed by other content, or has no duration
  */
+@InternalJindongApi
 public fun SequenceElement.toHapticPattern(): HapticPattern {
   children.forEach { it.rejectNestedEndless() }
   val events = collectEvents(0L)

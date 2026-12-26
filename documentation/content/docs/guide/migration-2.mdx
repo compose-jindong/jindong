@@ -69,6 +69,7 @@ Equality and hashing include events and duration. Consequently, a trailing-silen
 This is an ABI change to the JVM and klib model APIs. Recompile consumers for 2.0.
 The constructor's second argument and `component2()` now represent `durationMs`, replacing the implementation tree.
 Code that supplied `rootElement` must pass the compiled duration instead.
+The element classes behind the builders, such as `HapticElement` and `SequenceElement`, are now internal. Using them is a compile error. Build patterns with `buildHapticPattern` or the Compose DSL instead.
 `copy(events = ...)` preserves the current duration. Pass a new duration when replacement events extend the timeline.
 
 Existing builder and Compose DSL calls retain their source forms:

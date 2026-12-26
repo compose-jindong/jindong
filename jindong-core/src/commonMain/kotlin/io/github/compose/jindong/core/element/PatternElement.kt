@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.element
 
+import io.github.compose.jindong.core.InternalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.github.compose.jindong.core.model.checkedTimeAdd
@@ -40,6 +41,7 @@ import io.github.compose.jindong.core.model.checkedTimeAdd
  *
  * @property pattern The haptic pattern to include
  */
+@InternalJindongApi
 class PatternElement(
   val pattern: HapticPattern,
 ) : HapticElement {

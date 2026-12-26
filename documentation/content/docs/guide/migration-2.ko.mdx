@@ -69,6 +69,7 @@ val longer = pattern.copy(durationMs = 300L)
 이는 JVM과 klib 모델 API의 ABI 변경입니다. 라이브러리를 사용하는 코드를 2.0으로 다시 컴파일하세요.
 생성자의 두 번째 인자와 `component2()`는 이제 구현 트리가 아니라 `durationMs`를 나타냅니다.
 `rootElement`를 넘기던 코드는 대신 컴파일된 길이를 넘겨야 합니다.
+빌더 내부의 요소 클래스(`HapticElement`, `SequenceElement` 등)는 이제 내부 API이며, 사용하면 컴파일 오류가 납니다. 대신 `buildHapticPattern`이나 Compose DSL로 패턴을 만드세요.
 `copy(events = ...)`는 현재 길이를 유지합니다. 교체한 이벤트 때문에 타임라인이 길어지면 새 길이를 넘기세요.
 
 기존 빌더와 Compose DSL 호출은 소스 형태가 그대로 유지됩니다.
