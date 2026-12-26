@@ -1,0 +1,86 @@
+---
+title: HapticTicks
+description: 값이 일정 간격을 넘을 때마다 틱 재생하기
+---
+
+# HapticTicks
+
+<Callout type="info">
+**모듈**: `jindong-compose` | **패키지**: `io.github.compose.jindong`
+</Callout>
+
+값이 `step`의 배수에 닿거나 배수를 지날 때마다 틱을 재생합니다. 슬라이더 눈금, 다이얼, 피커, 스크롤 스냅에 사용하세요.
+
+## 시그니처
+
+```kotlin
+@Composable
+fun HapticTicks(
+    value: () -> Float,
+    step: Float,
+    content: @Composable JindongScope.() -> Unit = { Transient(HapticIntensity.MEDIUM, sharpness = 0.8f) }
+)
+```
+
+## 파라미터
+
+| 파라미터 | 타입 | 설명 |
+|-----------|------|-------------|
+| `value` | `() -> Float` | Compose 상태에서 현재 값을 읽는 람다 |
+| `step` | `Float` | 틱 사이의 간격. 0보다 큰 유한한 값이 아니면 `IllegalArgumentException`이 발생합니다. |
+| `content` | `@Composable JindongScope.() -> Unit` | 틱 하나를 정의하는 DSL 블록 |
+
+## 사용법
+
+```kotlin
+var volume by remember { mutableFloatStateOf(0.5f) }
+
+HapticTicks(value = { volume }, step = 0.1f)
+
+Slider(value = volume, onValueChange = { volume = it })
+```
+
+틱의 느낌을 바꾸려면 블록을 넘기세요.
+
+```kotlin
+HapticTicks(value = { angle }, step = 15f) {
+    Transient(HapticIntensity.STRONG)
+}
+```
+
+`value`는 컴포지션 밖에서 실행되므로, 값이 바뀌어도 `HapticTicks` 때문에 호출한 쪽이 리컴포지션되지는 않습니다. 변화를 감지하려면 람다가 `mutableFloatStateOf`나 `ScrollState.value` 같은 Compose 상태를 읽어야 합니다.
+
+## 틱을 재생하는 시점
+
+틱의 위치는 0을 포함한 `step`의 배수입니다. `step = 0.1f`라면 다음과 같이 동작합니다.
+
+| 이동 | 결과 |
+|------|--------|
+| 첫 값 | 재생하지 않고 위치만 정합니다 |
+| `0.0` → `0.1` | 틱 한 번 |
+| `0.1` → `0.0` | 틱 한 번 |
+| `0.05` → `0.15` | 틱 한 번 |
+| `0.12` → `0.18` | 재생하지 않음 |
+| `0.1` → `0.15` | 재생하지 않음. 배수에서 벗어날 때는 울리지 않습니다. |
+| 한 번에 `0.0` → `0.95` | 틱 한 번 |
+
+- 배수와의 차이가 `step`의 약 1% 이내이면 배수에 닿은 것으로 봅니다. 그래서 `0.1f`를 열 번 더한 값은 `1.0`으로 처리하고, 배수에 머무는 값이 부동소수점 오차 때문에 틱을 반복하지도 않습니다.
+- `NaN`과 무한대는 무시합니다.
+- `step`이 바뀌면 현재 값을 새로운 첫 값으로 삼습니다. 이때는 틱을 재생하지 않습니다.
+- 새 틱은 아직 재생 중인 틱을 대체합니다. 틱이 밀려서 쌓이지 않습니다.
+
+블록은 틱마다 컴파일되며, 그 시점에 읽은 값을 사용합니다. 블록만 바뀌면 재생하지 않습니다.
+
+## Jindong과의 차이
+
+[`Jindong`](/docs/api/jindong-compose/jindong)의 키로 넘긴 값은 바뀔 때마다 패턴을 재생합니다. `HapticTicks`는 값이 간격을 넘을 때만 재생합니다.
+
+## 요구 사항
+
+`HapticTicks`는 `JindongProvider` 안에서 사용해야 합니다.
+
+## 함께 보기
+
+- [Jindong](/docs/api/jindong-compose/jindong)
+- [JindongProvider](/docs/api/jindong-compose/jindong-provider)
+- [Haptic, Transient, Continuous](/docs/api/jindong-compose/composable-dsl/haptic)
