@@ -1,0 +1,69 @@
+---
+title: HapticPresets
+description: 자주 쓰는 의미에 맞춰 미리 만든 패턴
+---
+
+# HapticPresets
+
+<Callout type="info">
+**모듈**: `jindong-core` | **패키지**: `io.github.compose.jindong.core`
+</Callout>
+
+`HapticPresets`는 이름이 붙은 패턴 몇 가지를 제공합니다. 기본적인 피드백이라면 패턴을 직접 설계하지 않아도 됩니다.
+
+<Callout type="warn">
+시간과 세기는 초기값입니다. 아직 실제 기기에서 조정하지 않았으며 바뀔 수 있습니다. 앱을 배포할 기기에서 직접 확인하세요.
+</Callout>
+
+| 프리셋 | 패턴 |
+|--------|---------|
+| `Success` | 빠른 탭 두 번, 두 번째가 더 강함 |
+| `Warning` | 느리고 부드러운 진동 두 번 |
+| `Error` | 빠르고 강한 탭 네 번 |
+| `Selection` | 항목 사이를 이동할 때 쓰는 아주 짧은 탭 한 번 |
+| `LightImpact` | 짧고 부드러운 충격 한 번 |
+| `HeavyImpact` | 길고 강한 충격 한 번 |
+
+## 사용법
+
+Compose에서는 `Clip`으로 배치합니다.
+
+```kotlin
+Jindong(saveCount) { Clip(HapticPresets.Success) }
+```
+
+Compose 없이 코루틴에서 바로 재생할 수도 있습니다.
+
+```kotlin
+HapticPresets.Error.play()
+```
+
+프리셋은 일반 `HapticPattern`이므로 [패턴 변환](/docs/api/jindong-core/pattern-transforms) 함수를 그대로 쓸 수 있습니다.
+
+```kotlin
+HapticPresets.Success.scaleIntensity(0.5f)
+HapticPresets.Selection then HapticPresets.HeavyImpact
+```
+
+## 진폭을 조절할 수 없는 기기
+
+일부 Android 기기는 모터를 켜고 끄기만 합니다. 프리셋은 진동 횟수와 길이도 서로 다르므로 이런 기기에서도 구분됩니다.
+
+| 프리셋 | 진동 (ms) |
+|--------|----------------|
+| `Success` | 10 켜짐, 90 꺼짐, 10 켜짐 |
+| `Warning` | 100 켜짐, 100 꺼짐, 100 켜짐 |
+| `Error` | 10 켜짐, 이어서 60 꺼짐과 10 켜짐을 세 번 반복 |
+| `Selection` | 10 켜짐 |
+| `LightImpact` | 25 켜짐 |
+| `HeavyImpact` | 60 켜짐 |
+
+## 시스템 효과와의 차이
+
+프리셋은 Jindong 패턴입니다. Android나 iOS에 내장된 피드백과 느낌이 같다고 보장하지 않습니다. 플랫폼별 재생 방식은 [Android 재생](/docs/guide/android-playback)과 [iOS 재생](/docs/guide/ios-playback)을 참고하세요.
+
+## 함께 보기
+
+- [패턴 변환](/docs/api/jindong-core/pattern-transforms)
+- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
+- [Core API](/docs/api/jindong-core/core-api)
