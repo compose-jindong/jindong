@@ -61,19 +61,127 @@ internal val errorFeedback: HapticPattern = buildHapticPattern {
   delay(100.ms)
 }
 
-internal data class RichFeedbackPreset(val name: String, val pattern: HapticPattern)
+internal data class FeedbackPreset(val name: String, val pattern: HapticPattern)
 
-internal val richFeedbackPresets: List<RichFeedbackPreset> = listOf(
-  RichFeedbackPreset("Correct", correctFeedback),
-  RichFeedbackPreset("Celebration", celebrationFeedback),
-  RichFeedbackPreset("Error", errorFeedback),
+internal val richFeedbackPresets: List<FeedbackPreset> = listOf(
+  FeedbackPreset("Correct", correctFeedback),
+  FeedbackPreset("Celebration", celebrationFeedback),
+  FeedbackPreset("Error", errorFeedback),
 )
 
-internal val semanticPresets: List<RichFeedbackPreset> = listOf(
-  RichFeedbackPreset("Success", HapticPresets.Success),
-  RichFeedbackPreset("Warning", HapticPresets.Warning),
-  RichFeedbackPreset("Error", HapticPresets.Error),
-  RichFeedbackPreset("Selection", HapticPresets.Selection),
-  RichFeedbackPreset("Light impact", HapticPresets.LightImpact),
-  RichFeedbackPreset("Heavy impact", HapticPresets.HeavyImpact),
+internal val semanticPresets: List<FeedbackPreset> = listOf(
+  FeedbackPreset("Success", HapticPresets.Success),
+  FeedbackPreset("Warning", HapticPresets.Warning),
+  FeedbackPreset("Error", HapticPresets.Error),
+  FeedbackPreset("Selection", HapticPresets.Selection),
+  FeedbackPreset("Light impact", HapticPresets.LightImpact),
+  FeedbackPreset("Heavy impact", HapticPresets.HeavyImpact),
+)
+
+/** Patterns built only from vibrations and pauses. */
+internal val basicPresets: List<FeedbackPreset> = listOf(
+  FeedbackPreset(
+    "Single tap",
+    buildHapticPattern {
+      haptic(50.ms, HapticIntensity.Custom(0.6f))
+      delay(150.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Double tap",
+    buildHapticPattern {
+      haptic(40.ms, HapticIntensity.Custom(0.6f))
+      delay(90.ms)
+      haptic(40.ms, HapticIntensity.Custom(0.6f))
+      delay(130.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Triple tap",
+    buildHapticPattern {
+      haptic(40.ms, HapticIntensity.Custom(0.6f))
+      delay(90.ms)
+      haptic(40.ms, HapticIntensity.Custom(0.6f))
+      delay(90.ms)
+      haptic(40.ms, HapticIntensity.Custom(0.6f))
+      delay(120.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Light feedback",
+    buildHapticPattern {
+      haptic(40.ms, HapticIntensity.Custom(0.25f))
+      delay(120.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Strong feedback",
+    buildHapticPattern {
+      haptic(80.ms, HapticIntensity.Custom(0.75f))
+      delay(120.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Heartbeat",
+    buildHapticPattern {
+      haptic(60.ms, HapticIntensity.Custom(0.9f))
+      delay(50.ms)
+      haptic(50.ms, HapticIntensity.Custom(0.4f))
+      delay(320.ms)
+      haptic(60.ms, HapticIntensity.Custom(0.9f))
+      delay(50.ms)
+      haptic(50.ms, HapticIntensity.Custom(0.4f))
+      delay(260.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Notification",
+    buildHapticPattern {
+      haptic(50.ms, HapticIntensity.Custom(0.4f))
+      delay(110.ms)
+      haptic(60.ms, HapticIntensity.Custom(0.8f))
+      delay(120.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Rising success",
+    buildHapticPattern {
+      haptic(50.ms, HapticIntensity.Custom(0.3f))
+      delay(100.ms)
+      haptic(50.ms, HapticIntensity.Custom(0.55f))
+      delay(100.ms)
+      haptic(60.ms, HapticIntensity.Custom(0.8f))
+      delay(100.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Urgent error",
+    buildHapticPattern {
+      haptic(60.ms, HapticIntensity.Custom(1.0f))
+      delay(60.ms)
+      haptic(60.ms, HapticIntensity.Custom(1.0f))
+      delay(60.ms)
+      haptic(60.ms, HapticIntensity.Custom(1.0f))
+      delay(60.ms)
+    },
+  ),
+  FeedbackPreset(
+    "Ramp up",
+    buildHapticPattern {
+      haptic(50.ms, HapticIntensity.Custom(0.25f))
+      delay(90.ms)
+      haptic(50.ms, HapticIntensity.Custom(0.5f))
+      delay(90.ms)
+      haptic(50.ms, HapticIntensity.Custom(0.75f))
+      delay(90.ms)
+      haptic(60.ms, HapticIntensity.Custom(1.0f))
+      delay(80.ms)
+    },
+  ),
+)
+
+internal val presetGroups: List<Pair<String, List<FeedbackPreset>>> = listOf(
+  "Built into Jindong" to semanticPresets,
+  "Shaped with curves" to richFeedbackPresets,
+  "Built from taps and pauses" to basicPresets,
 )

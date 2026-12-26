@@ -15,14 +15,18 @@
  */
 package io.github.compose.jindong.sample.nav
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import io.github.compose.jindong.sample.components.JindongScaffold
 import io.github.compose.jindong.sample.screens.AlgebraScreen
 import io.github.compose.jindong.sample.screens.AnimationScreen
 import io.github.compose.jindong.sample.screens.HomeScreen
@@ -37,52 +41,54 @@ import io.github.compose.jindong.sample.screens.TimingScreen
 import io.github.compose.jindong.sample.theme.JindongTheme
 
 /**
- * Single-level navigation host. Home lists the feature modules; tapping one swaps [current], the app
- * bar back chevron returns to Home. The theme follows the system preference unless [darkOverride] is
- * set by the app-bar toggle.
+ * Switches between Home and one module. The theme follows the system until the user changes it on Home.
  *
- * Back handling: on a module screen the Android system back gesture/button returns to Home via
- * [PlatformBackHandler] (a no-op on iOS, where the app-bar chevron is the affordance). This avoids
- * the deprecated `androidx.compose.ui.backhandler.BackHandler`, which on iOS requires a
- * navigation-event dispatcher owner that `ComposeUIViewController` does not provide.
+ * Android system back returns to Home through [PlatformBackHandler]. iOS has only the back button,
+ * because `ComposeUIViewController` provides no navigation event dispatcher for the common `BackHandler`.
  */
 @Composable
 fun AppRoot(hapticSettings: @Composable () -> Unit) {
-  var current by rememberSaveable(stateSaver = ScreenSaver) {
-    mutableStateOf<Screen>(Screen.Home)
-  }
+  var current by rememberSaveable { mutableStateOf(Screen.Home) }
   var darkOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
-  val dark = darkOverride ?: isSystemInDarkTheme()
+  val isDark = darkOverride ?: isSystemInDarkTheme()
+  val savedScreens = rememberSaveableStateHolder()
+  val goHome = { current = Screen.Home }
 
-  PlatformBackHandler(enabled = current != Screen.Home) { current = Screen.Home }
+  PlatformBackHandler(enabled = current != Screen.Home, onBack = goHome)
 
-  JindongTheme(darkTheme = dark) {
-    JindongScaffold(
-      screen = current,
-      isDark = dark,
-      onBack = { current = Screen.Home },
-      onToggleTheme = { darkOverride = !dark },
-    ) {
-      when (current) {
-        Screen.Home -> HomeScreen(onModuleClick = { current = it }, hapticSettings = hapticSettings)
-        Screen.Single -> SingleHapticScreen()
-        Screen.Intensity -> IntensityLabScreen()
-        Screen.Timing -> TimingScreen()
-        Screen.Repeat -> RepeatScreen()
-        Screen.RepeatIdx -> RepeatWithIndexScreen()
-        Screen.Preset -> PresetGalleryScreen()
-        Screen.Reactive -> ReactiveScreen()
-        Screen.Algebra -> AlgebraScreen()
-        Screen.Animation -> AnimationScreen()
-        Screen.Realtime -> RealtimeScreen()
+  JindongTheme(darkTheme = isDark) {
+    AnimatedContent(current, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }) { screen ->
+      // Keeps the scroll position of Home while a module is open.
+      savedScreens.SaveableStateProvider(screen) {
+        when (screen) {
+          Screen.Home -> HomeScreen(
+            isDark = isDark,
+            onToggleTheme = { darkOverride = !isDark },
+            onOpen = { current = it },
+            hapticSettings = hapticSettings,
+          )
+
+          Screen.Single -> SingleHapticScreen(goHome)
+
+          Screen.Intensity -> IntensityLabScreen(goHome)
+
+          Screen.Preset -> PresetGalleryScreen(goHome)
+
+          Screen.Realtime -> RealtimeScreen(goHome)
+
+          Screen.Timing -> TimingScreen(goHome)
+
+          Screen.Repeat -> RepeatScreen(goHome)
+
+          Screen.RepeatIndex -> RepeatWithIndexScreen(goHome)
+
+          Screen.Algebra -> AlgebraScreen(goHome)
+
+          Screen.Reactive -> ReactiveScreen(goHome)
+
+          Screen.Animation -> AnimationScreen(goHome)
+        }
       }
     }
   }
 }
-
-/** Saves a [Screen] by its [Screen.routeId] and restores it by looking up Home + the modules. */
-private val ScreenSaver: Saver<Screen, String> =
-  Saver(
-    save = { it.routeId },
-    restore = { id -> (listOf(Screen.Home) + Screen.modules).firstOrNull { it.routeId == id } ?: Screen.Home },
-  )

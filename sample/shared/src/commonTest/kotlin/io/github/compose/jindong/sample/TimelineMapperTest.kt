@@ -15,7 +15,6 @@
  */
 package io.github.compose.jindong.sample
 
-import androidx.compose.ui.graphics.Color
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.dsl.hapticCurve
 import io.github.compose.jindong.core.model.HapticIntensity
@@ -32,7 +31,7 @@ import kotlin.test.assertTrue
 class TimelineMapperTest {
   @Test
   fun curveBarsPreserveRelativeControlPointBoundariesAndPeak() {
-    val bars = TimelineMapper.toBars(celebrationFeedback, 540L) { Color.Red }
+    val bars = TimelineMapper.toBars(celebrationFeedback, 540L)
     assertEquals(5, bars.size)
     val rise = bars[3]
     val fall = bars[4]
@@ -49,13 +48,13 @@ class TimelineMapperTest {
 
   @Test
   fun endlessPatternFillsTheWindowWithLaps() {
-    val bars = TimelineMapper.toBars(ringingPattern, 3000L) { Color.Red }
+    val bars = TimelineMapper.toBars(ringingPattern, 3000L)
     assertEquals(listOf(0f, 0.1f, 1300f / 3000f, 2300f / 3000f), bars.map { it.leftFraction })
   }
 
   @Test
   fun transientsKeepVisibleWidthAtTheirAuthoredTimes() {
-    val bars = TimelineMapper.toBars(correctFeedback, 240L) { Color.Red }
+    val bars = TimelineMapper.toBars(correctFeedback, 240L)
     assertEquals(listOf(0f, 80f / 240f, 160f / 240f), bars.map { it.leftFraction })
     assertTrue(bars.all { it.widthFraction > 0f && it.heightFraction > 0f })
   }
@@ -73,15 +72,15 @@ class TimelineMapperTest {
         },
       )
     }
-    val bars = TimelineMapper.toBars(pattern, 30L) { Color.Red }
+    val bars = TimelineMapper.toBars(pattern, 30L)
     assertEquals(3, bars.size)
     assertTrue(bars.all { it.heightFraction == 0f && it.endHeightFraction == 0f })
   }
 
   @Test
   fun invalidWindowProducesNoBarsAndFixedBarsKeepTheirEndpointHeight() {
-    assertEquals(emptyList(), TimelineMapper.toBars(correctFeedback, 0L) { Color.Red })
-    assertEquals(emptyList(), TimelineMapper.toBars(correctFeedback, -1L) { Color.Red })
-    assertEquals(0.5f, TimelineBar(0f, 0.2f, 0.5f, Color.Red).endHeightFraction)
+    assertEquals(emptyList(), TimelineMapper.toBars(correctFeedback, 0L))
+    assertEquals(emptyList(), TimelineMapper.toBars(correctFeedback, -1L))
+    assertEquals(0.5f, TimelineBar(0f, 0.2f, 0.5f).endHeightFraction)
   }
 }

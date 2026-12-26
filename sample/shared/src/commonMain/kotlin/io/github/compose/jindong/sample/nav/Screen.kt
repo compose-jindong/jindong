@@ -15,95 +15,24 @@
  */
 package io.github.compose.jindong.sample.nav
 
-/**
- * Harness destinations. [Home] is the hub (index 0); [modules] lists the feature screens that
- * Home links to, in display order. [index] doubles as the app-bar counter value ("NN / <count>").
- */
-sealed interface Screen {
-  val routeId: String
-  val title: String
-  val index: Int
-  val subtitle: String
+/** Destinations of the sample. [Home] links to every other screen. */
+enum class Screen(val title: String, val summary: String) {
+  Home("Jindong Lab", ""),
+  Single("Single haptic", "Set the length and strength of one vibration"),
+  Intensity("Intensity", "Compare four strengths, or pick your own"),
+  Preset("Presets", "Ready-made feedback, one tap each"),
+  Realtime("Realtime", "The vibration follows your finger"),
+  Timing("Timing", "Build a rhythm from taps and pauses"),
+  Repeat("Repeat", "Play one unit again, or ring until stopped"),
+  RepeatIndex("Repeat with index", "Make each pass stronger or weaker"),
+  Algebra("Pattern algebra", "Scale, stretch, reverse, or repeat a pattern"),
+  Reactive("Reactive", "Change a value and feel it, without a play button"),
+  Animation("Animation", "A spring that you can feel"),
+}
 
-  data object Home : Screen {
-    override val routeId = "home"
-    override val title = "Jindong"
-    override val index = 0
-    override val subtitle = "Device capability + module hub"
-  }
-
-  data object Single : Screen {
-    override val routeId = "single"
-    override val title = "Single Haptic"
-    override val index = 1
-    override val subtitle = "Duration × intensity, isolated"
-  }
-
-  data object Intensity : Screen {
-    override val routeId = "intensity"
-    override val title = "Intensity Lab"
-    override val index = 2
-    override val subtitle = "Compare 5 strength levels"
-  }
-
-  data object Timing : Screen {
-    override val routeId = "timing"
-    override val title = "Timing"
-    override val index = 3
-    override val subtitle = "Delay & sequence rhythm"
-  }
-
-  data object Repeat : Screen {
-    override val routeId = "repeat"
-    override val title = "Repeat"
-    override val index = 4
-    override val subtitle = "Static N-times repeat"
-  }
-
-  data object RepeatIdx : Screen {
-    override val routeId = "repeat-index"
-    override val title = "Repeat w/ Index"
-    override val index = 5
-    override val subtitle = "Per-cycle intensity ramp"
-  }
-
-  data object Preset : Screen {
-    override val routeId = "preset"
-    override val title = "Preset Gallery"
-    override val index = 6
-    override val subtitle = "10 real-world patterns"
-  }
-
-  data object Reactive : Screen {
-    override val routeId = "reactive"
-    override val title = "Reactive"
-    override val index = 7
-    override val subtitle = "State-driven · no buttons ★"
-  }
-
-  data object Algebra : Screen {
-    override val routeId = "algebra"
-    override val title = "Algebra"
-    override val index = 8
-    override val subtitle = "Transform a pattern, see the diff"
-  }
-
-  data object Animation : Screen {
-    override val routeId = "animation"
-    override val title = "Animation"
-    override val index = 9
-    override val subtitle = "Pulses timed by a spring"
-  }
-
-  data object Realtime : Screen {
-    override val routeId = "realtime"
-    override val title = "Realtime"
-    override val index = 10
-    override val subtitle = "Vibration follows your finger"
-  }
-
-  companion object {
-    val modules: List<Screen> =
-      listOf(Single, Intensity, Timing, Repeat, RepeatIdx, Preset, Reactive, Algebra, Animation, Realtime)
-  }
+/** Screens under one heading on [Screen.Home]. */
+enum class ScreenGroup(val title: String, val screens: List<Screen>) {
+  Feel("Feel", listOf(Screen.Single, Screen.Intensity, Screen.Preset, Screen.Realtime)),
+  Compose("Compose", listOf(Screen.Timing, Screen.Repeat, Screen.RepeatIndex, Screen.Algebra)),
+  React("React", listOf(Screen.Reactive, Screen.Animation)),
 }

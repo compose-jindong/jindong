@@ -26,31 +26,20 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.compose.jindong.sample.Res
 import io.github.compose.jindong.sample.ibm_plex_mono_medium
-import io.github.compose.jindong.sample.ibm_plex_mono_regular
-import io.github.compose.jindong.sample.ibm_plex_mono_semibold
 import io.github.compose.jindong.sample.instrument_sans_variable
 import org.jetbrains.compose.resources.Font
 
-/**
- * Role-based text styles for the harness. Numbers and uppercase section labels that the user must be
- * able to verify use the [JindongTypography.monoValue]/etc. mono roles; everything else uses sans.
- *
- * Build with [jindongTypography] passing the families from [instrumentSansFamily] /
- * [ibmPlexMonoFamily].
- */
+/** Text roles. [value] has fixed-width digits so that a number does not move while it changes. */
 @Immutable
 data class JindongTypography(
-  val intro: TextStyle,
-  val cardTitle: TextStyle,
-  val sectionLabel: TextStyle,
-  val monoValue: TextStyle,
-  val monoMicro: TextStyle,
-  val monoAxis: TextStyle,
-  val appBarTitle: TextStyle,
   val wordmark: TextStyle,
-  val chipLabel: TextStyle,
-  val bodySmall: TextStyle,
-  val rowTitle: TextStyle,
+  val title: TextStyle,
+  val heading: TextStyle,
+  val body: TextStyle,
+  val label: TextStyle,
+  val value: TextStyle,
+  val caption: TextStyle,
+  val code: TextStyle,
 )
 
 /**
@@ -87,89 +76,29 @@ fun instrumentSansFamily(): FontFamily = FontFamily(
   ),
 )
 
-/**
- * IBM Plex Mono ships as three static files mapped to W400 / W500 / W600.
- */
 @Composable
-fun ibmPlexMonoFamily(): FontFamily = FontFamily(
-  Font(Res.font.ibm_plex_mono_regular, weight = FontWeight.Normal),
-  Font(Res.font.ibm_plex_mono_medium, weight = FontWeight.Medium),
-  Font(Res.font.ibm_plex_mono_semibold, weight = FontWeight.SemiBold),
-)
-
-@Composable
-fun jindongTypography(
-  sans: FontFamily,
-  mono: FontFamily,
-): JindongTypography = JindongTypography(
-  intro =
-  TextStyle(
+internal fun jindongTypography(): JindongTypography {
+  val sans = instrumentSansFamily()
+  fun style(size: Int, line: Int, weight: FontWeight, tracking: Float = 0f) = TextStyle(
     fontFamily = sans,
-    fontWeight = FontWeight.Normal,
-    fontSize = 13.sp,
-    lineHeight = (13 * 1.55).sp,
-  ),
-  cardTitle =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-  ),
-  sectionLabel =
-  TextStyle(
-    fontFamily = mono,
-    fontWeight = FontWeight.Medium,
-    fontSize = 9.sp,
-    letterSpacing = 0.16.em,
-  ),
-  monoValue =
-  TextStyle(
-    fontFamily = mono,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-  ),
-  monoMicro =
-  TextStyle(
-    fontFamily = mono,
-    fontWeight = FontWeight.Normal,
-    fontSize = 10.sp,
-  ),
-  monoAxis =
-  TextStyle(
-    fontFamily = mono,
-    fontWeight = FontWeight.Normal,
-    fontSize = 9.sp,
-    letterSpacing = 0.12.em,
-  ),
-  appBarTitle =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 15.sp,
-    letterSpacing = (-0.01).em,
-  ),
-  wordmark =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 19.sp,
-  ),
-  chipLabel =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp,
-  ),
-  bodySmall =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.Normal,
-    fontSize = 12.sp,
-  ),
-  rowTitle =
-  TextStyle(
-    fontFamily = sans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 13.sp,
-  ),
-)
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.em,
+  )
+  return JindongTypography(
+    wordmark = style(34, 38, FontWeight.Bold, -0.035f),
+    title = style(24, 30, FontWeight.Bold, -0.025f),
+    heading = style(17, 22, FontWeight.SemiBold, -0.01f),
+    body = style(15, 22, FontWeight.Normal),
+    label = style(15, 20, FontWeight.Medium),
+    value = style(17, 22, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+    caption = style(13, 18, FontWeight.Normal).copy(fontFeatureSettings = "tnum"),
+    code = TextStyle(
+      fontFamily = FontFamily(Font(Res.font.ibm_plex_mono_medium, weight = FontWeight.Medium)),
+      fontWeight = FontWeight.Medium,
+      fontSize = 14.sp,
+      lineHeight = 20.sp,
+    ),
+  )
+}

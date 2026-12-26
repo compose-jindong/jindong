@@ -22,12 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.compose.jindong.JindongProvider
-import io.github.compose.jindong.sample.components.HapticSettingsCard
+import io.github.compose.jindong.sample.components.HapticSettings
 import io.github.compose.jindong.sample.nav.AppRoot
 
 /**
- * Sample entry point. [JindongProvider] sits at the root, once, OUTSIDE the theme/nav switch so the
- * haptic executor survives navigation; [AppRoot] owns the theme and the single-level nav host.
+ * Sample entry point. [JindongProvider] is outside the navigation so that the haptic executor
+ * survives a screen change.
  */
 @Composable
 fun SampleApp() {
@@ -37,7 +37,7 @@ fun SampleApp() {
   JindongProvider(enabled = hapticsEnabled, intensityScale = intensityScale) {
     AppRoot(
       hapticSettings = {
-        HapticSettingsCard(
+        HapticSettings(
           enabled = hapticsEnabled,
           onEnabledChange = { hapticsEnabled = it },
           intensityScale = intensityScale,

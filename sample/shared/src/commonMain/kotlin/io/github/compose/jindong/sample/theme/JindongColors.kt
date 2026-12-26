@@ -19,65 +19,49 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Semantic color tokens for the Jindong sample harness. Token names mirror the design handoff CSS
- * variables 1:1 so the prototype and the Compose port stay in sync.
+ * Quiet metal colors and one [signal] color for everything that vibrates.
  *
- * [accent] is reserved for data visualization (timeline bars) and active states; the primary button
- * uses the inverted [btnBg] / [btnText] pair, not [accent].
+ * [dish] and [sand] are the dark plate that the user plays on, and the grains on it.
+ *
+ * [signal] only fills shapes that vibrate or start a vibration. It is too light for small text on
+ * [plate], so text uses [ink], [inkSoft], or [alert].
  */
 @Immutable
 data class JindongColors(
-  val bg: Color,
-  val surface: Color,
-  val surface2: Color,
-  val border: Color,
-  val border2: Color,
-  val divider: Color,
-  val text: Color,
-  val text2: Color,
-  val text3: Color,
-  val accent: Color,
-  val accentBg: Color,
-  val ok: Color,
-  val warn: Color,
-  val btnBg: Color,
-  val btnText: Color,
+  val plate: Color,
+  val panel: Color,
+  val line: Color,
+  val ink: Color,
+  val inkSoft: Color,
+  val signal: Color,
+  val onSignal: Color,
+  val alert: Color,
+  val dish: Color,
+  val sand: Color,
 )
 
-fun lightColors(): JindongColors = JindongColors(
-  bg = Color(0xFFFFFFFF),
-  surface = Color(0xFFFFFFFF),
-  surface2 = Color(0xFFFAFAFA),
-  border = Color(0xFFECECEC),
-  border2 = Color(0xFFE4E4E7),
-  divider = Color(0xFFF4F4F5),
-  text = Color(0xFF18181B),
-  text2 = Color(0xFF52525B),
-  text3 = Color(0xFFA1A1AA),
-  accent = Color(0xFF2F5FE0),
-  // rgba(47,95,224,0.07) baked: 0.07*255 ~= 18 = 0x12
-  accentBg = Color(0x122F5FE0),
-  ok = Color(0xFF16A34A),
-  warn = Color(0xFFD97706),
-  btnBg = Color(0xFF18181B),
-  btnText = Color(0xFFFFFFFF),
+internal val lightColors = JindongColors(
+  plate = Color(0xFFDFE3E8),
+  panel = Color(0xFFEFF2F5),
+  line = Color(0xFFB9C0CA),
+  ink = Color(0xFF1B1D22),
+  inkSoft = Color(0xFF4B515B),
+  signal = Color(0xFFFF4B1F),
+  onSignal = Color(0xFF1B1D22),
+  alert = Color(0xFFA32A08),
+  dish = Color(0xFF1B1D22),
+  sand = Color(0xFFEEF1F5),
 )
 
-fun darkColors(): JindongColors = JindongColors(
-  bg = Color(0xFF101012),
-  surface = Color(0xFF161618),
-  surface2 = Color(0xFF16161A),
-  border = Color(0xFF232327),
-  border2 = Color(0xFF2E2E32),
-  divider = Color(0xFF1C1C1F),
-  text = Color(0xFFF4F4F5),
-  text2 = Color(0xFFA1A1AA),
-  text3 = Color(0xFF71717A),
-  accent = Color(0xFF6B93FF),
-  // rgba(107,147,255,0.14) baked: 0.14*255 ~= 36 = 0x24
-  accentBg = Color(0x246B93FF),
-  ok = Color(0xFF34D399),
-  warn = Color(0xFFFBBF24),
-  btnBg = Color(0xFFF4F4F5),
-  btnText = Color(0xFF101012),
+internal val darkColors = JindongColors(
+  plate = Color(0xFF1A1E26),
+  panel = Color(0xFF262C37),
+  line = Color(0xFF475060),
+  ink = Color(0xFFEEF1F5),
+  inkSoft = Color(0xFFAEB6C2),
+  signal = Color(0xFFFF5A30),
+  onSignal = Color(0xFF1B1D22),
+  alert = Color(0xFFFF9A7D),
+  dish = Color(0xFF0C0E12),
+  sand = Color(0xFFEEF1F5),
 )

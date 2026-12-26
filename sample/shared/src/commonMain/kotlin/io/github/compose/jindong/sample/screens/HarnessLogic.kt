@@ -15,11 +15,9 @@
  */
 package io.github.compose.jindong.sample.screens
 
-import androidx.compose.ui.graphics.Color
 import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
-import io.github.compose.jindong.core.model.ScheduledHapticEvent
 import io.github.compose.jindong.core.model.repeated
 import io.github.compose.jindong.core.model.reversed
 import io.github.compose.jindong.core.model.scaleIntensity
@@ -27,30 +25,39 @@ import io.github.compose.jindong.core.model.timeStretch
 import io.github.compose.jindong.core.ms
 import kotlin.math.ceil
 
-// Pure, side-effect-free logic shared across the harness screens. Kept out of the composables so the
-// timeline math (which must always reflect live control values) is trivially correct and verifiable.
+/** The named strengths of the library, and one that the user sets. */
+internal enum class Strength(val intensity: HapticIntensity?) {
+  Light(HapticIntensity.LIGHT),
+  Medium(HapticIntensity.MEDIUM),
+  Strong(HapticIntensity.STRONG),
+  High(HapticIntensity.HIGH),
+  Custom(null),
+}
 
-/** Intensity-chip identifiers for the Single Haptic screen, in display order. */
-internal val intensityChips: List<String> = listOf("LIGHT", "MEDIUM", "STRONG", "HIGH", "CUSTOM")
+internal val presetStrengths: List<Strength> = Strength.entries - Strength.Custom
 
-/** The four amplitude presets shown on the Intensity Lab, ascending. */
-internal val ascendingPresets: List<HapticIntensity> =
-  listOf(HapticIntensity.LIGHT, HapticIntensity.MEDIUM, HapticIntensity.STRONG, HapticIntensity.HIGH)
+internal fun singlePattern(durationMs: Int, intensity: Float, startMs: Int = 0): HapticPattern = buildHapticPattern {
+  if (startMs > 0) delay(startMs.ms)
+  haptic(durationMs.ms, HapticIntensity.Custom(intensity))
+}
 
-/** Maps a preset chip label to its fixed intensity value (CUSTOM resolves at the call site). */
-internal fun presetIntensity(chip: String): HapticIntensity = when (chip) {
-  "LIGHT" -> HapticIntensity.LIGHT
-  "MEDIUM" -> HapticIntensity.MEDIUM
-  "STRONG" -> HapticIntensity.STRONG
-  "HIGH" -> HapticIntensity.HIGH
-  else -> HapticIntensity.MEDIUM
+/** Four rising strengths of 100 ms each. */
+internal fun staircasePattern(): HapticPattern = buildHapticPattern {
+  presetStrengths.forEachIndexed { index, strength ->
+    delay(if (index == 0) 20.ms else 80.ms)
+    haptic(100.ms, checkNotNull(strength.intensity))
+  }
 }
 
 /** Ramp direction for Repeat-with-Index. */
-internal enum class RampDirection { In, Out, None }
+internal enum class RampDirection(val label: String) {
+  In("Fade in"),
+  Out("Fade out"),
+  None("Constant"),
+}
 
 /**
- * Per-cycle intensity ramp for iteration [i] of [count] passes (handoff 05).
+ * Per-cycle intensity ramp for iteration [i] of [count] passes.
  *
  * `f = (count <= 1) ? 0 : i / (count - 1)`
  * - [RampDirection.In]:  `0.2 + 0.8f` (weak to strong)
@@ -71,7 +78,7 @@ internal fun ramp(
 }
 
 /**
- * Timeline window for the Timing screen (handoff 03): `max(600, ceil(total / 200) * 200)` where
+ * Timeline window for the Timing screen: `max(600, ceil(total / 200) * 200)` where
  * [totalMs] is the sum of all node durations, floored at 200.
  */
 internal fun timingWindow(totalMs: Int): Long {
@@ -80,7 +87,7 @@ internal fun timingWindow(totalMs: Int): Long {
   return maxOf(600L, rounded)
 }
 
-/** A node in the Timing screen rhythm builder: either a tap of [ms] or a pause of [ms] (handoff 03). */
+/** A node in the Timing screen rhythm builder: either a tap of [ms] or a pause of [ms]. */
 internal enum class NodeType { Tap, Pause }
 
 internal data class Node(
@@ -88,100 +95,67 @@ internal data class Node(
   val ms: Int,
 )
 
-/** A single literal event tuple `(start, dur, intensity)` for a preset (handoff 06). */
-internal data class PresetEvent(
-  val start: Long,
-  val dur: Long,
-  val intensity: Float,
-)
+internal const val TAP_INTENSITY = 0.7f
 
-/** A preset gallery entry: name, description, tone color, total span and its literal event list. */
-internal data class Preset(
-  val name: String,
-  val desc: String,
-  val tone: Long,
-  val span: Long,
-  val events: List<PresetEvent>,
-)
+internal val defaultRhythm: List<Node> = listOf(Node(NodeType.Tap, 30), Node(NodeType.Pause, 120), Node(NodeType.Tap, 30))
 
-private fun ev(
-  start: Long,
-  dur: Long,
-  intensity: Float,
-) = PresetEvent(start, dur, intensity)
+/** One vibration for each tap. A pause only moves the time forward. */
+internal fun timingPattern(nodes: List<Node>): HapticPattern = buildHapticPattern {
+  nodes.forEach { node ->
+    when (node.type) {
+      NodeType.Tap -> haptic(node.ms.ms, HapticIntensity.Custom(TAP_INTENSITY))
+      NodeType.Pause -> delay(node.ms.ms)
+    }
+  }
+}
 
-// Tone colors copied verbatim from handoff 06. Neutral entries resolve to text3 at the call site.
-private const val TONE_NEUTRAL = 0L // sentinel: render with text3
-private const val TONE_GREEN = 0xFF22C55E
-private const val TONE_BLUE = 0xFF2F5FE0
-private const val TONE_RED = 0xFFEF4444
-private const val TONE_ORANGE = 0xFFF59E0B
+internal const val UNIT_INTENSITY = 0.7f
 
-/** The ten real-world presets (handoff 06), event tuples and tone hex copied verbatim. */
-internal val presets: List<Preset> =
-  listOf(
-    Preset("Single Tap", "50ms single", TONE_NEUTRAL, 200, listOf(ev(0, 50, 0.6f))),
-    Preset("Double Tap", "tap-pause-tap", TONE_NEUTRAL, 300, listOf(ev(0, 40, 0.6f), ev(130, 40, 0.6f))),
-    Preset(
-      "Triple Tap",
-      "(tap+pause) × 3",
-      TONE_NEUTRAL,
-      420,
-      listOf(ev(0, 40, 0.6f), ev(130, 40, 0.6f), ev(260, 40, 0.6f)),
-    ),
-    Preset("Light Feedback", "40ms LIGHT", TONE_GREEN, 160, listOf(ev(0, 40, 0.25f))),
-    Preset("Strong Feedback", "80ms STRONG", TONE_BLUE, 200, listOf(ev(0, 80, 0.75f))),
-    Preset(
-      "Heartbeat",
-      "strong-soft × 2, long rest",
-      TONE_RED,
-      900,
-      listOf(ev(0, 60, 0.9f), ev(110, 50, 0.4f), ev(480, 60, 0.9f), ev(590, 50, 0.4f)),
-    ),
-    Preset("Notification", "soft → strong", TONE_ORANGE, 340, listOf(ev(0, 50, 0.4f), ev(160, 60, 0.8f))),
-    Preset(
-      "Success",
-      "LIGHT→MEDIUM→STRONG",
-      TONE_GREEN,
-      460,
-      listOf(ev(0, 50, 0.3f), ev(150, 50, 0.55f), ev(300, 60, 0.8f)),
-    ),
-    Preset(
-      "Error",
-      "HIGH × 3, urgent",
-      TONE_RED,
-      360,
-      listOf(ev(0, 60, 1.0f), ev(120, 60, 1.0f), ev(240, 60, 1.0f)),
-    ),
-    Preset(
-      "Ramp Up",
-      "LIGHT→MEDIUM→STRONG→HIGH",
-      TONE_BLUE,
-      560,
-      listOf(ev(0, 50, 0.25f), ev(140, 50, 0.5f), ev(280, 50, 0.75f), ev(420, 60, 1.0f)),
-    ),
-  )
+internal fun repeatPattern(count: Int): HapticPattern = buildHapticPattern {
+  repeat(count) {
+    haptic(60.ms, HapticIntensity.Custom(UNIT_INTENSITY))
+    delay(90.ms)
+  }
+}
 
-/** Resolves a preset tone constant to a Color, or null for the neutral (text3) sentinel. */
-internal fun Preset.toneColor(): Color? = if (tone == TONE_NEUTRAL) null else Color(tone)
+internal val ringingPattern: HapticPattern = buildHapticPattern {
+  haptic(100.ms, HapticIntensity.STRONG)
+  delay(200.ms)
+  repeatForever {
+    haptic(400.ms)
+    delay(600.ms)
+  }
+}
 
-/** Timeline window for a preset card (handoff 06): `max(span * 1.1, 200)`. */
-internal fun presetWindow(span: Long): Long = maxOf((span * 1.1).toLong(), 200L)
+internal fun repeatIndexPattern(count: Int, direction: RampDirection): HapticPattern = buildHapticPattern {
+  repeat(count) { index ->
+    haptic(70.ms, HapticIntensity.Custom(ramp(index, count, direction)))
+    delay(70.ms)
+  }
+}
 
-/** Builds a [HapticPattern] from a preset's literal event tuples. */
-internal fun Preset.toPattern(): HapticPattern = HapticPattern(
-  events.map { event ->
-    ScheduledHapticEvent(
-      startTimeMs = event.start,
-      durationMs = event.dur,
-      intensity = HapticIntensity.Custom(event.intensity),
-    )
-  },
-  durationMs = span,
-)
+internal fun reactiveCountPattern(count: Int): HapticPattern = buildHapticPattern {
+  repeat(count) {
+    haptic(60.ms, HapticIntensity.Custom(0.7f))
+    delay(80.ms)
+  }
+}
+
+/** About what the default spring plays: strong pulses at the crossings, then a light one at rest. */
+internal val springPreviewPattern: HapticPattern = buildHapticPattern {
+  repeat(3) {
+    haptic(24.ms, HapticIntensity.STRONG)
+    delay(200.ms)
+  }
+  delay(120.ms)
+  haptic(24.ms, HapticIntensity.LIGHT)
+}
+
+/** Timeline window of a preset, with a little room after the end. */
+internal fun presetWindow(durationMs: Long): Long = maxOf((durationMs * 1.1).toLong(), 200L)
 
 /**
- * The fixed base pattern for the Algebra screen (handoff 08): an asymmetric strong→weak ramp with
+ * The fixed base pattern for the Algebra screen: an asymmetric strong→weak ramp with
  * widening gaps. Front-loaded and lopsided so that [reversed] visibly flips it and [timeStretch] /
  * [scaleIntensity] read at a glance on the timeline.
  */
@@ -193,12 +167,12 @@ internal fun algebraBasePattern(): HapticPattern = buildHapticPattern {
   haptic(40.ms, HapticIntensity.Custom(0.3f))
 }
 
-/** A single algebra transform the demo can toggle on top of the base pattern (handoff 08). */
+/** A single algebra transform the demo can toggle on top of the base pattern. */
 internal enum class AlgebraTransform(
   val label: String,
-  val expr: String,
+  val expression: String,
 ) {
-  None("Identity", "base"),
+  None("Unchanged", "base"),
   Scale("scaleIntensity", "base.scaleIntensity(0.5)"),
   Stretch("timeStretch", "base.timeStretch(2.0)"),
   Reverse("reversed", "base.reversed()"),

@@ -24,37 +24,20 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
-private val LocalJindongColors =
-  staticCompositionLocalOf<JindongColors> {
-    error("JindongColors not provided. Wrap content in JindongTheme { }.")
-  }
+private val LocalJindongColors = staticCompositionLocalOf<JindongColors> { error("Wrap content in JindongTheme { }.") }
 
 private val LocalJindongTypography =
-  staticCompositionLocalOf<JindongTypography> {
-    error("JindongTypography not provided. Wrap content in JindongTheme { }.")
-  }
+  staticCompositionLocalOf<JindongTypography> { error("Wrap content in JindongTheme { }.") }
 
-/**
- * Root theme for the Jindong sample harness. Provides [JindongColors] and [JindongTypography] and
- * paints [JindongColors.bg] as the screen background.
- *
- * The [darkTheme] flag is driven by the caller (AppRoot) so the manual toggle can override the
- * system preference per the handoff.
- */
+/** Provides colors and text styles, and paints the plate behind [content]. */
 @Composable
-fun JindongTheme(
-  darkTheme: Boolean,
-  content: @Composable () -> Unit,
-) {
-  val colors = if (darkTheme) darkColors() else lightColors()
-  val typography = jindongTypography(sans = instrumentSansFamily(), mono = ibmPlexMonoFamily())
+fun JindongTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
+  val colors = if (darkTheme) darkColors else lightColors
   CompositionLocalProvider(
     LocalJindongColors provides colors,
-    LocalJindongTypography provides typography,
+    LocalJindongTypography provides jindongTypography(),
   ) {
-    Box(modifier = Modifier.fillMaxSize().background(colors.bg)) {
-      content()
-    }
+    Box(modifier = Modifier.fillMaxSize().background(colors.plate)) { content() }
   }
 }
 
