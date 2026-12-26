@@ -4,6 +4,7 @@
     "jindong",
     "jindong-provider",
     "jindong-scope",
+    "animation-haptics",
     "...composable-dsl"
   ]
 }
