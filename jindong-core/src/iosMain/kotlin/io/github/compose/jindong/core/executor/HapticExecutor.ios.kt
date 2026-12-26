@@ -15,8 +15,11 @@
  */
 package io.github.compose.jindong.core.executor
 
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.checkedTimeAdd
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import platform.darwin.dispatch_async
@@ -26,8 +29,9 @@ import kotlin.time.TimeSource
 private val callbackQueue = dispatch_queue_create("io.github.compose.jindong.haptic-callbacks", null)
 
 internal class DefaultIosHapticExecutor(
-  timeSource: TimeSource = TimeSource.Monotonic,
+  private val timeSource: TimeSource = TimeSource.Monotonic,
   private val driver: IosHapticDriver = CoreHapticsDriver,
+  private val realtimeDispatcher: CoroutineDispatcher = Dispatchers.Default,
   private val enqueueCallback: (() -> Unit) -> Unit = { dispatch_async(callbackQueue, it) },
 ) : HapticExecutor {
   private val sessions = PlaybackSessions(timeSource)
@@ -55,17 +59,30 @@ internal class DefaultIosHapticExecutor(
     if (plan.players.isEmpty()) return@start null
     val logicalDeadline = checkedTimeAdd(pattern.durationMs, IOS_SCHEDULING_LEAD_MS, "Core Haptics scheduling")
     try {
-      startPlayers(plan, logicalDeadline)
+      startPlayers(plan.players, logicalDeadline)
     } catch (failure: Exception) {
       failedPlayback(failure)
     }
   }
 
-  private fun startPlayers(plan: IosPlaybackPlan, logicalDeadline: Long): NativePlayback {
-    val currentEngine = ensureEngine()
+  @ExperimentalJindongApi
+  override fun createPlayer(): HapticPlayer = RealtimeHapticPlayer(sessions, timeSource, realtimeDispatcher) { target ->
+    playbackEngine = null
+    if (!isSupported) return@RealtimeHapticPlayer null
     val players = mutableListOf<IosHapticPlayer>()
+    val playback = startPlayers(listOf(target.toIosPlayerPlan()), IOS_REALTIME_DURATION_MS + IOS_SCHEDULING_LEAD_MS, players)
+    IosRealtimeOutput(target, playback, players.single())
+  }
+
+  /** Starts one player per plan together and adds each of them to [players]. */
+  private fun startPlayers(
+    plans: List<IosPlayerPlan>,
+    logicalDeadline: Long,
+    players: MutableList<IosHapticPlayer> = mutableListOf(),
+  ): NativePlayback {
+    val currentEngine = ensureEngine()
     try {
-      plan.players.forEach { players += currentEngine.native.createPlayer(it) }
+      plans.forEach { players += currentEngine.native.createPlayer(it) }
     } catch (failure: Throwable) {
       stopPlayers(players, failure)
       throw failure

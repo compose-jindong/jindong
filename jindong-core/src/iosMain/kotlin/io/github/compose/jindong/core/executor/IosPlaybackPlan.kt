@@ -23,7 +23,7 @@ import io.github.compose.jindong.core.model.checkedEventCount
 import io.github.compose.jindong.core.model.checkedTimeAdd
 
 internal const val IOS_SCHEDULING_LEAD_MS: Long = 10L
-private const val MAX_CONTINUOUS_DURATION_MS = 30_000L
+internal const val MAX_CONTINUOUS_DURATION_MS: Long = 30_000L
 
 internal data class IosPlannedEvent(
   val startTimeMs: Long,
@@ -44,6 +44,7 @@ internal data class IosPlannedCurve(
 internal data class IosPlayerPlan(
   val events: List<IosPlannedEvent>,
   val curves: List<IosPlannedCurve> = emptyList(),
+  val initialControls: IosHapticControls? = null,
 )
 
 internal data class IosPlaybackPlan(

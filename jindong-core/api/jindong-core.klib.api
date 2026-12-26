@@ -10,6 +10,10 @@ open annotation class io.github.compose.jindong.core.dsl/HapticDslMarker : kotli
     constructor <init>() // io.github.compose.jindong.core.dsl/HapticDslMarker.<init>|<init>(){}[0]
 }
 
+open annotation class io.github.compose.jindong.core/ExperimentalJindongApi : kotlin/Annotation { // io.github.compose.jindong.core/ExperimentalJindongApi|null[0]
+    constructor <init>() // io.github.compose.jindong.core/ExperimentalJindongApi.<init>|<init>(){}[0]
+}
+
 final enum class io.github.compose.jindong.core.executor/HapticPlaybackBackend : kotlin/Enum<io.github.compose.jindong.core.executor/HapticPlaybackBackend> { // io.github.compose.jindong.core.executor/HapticPlaybackBackend|null[0]
     enum entry ANDROID_ENVELOPE // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_ENVELOPE|null[0]
     enum entry ANDROID_PRIMITIVES // io.github.compose.jindong.core.executor/HapticPlaybackBackend.ANDROID_PRIMITIVES|null[0]
@@ -54,6 +58,7 @@ abstract interface io.github.compose.jindong.core.executor/HapticExecutor { // i
     abstract fun executeAsync(io.github.compose.jindong.core.model/HapticPattern): io.github.compose.jindong.core.executor/HapticHandle // io.github.compose.jindong.core.executor/HapticExecutor.executeAsync|executeAsync(io.github.compose.jindong.core.model.HapticPattern){}[0]
     abstract fun release() // io.github.compose.jindong.core.executor/HapticExecutor.release|release(){}[0]
     abstract suspend fun execute(io.github.compose.jindong.core.model/HapticPattern) // io.github.compose.jindong.core.executor/HapticExecutor.execute|execute(io.github.compose.jindong.core.model.HapticPattern){}[0]
+    open fun createPlayer(): io.github.compose.jindong.core.executor/HapticPlayer // io.github.compose.jindong.core.executor/HapticExecutor.createPlayer|createPlayer(){}[0]
     open fun diagnose(io.github.compose.jindong.core.model/HapticPattern): io.github.compose.jindong.core.executor/HapticPlaybackDiagnostics // io.github.compose.jindong.core.executor/HapticExecutor.diagnose|diagnose(io.github.compose.jindong.core.model.HapticPattern){}[0]
 }
 
@@ -64,6 +69,17 @@ abstract interface io.github.compose.jindong.core.executor/HapticHandle { // io.
         open fun <get-failure>(): kotlin/Throwable? // io.github.compose.jindong.core.executor/HapticHandle.failure.<get-failure>|<get-failure>(){}[0]
 
     abstract fun cancel() // io.github.compose.jindong.core.executor/HapticHandle.cancel|cancel(){}[0]
+}
+
+abstract interface io.github.compose.jindong.core.executor/HapticPlayer { // io.github.compose.jindong.core.executor/HapticPlayer|null[0]
+    abstract val isActive // io.github.compose.jindong.core.executor/HapticPlayer.isActive|{}isActive[0]
+        abstract fun <get-isActive>(): kotlin/Boolean // io.github.compose.jindong.core.executor/HapticPlayer.isActive.<get-isActive>|<get-isActive>(){}[0]
+    open val failure // io.github.compose.jindong.core.executor/HapticPlayer.failure|{}failure[0]
+        open fun <get-failure>(): kotlin/Throwable? // io.github.compose.jindong.core.executor/HapticPlayer.failure.<get-failure>|<get-failure>(){}[0]
+
+    abstract fun start(kotlin/Float, kotlin/Float = ...) // io.github.compose.jindong.core.executor/HapticPlayer.start|start(kotlin.Float;kotlin.Float){}[0]
+    abstract fun stop() // io.github.compose.jindong.core.executor/HapticPlayer.stop|stop(){}[0]
+    abstract fun update(kotlin/Float, kotlin/Float) // io.github.compose.jindong.core.executor/HapticPlayer.update|update(kotlin.Float;kotlin.Float){}[0]
 }
 
 final class io.github.compose.jindong.core.dsl/HapticCurveScope { // io.github.compose.jindong.core.dsl/HapticCurveScope|null[0]

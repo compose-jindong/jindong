@@ -45,6 +45,10 @@ public abstract interface class io/github/compose/jindong/JindongScope {
 public abstract interface annotation class io/github/compose/jindong/JindongScopeMarker : java/lang/annotation/Annotation {
 }
 
+public final class io/github/compose/jindong/RememberHapticPlayerKt {
+	public static final fun rememberHapticPlayer (Landroidx/compose/runtime/Composer;I)Lio/github/compose/jindong/core/executor/HapticPlayer;
+}
+
 public final class io/github/compose/jindong/dsl/ClipKt {
 	public static final fun Clip (Lio/github/compose/jindong/JindongScope;Lio/github/compose/jindong/core/model/HapticPattern;Landroidx/compose/runtime/Composer;I)V
 }

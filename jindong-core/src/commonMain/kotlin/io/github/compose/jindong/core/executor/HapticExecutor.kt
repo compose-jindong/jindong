@@ -15,6 +15,7 @@
  */
 package io.github.compose.jindong.core.executor
 
+import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.model.HapticPattern
 
 /**
@@ -85,6 +86,16 @@ interface HapticExecutor {
    * @return A [HapticHandle] that can be used to cancel the execution
    */
   fun executeAsync(pattern: HapticPattern): HapticHandle
+
+  /**
+   * Creates a player for a vibration that follows live input. It does not vibrate until
+   * [HapticPlayer.start], and it stops when this executor plays something else or is released.
+   *
+   * The default implementation returns a player that never becomes active, so executors that do not
+   * support realtime playback stay silent.
+   */
+  @ExperimentalJindongApi
+  fun createPlayer(): HapticPlayer = InactiveHapticPlayer
 
   /**
    * Releases any resources held by the executor.
