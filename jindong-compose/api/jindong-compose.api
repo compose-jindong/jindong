@@ -41,6 +41,7 @@ public final class io/github/compose/jindong/HapticTicksKt {
 }
 
 public final class io/github/compose/jindong/JindongKt {
+	public static final fun Jindong (Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 	public static final fun Jindong ([Ljava/lang/Object;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 	public static final fun Jindong ([Ljava/lang/Object;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }
