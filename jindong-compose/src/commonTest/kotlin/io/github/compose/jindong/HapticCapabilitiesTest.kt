@@ -15,23 +15,40 @@
  */
 package io.github.compose.jindong
 
-import io.kotest.assertions.assertSoftly
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.runComposeUiTest
+import io.github.compose.jindong.core.executor.HapticCapabilities
+import io.github.compose.jindong.core.executor.HapticExecutor
+import io.github.compose.jindong.executor.LocalHapticExecutor
+import io.github.compose.jindong.executor.RecordingHapticExecutor
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+@OptIn(ExperimentalTestApi::class)
 class HapticCapabilitiesTest :
   FunSpec({
-    test("HapticCapabilities holds the supplied values") {
-      val capabilities = HapticCapabilities(
-        isSupported = true,
-        hasAmplitudeControl = false,
-        platform = HapticPlatform.Android,
-      )
+    test("capabilities follow the provided executor") {
+      runComposeUiTest {
+        val executor = mutableStateOf(fakeExecutor(hasAmplitudeControl = true))
+        var capabilities: HapticCapabilities? = null
+        setContent {
+          CompositionLocalProvider(LocalHapticExecutor provides executor.value) {
+            capabilities = rememberHapticCapabilities()
+          }
+        }
 
-      assertSoftly(capabilities) {
-        isSupported shouldBe true
-        hasAmplitudeControl shouldBe false
-        platform shouldBe HapticPlatform.Android
+        waitForIdle()
+        capabilities shouldBe HapticCapabilities(isSupported = true, hasAmplitudeControl = true)
+
+        executor.value = fakeExecutor(hasAmplitudeControl = false)
+        waitForIdle()
+        capabilities shouldBe HapticCapabilities(isSupported = true, hasAmplitudeControl = false)
       }
     }
   })
+
+private fun fakeExecutor(hasAmplitudeControl: Boolean): HapticExecutor = object : HapticExecutor by RecordingHapticExecutor() {
+  override val hasAmplitudeControl = hasAmplitudeControl
+}

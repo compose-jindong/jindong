@@ -85,6 +85,33 @@ Reported durations cover the intro and one lap. The playback handle stays active
 Call `executor.diagnose(pattern)` to inspect the selected backend without starting vibration.
 Execution uses the same plan. Diagnostics include capabilities, logical duration, estimated native duration, approximations, and an unsupported reason.
 
+### Approximations
+
+`approximations` lists how the output differs from the authored pattern. Check `kind` in code. `description` is an English explanation for logs, and its wording can change in any release.
+
+```kotlin
+val plan = rememberHapticPlaybackDiagnostics(pattern)
+val flat = plan.approximations.any { it.kind == HapticApproximationKind.AmplitudeLost }
+```
+
+| Kind | Meaning |
+|---|---|
+| `AmplitudeLost` | The motor only turns on and off, so every audible intensity plays at full strength. |
+| `SharpnessLost` | Sharpness is ignored. |
+| `SharpnessQuantized` | Sharpness selects one of a few fixed textures. |
+| `CurveSampled` | An intensity curve plays as short constant steps. |
+| `TransientShaped` | The platform path decides the length or shape of a transient's pulse. |
+| `OverlapMerged` | Overlapping events play as one output that follows the strongest event. |
+| `TimingShifted` | Output starts or changes slightly off its authored time. |
+| `DurationExtended` | Vibration continues past its authored end. Silent padding does not count. |
+| `OutputInterrupted` | Continuous output can have a short break or restart. |
+| `BackendFallback` | A more expressive native path was not usable for this pattern on this device. |
+
+A kind describes the selected path. It can appear even when the pattern does not depend on what was lost, and one kind can appear more than once.
+Later releases can add values to `HapticApproximationKind` and `HapticPlaybackBackend`, so give a `when` an `else` branch.
+
+### Durations
+
 Logical duration controls composition and repetition spacing. Native pulse and compatibility tails do not change it.
 Execution waits for the longer of the logical duration and estimated native duration.
 These durations estimate actuator completion; they are not physical measurements.

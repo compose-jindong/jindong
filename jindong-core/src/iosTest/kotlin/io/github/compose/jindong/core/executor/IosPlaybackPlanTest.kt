@@ -27,7 +27,7 @@ import io.kotest.matchers.shouldBe
 
 class IosPlaybackPlanTest :
   FunSpec({
-    val capable = HapticDeviceCapabilities(true, true)
+    val capable = HapticCapabilities(true, true)
 
     test("zero duration transient is audible while legacy zero duration continuous is silent") {
       val transient = richEvent(40, 0, HapticEventType.TRANSIENT)
@@ -37,7 +37,7 @@ class IosPlaybackPlanTest :
       plan.players.single().events.single().startTimeMs shouldBe 40L
       plan.diagnostics.logicalDurationMs shouldBe 100L
       plan.diagnostics.estimatedNativeDurationMs shouldBe 50L
-      plan.diagnostics.approximations.any { it.contains("hardware-defined") } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.TransientShaped } shouldBe true
     }
 
     test("curves replace fixed intensity and normalize native bases") {
@@ -85,7 +85,7 @@ class IosPlaybackPlanTest :
     }
 
     test("unsupported devices preserve the diagnostic logical duration without native output") {
-      val plan = HapticPattern(listOf(richEvent(0, 100))).iosPlaybackPlan(HapticDeviceCapabilities(false, false))
+      val plan = HapticPattern(listOf(richEvent(0, 100))).iosPlaybackPlan(HapticCapabilities(false, false))
       plan.players shouldBe emptyList()
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.UNSUPPORTED
       plan.diagnostics.logicalDurationMs shouldBe 100L
@@ -100,7 +100,7 @@ class IosPlaybackPlanTest :
       player.events.map { it.startTimeMs } shouldBe listOf(10L, 30_010L, 60_010L)
       player.events.map { it.durationMs } shouldBe listOf(30_000L, 30_000L, 1L)
       player.curves.single().points shouldBe curve.points
-      plan.diagnostics.approximations.any { it.contains("split") } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.OutputInterrupted } shouldBe true
       shouldThrow<IllegalArgumentException> {
         HapticPattern(listOf(richEvent(0, Long.MAX_VALUE))).iosPlaybackPlan(capable)
       }
@@ -146,7 +146,7 @@ class IosPlaybackPlanTest :
       plan.players.single().events.map { it.startTimeMs to it.durationMs } shouldBe
         listOf(0L to 30_000L, 30_000L to 30_000L, 60_000L to 5_000L)
       plan.players.single().loopMs shouldBe 66_000L
-      plan.diagnostics.approximations.any { it.contains("one pass") } shouldBe true
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.OutputInterrupted } shouldBe true
     }
   })
 

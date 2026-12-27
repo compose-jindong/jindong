@@ -27,6 +27,8 @@ Jindong(trigger) {
 }
 ```
 
+See [Approximations](/docs/guide/android-playback#approximations) for the kinds that `approximations` can report.
+
 `Jindong` skips the haptic when native playback fails, so a failure does not crash the UI. To find the cause, call `playAsync()` and read `HapticHandle.failure`. It reports failures at startup and during playback. Suspending playback, such as `play()`, throws the same failure.
 Player cancellation and engine disposal failures during reset or stopped callbacks use the same failure path. Cleanup finishes before waiting callers resume.
 If playback and cleanup both fail, the playback error remains primary and retains the cleanup errors as suppressed exceptions.

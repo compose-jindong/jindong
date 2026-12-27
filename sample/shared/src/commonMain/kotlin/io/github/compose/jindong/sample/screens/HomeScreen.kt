@@ -52,9 +52,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.compose.jindong.HapticCapabilities
-import io.github.compose.jindong.HapticPlatform
 import io.github.compose.jindong.core.ExperimentalJindongApi
+import io.github.compose.jindong.core.executor.HapticCapabilities
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.rememberHapticCapabilities
 import io.github.compose.jindong.rememberHapticPlayer
@@ -208,13 +207,12 @@ private fun previewPattern(screen: Screen): HapticPattern = when (screen) {
 
 private fun describe(capabilities: HapticCapabilities): String = when {
   !capabilities.isSupported -> "This device cannot vibrate. You can still see every pattern."
-  capabilities.platform == HapticPlatform.Ios -> "This device plays every strength and sharpness."
   capabilities.hasAmplitudeControl -> "This device plays every strength."
   else -> "This device vibrates at one strength only."
 }
 
 private fun warningFor(screen: Screen, capabilities: HapticCapabilities): String? {
-  val hasOneStrength = capabilities.platform == HapticPlatform.Android && !capabilities.hasAmplitudeControl
+  val hasOneStrength = capabilities.isSupported && !capabilities.hasAmplitudeControl
   val needsStrength = screen == Screen.Intensity || screen == Screen.RepeatIndex
   return if (hasOneStrength && needsStrength) "All strengths feel the same on this device" else null
 }

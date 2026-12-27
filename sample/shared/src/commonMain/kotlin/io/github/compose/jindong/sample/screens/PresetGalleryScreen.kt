@@ -91,7 +91,7 @@ fun PresetGalleryScreen(onBack: () -> Unit) {
       val details = buildList {
         add("Backend: ${diagnostics.backend.name.lowercase().replace('_', ' ')}")
         add("Pattern: ${diagnostics.logicalDurationMs} ms. Estimate on this device: ${diagnostics.estimatedNativeDurationMs} ms")
-        addAll(diagnostics.approximations)
+        addAll(diagnostics.approximations.map { it.description })
         diagnostics.unsupportedReason?.let(::add)
       }
       details.forEach { Text(it, style = JindongTheme.typography.body, color = colors.inkSoft) }

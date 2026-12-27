@@ -17,6 +17,7 @@ package io.github.compose.jindong
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -67,13 +68,14 @@ fun HapticTicks(
   val executor = LocalHapticExecutor.current
   val currentValue by rememberUpdatedState(value)
   val currentContent by rememberUpdatedState(content)
+  val currentLocals by rememberUpdatedState(currentCompositionLocalContext)
 
   LaunchedEffect(tracker, executor) {
     snapshotFlow { currentValue() }
       // Filter first: a change that does not tick must not cancel the tick being played.
       .filter { tracker.moveTo(it) }
       .collectLatest {
-        val pattern = compilePattern(currentContent)
+        val pattern = compilePattern(currentLocals, currentContent)
         try {
           executor.execute(pattern)
         } catch (cancellation: CancellationException) {

@@ -28,7 +28,7 @@ class HapticPlaybackDiagnosticsTest :
       val diagnostic = executor.diagnose(HapticPattern(emptyList(), 120L))
 
       diagnostic.backend shouldBe HapticPlaybackBackend.CUSTOM
-      diagnostic.capabilities shouldBe HapticDeviceCapabilities(true, false)
+      diagnostic.capabilities shouldBe HapticCapabilities(true, false)
       diagnostic.logicalDurationMs shouldBe 120L
       diagnostic.estimatedNativeDurationMs shouldBe 120L
       executor.executedPatterns shouldBe emptyList()

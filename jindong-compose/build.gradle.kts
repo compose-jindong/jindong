@@ -55,6 +55,10 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        all {
+            languageSettings.optIn("io.github.compose.jindong.core.InternalJindongApi")
+        }
+
         commonMain.dependencies {
             api(project(":jindong-core"))
             api(libs.compose.animation.core)

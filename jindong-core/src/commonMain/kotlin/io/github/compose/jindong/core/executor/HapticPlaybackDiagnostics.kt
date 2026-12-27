@@ -15,7 +15,11 @@
  */
 package io.github.compose.jindong.core.executor
 
-/** The native path selected for a complete pattern. */
+/**
+ * The native path selected for a complete pattern.
+ *
+ * Later releases can add values, so give a `when` an `else` branch.
+ */
 public enum class HapticPlaybackBackend {
   SILENT,
   UNSUPPORTED,
@@ -26,10 +30,17 @@ public enum class HapticPlaybackBackend {
   IOS_CORE_HAPTICS,
 }
 
-/** Device capabilities with the same meaning across platforms. Native effect support stays in each executor. */
-public data class HapticDeviceCapabilities(
-  val supportsHaptics: Boolean,
-  val supportsAmplitudeControl: Boolean,
+/**
+ * What the device can render, with the same meaning on every platform.
+ *
+ * @property isSupported Whether the device can play haptics at all
+ * @property hasAmplitudeControl Whether the actuator renders intermediate intensities. When this is
+ *   `false`, waveform playback turns every audible intensity into full strength. On iOS it always
+ *   equals [isSupported].
+ */
+public data class HapticCapabilities(
+  val isSupported: Boolean,
+  val hasAmplitudeControl: Boolean,
 )
 
 /**
@@ -37,14 +48,14 @@ public data class HapticDeviceCapabilities(
  *
  * [logicalDurationMs] is the authored timeline; [estimatedNativeDurationMs] includes any native
  * pulse or compatibility tail. For an endless pattern both cover one pass. Neither duration is a measurement of physical actuator completion.
- * [approximations] reports changes such as lost sharpness or curve sampling. Native startup errors
+ * [approximations] lists how the output differs from the authored pattern. Native startup errors
  * are thrown by execution, rather than reported as successful playback here.
  */
 public data class HapticPlaybackDiagnostics(
   val backend: HapticPlaybackBackend,
-  val capabilities: HapticDeviceCapabilities,
+  val capabilities: HapticCapabilities,
   val logicalDurationMs: Long,
   val estimatedNativeDurationMs: Long,
-  val approximations: List<String> = emptyList(),
+  val approximations: List<HapticApproximation> = emptyList(),
   val unsupportedReason: String? = null,
 )

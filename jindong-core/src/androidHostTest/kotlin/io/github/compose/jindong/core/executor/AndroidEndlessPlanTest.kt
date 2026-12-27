@@ -23,7 +23,6 @@ import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.ms
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
@@ -63,7 +62,7 @@ class AndroidEndlessPlanTest :
       planAndroidPlayback(pattern.copy(loopStartMs = null), capable).diagnostics.backend shouldNotBe HapticPlaybackBackend.ANDROID_WAVEFORM
       val plan = planAndroidPlayback(pattern, capable)
       plan.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
-      plan.diagnostics.approximations shouldContain "Endless playback always uses a repeating waveform, not envelope or primitive effects."
+      plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
     }
 
     test("every lap matches the same timeline written out") {
@@ -167,7 +166,7 @@ private fun endless(intro: HapticPatternScope.() -> Unit = { }, lap: HapticPatte
   repeatForever(lap)
 }
 
-private fun capabilities(api: Int, amplitude: Boolean = true) = AndroidPlaybackCapabilities(api, HapticDeviceCapabilities(true, amplitude))
+private fun capabilities(api: Int, amplitude: Boolean = true) = AndroidPlaybackCapabilities(api, HapticCapabilities(true, amplitude))
 
 private fun plan(pattern: HapticPattern, api: Int = 36, amplitude: Boolean = true) = planAndroidPlayback(pattern, capabilities(api, amplitude))
 

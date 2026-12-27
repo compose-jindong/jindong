@@ -58,12 +58,12 @@ internal data class IosPlaybackPlan(
   val diagnostics: HapticPlaybackDiagnostics,
 )
 
-internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticDeviceCapabilities): IosPlaybackPlan {
+internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticCapabilities): IosPlaybackPlan {
   val audible = events.filter { event ->
     (event.eventType == HapticEventType.TRANSIENT || event.durationMs > 0L) &&
       (event.intensityCurve?.points?.any { it.value > 0f } ?: (event.intensity.value > 0f))
   }
-  if (audible.isEmpty() || !capabilities.supportsHaptics) {
+  if (audible.isEmpty() || !capabilities.isSupported) {
     return IosPlaybackPlan(
       emptyList(),
       HapticPlaybackDiagnostics(
@@ -76,17 +76,17 @@ internal fun HapticPattern.iosPlaybackPlan(capabilities: HapticDeviceCapabilitie
     )
   }
 
-  val approximations = mutableListOf("Core Haptics schedules playback 10 ms ahead on the engine clock")
-  if (isEndless) approximations += "Durations describe one pass: the intro and one lap. Playback continues until it is stopped."
+  val approximations = mutableListOf<HapticApproximation>()
+  approximations.report(HapticApproximationKind.TimingShifted, "Core Haptics schedules playback 10 ms ahead on the engine clock")
   val nativeEvents = audible.sumOf { it.nativePartCount() }
   checkedEventCount(nativeEvents, "Core Haptics native events")
   if (nativeEvents > audible.size) {
-    approximations += "Continuous events over 30 seconds are split; the actuator may retrigger at boundaries"
+    approximations.report(HapticApproximationKind.OutputInterrupted, "Continuous events over 30 seconds are split; the actuator may retrigger at boundaries")
   }
   val loopStart = loopStartMs
   val players = if (loopStart == null) audible.toPlayers() else endlessPlayers(audible, loopStart)
   if (audible.any { it.eventType == HapticEventType.TRANSIENT }) {
-    approximations += "Transient pulse duration is hardware-defined; native duration estimates use the onset"
+    approximations.report(HapticApproximationKind.TransientShaped, "Transient pulse duration is hardware-defined; native duration estimates use the onset")
   }
   val nativeEnd = audible.maxOf { it.startTimeMs + it.durationMs }
   return IosPlaybackPlan(

@@ -279,7 +279,7 @@ class IosPlaybackTest :
     }
 
     test("native adapter exports transient types and normalized absolute parameter curves") {
-      val plan = mixedPattern().iosPlaybackPlan(HapticDeviceCapabilities(true, true))
+      val plan = mixedPattern().iosPlaybackPlan(HapticCapabilities(true, true))
       val curved = plan.players.first().toCHHapticPattern().exportDictionaryAndReturnError(null)!!
       val entries = curved[CHHapticPatternKeyPattern] as List<*>
       val nativeEvent = entries.mapNotNull { (it as Map<*, *>)[CHHapticPatternKeyEvent] as? Map<*, *> }.single()

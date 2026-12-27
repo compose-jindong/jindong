@@ -21,7 +21,7 @@ import io.kotest.matchers.shouldBe
 
 class IosPresetPlaybackTest :
   FunSpec({
-    val plans = allPresets.mapValues { it.value.iosPlaybackPlan(HapticDeviceCapabilities(true, true)) }
+    val plans = allPresets.mapValues { it.value.iosPlaybackPlan(HapticCapabilities(true, true)) }
 
     allPresets.forEach { (name, preset) ->
       test("$name plays every event through Core Haptics at its requested time") {

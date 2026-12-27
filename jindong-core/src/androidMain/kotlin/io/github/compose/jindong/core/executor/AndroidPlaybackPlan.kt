@@ -39,7 +39,7 @@ internal enum class AndroidPrimitive(val id: Int) {
 
 internal data class AndroidPlaybackCapabilities(
   val apiLevel: Int,
-  val device: HapticDeviceCapabilities,
+  val device: HapticCapabilities,
   val supportsEnvelopeEffects: Boolean = false,
   val envelopeLimits: AndroidEnvelopeLimits? = null,
   val primitiveDurationsMs: Map<AndroidPrimitive, Int> = emptyMap(),
@@ -87,40 +87,39 @@ internal fun planAndroidPlayback(pattern: HapticPattern, capabilities: AndroidPl
 
 private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: AndroidPlaybackCapabilities): AndroidPlaybackPlan {
   val audible = pattern.events.filter { it.isAudible() }
-  fun diagnostics(backend: HapticPlaybackBackend, nativeDuration: Long = 0L, approximations: List<String> = emptyList(), reason: String? = null) = HapticPlaybackDiagnostics(backend, capabilities.device, pattern.durationMs, nativeDuration, approximations, reason)
+  fun diagnostics(backend: HapticPlaybackBackend, nativeDuration: Long = 0L, approximations: List<HapticApproximation> = emptyList(), reason: String? = null) = HapticPlaybackDiagnostics(backend, capabilities.device, pattern.durationMs, nativeDuration, approximations, reason)
 
   if (audible.isEmpty()) return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.SILENT))
-  if (!capabilities.device.supportsHaptics) {
+  if (!capabilities.device.isSupported) {
     return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.UNSUPPORTED, reason = "Device has no vibrator"))
   }
 
-  val approximations = mutableListOf<String>()
+  val approximations = mutableListOf<HapticApproximation>()
   val hasTransients = audible.any { it.eventType == HapticEventType.TRANSIENT }
   val hasCurves = pattern.events.any { it.intensityCurve != null || it.sharpnessCurve != null }
   if (hasOverlap(audible)) {
-    approximations += "Overlaps use maximum intensity; the winning event supplies sharpness."
-    if (hasCurves) approximations += "Overlapping curve crossings use a millisecond grid (at most 1 ms timing error)."
+    approximations.report(HapticApproximationKind.OverlapMerged, "Overlaps use maximum intensity; the winning event supplies sharpness.")
+    if (hasCurves) approximations.report(HapticApproximationKind.TimingShifted, "Overlapping curve crossings use a millisecond grid (at most 1 ms timing error).")
   }
 
   if (pattern.isEndless) {
-    approximations += "Endless playback always uses a repeating waveform, not envelope or primitive effects."
-    approximations += "Durations describe one pass: the intro and one lap. Playback continues until it is stopped."
+    approximations.report(HapticApproximationKind.BackendFallback, "Endless playback always uses a repeating waveform, not envelope or primitive effects.")
   }
 
   if (!pattern.isEndless && capabilities.apiLevel >= 36 && capabilities.supportsEnvelopeEffects) {
     val envelope = try {
       envelopePoints(pattern, capabilities.envelopeLimits, approximations)
     } catch (limit: HapticPlanningLimitException) {
-      approximations += "Envelope candidate rejected: ${limit.message}. Trying another native path."
+      approximations.report(HapticApproximationKind.BackendFallback, "Envelope candidate rejected: ${limit.message}. Trying another native path.")
       null
     }
     if (envelope != null) {
       if (hasTransients) {
-        approximations += "Transients use triangular envelope pulses; peaks occur ${capabilities.envelopeLimits!!.minSegmentMs} ms after requested onsets."
+        approximations.report(HapticApproximationKind.TransientShaped, "Transients use triangular envelope pulses; peaks occur ${capabilities.envelopeLimits!!.minSegmentMs} ms after requested onsets.")
       }
       return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.ANDROID_ENVELOPE, envelope.last().timeMs, approximations), envelope = envelope)
     }
-    approximations += "Envelope start/end, device point/time, or planning limits require fallback; no logical time was added."
+    approximations.report(HapticApproximationKind.BackendFallback, "Envelope start/end, device point/time, or planning limits require fallback; no logical time was added.")
   }
 
   if (!pattern.isEndless && capabilities.apiLevel >= 31 && audible.all { it.eventType == HapticEventType.TRANSIENT }) {
@@ -128,32 +127,33 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
     if (primitives != null) {
       val last = audible.maxBy { it.startTimeMs }
       val duration = checkedTimeAdd(last.startTimeMs, capabilities.primitiveDurationsMs.getValue(primitiveFor(last.sharpness)).toLong(), "native primitive duration")
-      approximations += "Sharpness is approximated by LOW_TICK below 1/3, CLICK below 2/3, and TICK otherwise; these are categorical textures."
-      if (duration > pattern.durationMs) approximations += "Native primitive tails extend playback by ${duration - pattern.durationMs} ms beyond logical duration."
+      approximations.report(HapticApproximationKind.SharpnessQuantized, "Sharpness is approximated by LOW_TICK below 1/3, CLICK below 2/3, and TICK otherwise; these are categorical textures.")
+      approximations.report(HapticApproximationKind.TransientShaped, "Each transient plays a device-defined primitive, so the device decides its pulse length and shape.")
+      if (duration > pattern.durationMs) approximations.report(HapticApproximationKind.DurationExtended, "Native primitive tails extend playback by ${duration - pattern.durationMs} ms beyond logical duration.")
       return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.ANDROID_PRIMITIVES, duration, approximations), primitives = primitives)
     }
-    approximations += "Primitive support, duration, or spacing constraints require waveform fallback; requested onsets are preserved."
+    approximations.report(HapticApproximationKind.BackendFallback, "Primitive support, duration, or spacing constraints require waveform fallback; requested onsets are preserved.")
   }
 
   val pulseEvents = waveformEvents(pattern.loopStartMs?.let { pattern.eventsOverThreeLaps(it) } ?: pattern.events)
   if (hasTransients && hasOverlap(pulseEvents.filter { it.isAudible() }) && !hasOverlap(audible)) {
-    approximations += "Transient waveform pulse widths overlap other events; maximum intensity composes their output."
+    approximations.report(HapticApproximationKind.OverlapMerged, "Transient waveform pulse widths overlap other events; maximum intensity composes their output.")
   }
   val serial = mergeToSerial(pulseEvents).let { if (pattern.isEndless) it.coveringLastLap(pattern) else it }
-  val segments = if (capabilities.device.supportsAmplitudeControl && !hasCurves) insertFallRamps(serial) else serial
-  if (segments != serial) approximations += "Legacy fall-ramp compatibility borrows up to 8 ms from following gaps."
-  if (hasTransients) approximations += "Transients use waveform pulses of at most 10 ms, shortened at the next transient onset."
-  approximations += "Waveform playback drops sharpness."
-  if (!capabilities.device.supportsAmplitudeControl) approximations += "No amplitude control: every positive intensity is approximated as ON at full amplitude."
+  val segments = if (capabilities.device.hasAmplitudeControl && !hasCurves) insertFallRamps(serial) else serial
+  if (segments != serial) approximations.report(HapticApproximationKind.DurationExtended, "Legacy fall-ramp compatibility borrows up to 8 ms from following gaps.")
+  if (hasTransients) approximations.report(HapticApproximationKind.TransientShaped, "Transients use waveform pulses of at most 10 ms, shortened at the next transient onset.")
+  approximations.report(HapticApproximationKind.SharpnessLost, "Waveform playback drops sharpness.")
+  if (!capabilities.device.hasAmplitudeControl) approximations.report(HapticApproximationKind.AmplitudeLost, "No amplitude control: every positive intensity is approximated as ON at full amplitude.")
   val loopStart = pattern.loopStartMs
   val lapStarts = if (loopStart == null) emptyList() else List(3) { loopStart + it * (pattern.durationMs - loopStart) }
-  val waveform = sampledWaveform(segments.splitAt(lapStarts), capabilities.device.supportsAmplitudeControl, approximations, lapStarts)
+  val waveform = sampledWaveform(segments.splitAt(lapStarts), capabilities.device.hasAmplitudeControl, approximations, lapStarts)
   if (waveform == null) return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.SILENT))
   if (loopStart != null) {
     var looped = waveform.loopedAt(loopStart, pattern.durationMs - loopStart)
     if (capabilities.apiLevel < 29 && looped.neverTurnsOffAfterIntro()) {
       looped = looped.withOffBeforeLoop()
-      approximations += "The last 1 ms before the loop is silent once, because Android 9 and older cannot stop a waveform that enters a loop with no silence."
+      approximations.report(HapticApproximationKind.OutputInterrupted, "The last 1 ms before the loop is silent once, because Android 9 and older cannot stop a waveform that enters a loop with no silence.")
     }
     if (looped.timings.size > MAX_ANDROID_WAVEFORM_SEGMENTS) {
       throw HapticPlanningLimitException("Android waveform exceeds $MAX_ANDROID_WAVEFORM_SEGMENTS Binder transport segments")
@@ -166,16 +166,17 @@ private fun buildAndroidPlaybackPlan(pattern: HapticPattern, capabilities: Andro
   val primer = pattern.events.size == 1 && audible.single().intensityCurve == null && amplitudes.last() > 0
   if (primer) {
     timings += listOf(1L, 1L)
-    amplitudes += listOf(0, if (capabilities.device.supportsAmplitudeControl) 1 else 255)
+    amplitudes += listOf(0, if (capabilities.device.hasAmplitudeControl) 1 else 255)
   }
+  val vibrationEndMs = timings.take(amplitudes.indexOfLast { it > 0 } + 1).sum()
   timings += 1L
   amplitudes += 0
   if (timings.size > MAX_ANDROID_WAVEFORM_SEGMENTS) {
     throw HapticPlanningLimitException("Android waveform exceeds $MAX_ANDROID_WAVEFORM_SEGMENTS Binder transport segments")
   }
   val compatible = AndroidWaveform(timings.toLongArray(), amplitudes.toIntArray())
-  approximations += "Device compatibility adds ${if (primer) 3 else 1} ms of native playback, including a trailing OFF segment${if (primer) " and recognition primer" else ""}."
-  if (compatible.durationMs > pattern.durationMs) approximations += "Native waveform ends ${compatible.durationMs - pattern.durationMs} ms after logical duration."
+  if (primer) approximations.report(HapticApproximationKind.DurationExtended, "Device compatibility adds a 1 ms recognition pulse, 1 ms after the event.")
+  if (vibrationEndMs > pattern.durationMs) approximations.report(HapticApproximationKind.DurationExtended, "Vibration ends ${vibrationEndMs - pattern.durationMs} ms after logical duration.")
   return AndroidPlaybackPlan(diagnostics(HapticPlaybackBackend.ANDROID_WAVEFORM, compatible.durationMs, approximations), waveform = compatible)
 }
 
@@ -195,7 +196,7 @@ private fun hasOverlap(events: List<ScheduledHapticEvent>): Boolean {
   return false
 }
 
-private fun envelopePoints(pattern: HapticPattern, limits: AndroidEnvelopeLimits?, approximations: MutableList<String>): List<AndroidEnvelopePoint>? {
+private fun envelopePoints(pattern: HapticPattern, limits: AndroidEnvelopeLimits?, approximations: MutableList<HapticApproximation>): List<AndroidEnvelopePoint>? {
   if (limits == null || limits.maxControlPoints <= 0 || limits.minSegmentMs <= 0L || limits.maxSegmentMs < limits.minSegmentMs || limits.maxDurationMs <= 0L) return null
   if (limits.minSegmentMs > Long.MAX_VALUE / 2L) return null
   val pulseWidth = limits.minSegmentMs * 2L
@@ -248,8 +249,8 @@ private fun envelopePoints(pattern: HapticPattern, limits: AndroidEnvelopeLimits
     }
   }
   if (hasOverlap(events.filter { it.isAudible() }) && !hasOverlap(pattern.events.filter { it.isAudible() })) {
-    approximations += "Transient envelope pulse widths overlap other events; maximum intensity composes their output."
-    approximations += "Pulse curve crossings use a millisecond grid (at most 1 ms timing error)."
+    approximations.report(HapticApproximationKind.OverlapMerged, "Transient envelope pulse widths overlap other events; maximum intensity composes their output.")
+    approximations.report(HapticApproximationKind.TimingShifted, "Pulse curve crossings use a millisecond grid (at most 1 ms timing error).")
   }
   return bounded
 }
@@ -355,7 +356,7 @@ private fun AndroidWaveform.loopedAt(loopStartMs: Long, lapMs: Long): AndroidWav
 private fun sampledWaveform(
   segments: List<HapticSegment>,
   amplitudeControl: Boolean,
-  approximations: MutableList<String>,
+  approximations: MutableList<HapticApproximation>,
   keptBoundaries: List<Long>,
 ): AndroidWaveform? {
   require(segments.size <= 200_000) { "Android waveform exceeds 200000 timeline segments" }
@@ -396,7 +397,7 @@ private fun sampledWaveform(
     }
   }
   if (amplitudes.none { it > 0 }) return null
-  if (largestSampleMs > 0L) approximations += "Intensity curves use peak-preserving sample-and-hold; boundaries and zero intervals are retained (largest slice $largestSampleMs ms, intensity error <= $maxError plus 1/255 quantization)."
+  if (largestSampleMs > 0L) approximations.report(HapticApproximationKind.CurveSampled, "Intensity curves use peak-preserving sample-and-hold; boundaries and zero intervals are retained (largest slice $largestSampleMs ms, intensity error <= $maxError plus 1/255 quantization).")
   return AndroidWaveform(timings.toLongArray(), amplitudes.toIntArray())
 }
 
