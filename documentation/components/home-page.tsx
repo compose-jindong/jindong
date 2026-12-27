@@ -8,13 +8,15 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Code2, Heart, Sparkles, Layers, Zap, Lightbulb, Rocket, Blocks, Activity, Waves } from "lucide-react";
 import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import logo from "@/app/assets/logo.png";
+import tagline from "@/lib/tagline.json";
+import logo from "@/app/assets/icon.svg";
+import logoLarge from "@/app/assets/logo-large.webp";
 
 const en = {
   badge: "Built with Compose Runtime",
-  heroTitle: "Declarative Haptics for",
-  heroTagline: "Vibe with Jindong",
-  heroSubline: "Powered by Compose Runtime",
+  heroTitle: tagline.en.main,
+  heroDescription: "Declarative haptics library for Kotlin Multiplatform",
+  heroSubline: tagline.en.sub,
   getStarted: "Get Started",
   apiReference: "API Reference",
   docs: "Docs",
@@ -46,9 +48,9 @@ const copy: Record<string, HomeCopy> = {
   en,
   ko: {
     badge: "Compose Runtime 기반",
-    heroTitle: "선언형 햅틱 라이브러리",
-    heroTagline: "Jindong으로 진동을 선언하세요",
-    heroSubline: "Compose Runtime으로 동작합니다",
+    heroTitle: tagline.ko.main,
+    heroDescription: "Kotlin Multiplatform 선언형 햅틱 라이브러리",
+    heroSubline: tagline.ko.sub,
     getStarted: "시작하기",
     apiReference: "API 레퍼런스",
     docs: "문서",
@@ -95,6 +97,8 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
       </div>
 
       <div className="container relative mx-auto flex min-h-[90vh] flex-col items-center justify-center px-4 py-24 text-center sm:py-32">
+        <Image src={logoLarge} alt="" width={96} height={96} priority className="mb-8 rounded-[22px] ring-1 ring-black/10 dark:ring-white/10" />
+
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -109,28 +113,26 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="max-w-4xl bg-gradient-to-br from-zinc-950 to-zinc-700 bg-clip-text text-5xl font-bold tracking-tight text-transparent pb-6 leading-normal dark:from-white dark:to-zinc-400 sm:text-7xl"
+          className="max-w-4xl bg-gradient-to-br from-zinc-950 to-zinc-700 bg-clip-text text-balance text-5xl font-bold tracking-tight text-transparent pb-2 leading-tight dark:from-white dark:to-zinc-400 sm:text-7xl sm:leading-tight"
         >
-          {lang === "ko" ? (
-            <>
-              <span className="text-gradient">Kotlin Multiplatform</span> <br />
-              {t.heroTitle}
-            </>
-          ) : (
-            <>
-              {t.heroTitle} <br />
-              <span className="text-gradient">Kotlin Multiplatform</span>
-            </>
-          )}
+          {t.heroTitle}
         </motion.h1>
         
         <motion.p 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
+          className="mt-4 max-w-2xl text-balance text-xl font-semibold leading-snug sm:text-2xl"
         >
-          {t.heroTagline}<br />
+          {t.heroDescription}
+        </motion.p>
+
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mt-3 max-w-2xl text-balance text-lg leading-relaxed text-muted-foreground sm:text-xl"
+        >
           {t.heroSubline}
         </motion.p>
         
@@ -160,7 +162,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
             <Link
               href={localizePath("/docs/guide/quick-start", lang)}
               prefetch={true}
-              className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-signal-600 px-8 font-medium text-white transition-all hover:bg-signal-700 hover:shadow-[0_0_40px_-10px_rgba(255,75,31,0.6)] dark:bg-signal-500 dark:text-zinc-950 dark:hover:bg-signal-400"
+              className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-signal-600 whitespace-nowrap px-6 sm:px-8 font-medium text-white transition-all hover:bg-signal-700 hover:shadow-[0_0_40px_-10px_rgba(226,78,46,0.6)] dark:bg-signal-500 dark:text-zinc-950 dark:hover:bg-signal-400"
             >
               <span className="mr-2">{t.getStarted}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -169,7 +171,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
             
             <Link
               href={localizePath("/docs/api/jindong-compose/jindong", lang)}
-               className="inline-flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 font-medium text-zinc-900 transition-all hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
+               className="inline-flex h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white whitespace-nowrap px-6 sm:px-8 font-medium text-zinc-900 transition-all hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900"
             >
               {t.apiReference}
             </Link>

@@ -1,6 +1,6 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import Image from "next/image";
-import logo from "@/app/assets/logo.png";
+import logo from "@/app/assets/icon.svg";
 
 export const baseOptions: BaseLayoutProps = {
   nav: {

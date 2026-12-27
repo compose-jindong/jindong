@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/jindong-banner.png" alt="Jindong Banner" />
+  <img src="public/jindong-banner.jpg" alt="Jindong. Write it. Feel it." />
 </p>
 
 <p align="center">
