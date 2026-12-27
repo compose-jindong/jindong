@@ -111,6 +111,14 @@ This is a warning.
 </Callout>
 ```
 
+### 설치 코드의 버전
+
+`jindong-core`와 `jindong-compose` 설치 코드에는 버전 자리에 `<version>`을 씁니다. 빌드할 때 Maven Central의 최신 정식 버전으로 바뀝니다. 버전을 읽지 못하면 빌드가 실패합니다. 오프라인에서 빌드하려면 버전을 직접 지정합니다.
+
+```bash
+JINDONG_VERSION=1.2.0 yarn build
+```
+
 ## 내비게이션
 
 ### 페이지 추가하기
