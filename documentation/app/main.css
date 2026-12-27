@@ -7,12 +7,9 @@
 /* Neutral surfaces with the orange of the logo as the only accent. */
 
 :root {
-  --fd-primary: 9 68% 45%;
-  --primary: 9 68% 45%;
-  --primary-foreground: 0 0% 100%;
-
-  /* Ring color for focus states */
-  --ring: 9 68% 45%;
+  --color-fd-primary: hsl(9 68% 45%);
+  --color-fd-primary-foreground: #fff;
+  --color-fd-ring: hsl(9 68% 45%);
 }
 
 .dark {
@@ -26,8 +23,9 @@
   --fd-popover: 240 10% 3.9%;
   --fd-popover-foreground: 0 0% 98%;
 
-  --fd-primary: 13 84% 64%;
-  --fd-primary-foreground: 225 13% 12%;
+  --color-fd-primary: hsl(13 84% 64%);
+  --color-fd-primary-foreground: hsl(225 13% 12%);
+  --color-fd-ring: hsl(13 84% 64%);
 
   --fd-secondary: 240 3.7% 15.9%;
   --fd-secondary-foreground: 0 0% 98%;
@@ -40,10 +38,6 @@
 
   --fd-border: 240 3.7% 15.9%;
   --fd-input: 240 3.7% 15.9%;
-
-  --primary: 13 84% 64%;
-  --primary-foreground: 225 13% 12%;
-  --ring: 13 84% 64%;
 }
 
 @theme {
