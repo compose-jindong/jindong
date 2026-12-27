@@ -4,8 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Code2, Heart, Sparkles, Layers, Zap, Lightbulb, Rocket, Blocks, Activity, Waves } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Code2, Heart, Sparkles, Layers, Zap, Lightbulb, Rocket, Blocks } from "lucide-react";
 import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import tagline from "@/lib/tagline.json";
@@ -80,10 +80,6 @@ const copy: Record<string, HomeCopy> = {
 // --- Components ---
 
 function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
-  const { scrollY } = useScroll();
-  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
-  const y2 = useTransform(scrollY, [0, 500], [0, -150]);
-  
   return (
     <div className="relative isolate overflow-hidden">
       {/* Background Effects */}
@@ -144,8 +140,8 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
         >
           {/* Install Command - Full Width on Mobile, Auto on Desktop */}
           <div className="group relative w-full max-w-2xl rounded-xl bg-gradient-to-b from-zinc-200 to-zinc-50 p-[1px] dark:from-zinc-700 dark:to-zinc-900">
-             <div className="relative flex h-full w-full items-start justify-between rounded-xl bg-white px-6 py-4 dark:bg-zinc-950">
-                <code className="font-mono text-sm text-zinc-600 dark:text-zinc-400 text-left">
+             <div className="relative flex h-full w-full items-start justify-between rounded-xl bg-white px-4 py-4 sm:px-6 dark:bg-zinc-950">
+                <code className="min-w-0 font-mono text-sm [overflow-wrap:anywhere] text-zinc-600 dark:text-zinc-400 text-left">
                   <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-amber-700 dark:text-amber-400">"io.github.compose-jindong:jindong-core:&lt;version&gt;"</span>)</div>
                   <div><span className="text-purple-600 dark:text-purple-400">implementation</span>(<span className="text-amber-700 dark:text-amber-400">"io.github.compose-jindong:jindong-compose:&lt;version&gt;"</span>)</div>
                 </code>
@@ -158,7 +154,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
              </div>
           </div>
 
-          <div className="flex gap-4 mt-4">
+          <div className="mt-4 flex gap-4 max-[359px]:w-full max-[359px]:flex-col">
             <Link
               href={localizePath("/docs/guide/quick-start", lang)}
               prefetch={true}
@@ -176,19 +172,6 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
               {t.apiReference}
             </Link>
           </div>
-        </motion.div>
-
-        {/* Floating Elements (Parallax) */}
-        <motion.div style={{ y: y1 }} className="absolute left-[5%] top-[20%] hidden xl:block">
-           <div className="backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 rotate-[-6deg] rounded-2xl p-4 shadow-2xl">
-              <Activity className="h-8 w-8 text-signal-400" />
-           </div>
-        </motion.div>
-        
-        <motion.div style={{ y: y2 }} className="absolute right-[5%] top-[30%] hidden xl:block">
-           <div className="backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 rotate-[12deg] rounded-2xl p-4 shadow-2xl">
-              <Waves className="h-8 w-8 text-signal-400" />
-           </div>
         </motion.div>
       </div>
     </div>
@@ -306,7 +289,7 @@ export function HomePage({ lang }: { lang: string }) {
           </Link>
           <nav className="flex items-center gap-3 sm:gap-6">
             <Link href={localizePath("/docs", lang)} className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">{t.docs}</Link>
-            <Link href="https://github.com/compose-jindong/jindong" className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">GitHub</Link>
+            <Link href="https://github.com/compose-jindong/jindong" className="max-[359px]:hidden text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">GitHub</Link>
             <LanguageSwitcher opensDown />
             <ThemeToggle />
           </nav>
