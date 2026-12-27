@@ -11,6 +11,11 @@ on:
     paths:
       - 'documentation/**'
       - '.github/workflows/docs.yml'
+  # Shows the new version in the install code after a release. The Publish run can fail after
+  # the artifacts are already on their way to Maven Central, so its result does not matter here.
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +29,8 @@ concurrency:
 
 jobs:
   build:
+    # A pre-release does not change the version on the site.
+    if: github.event_name != 'workflow_run' || !contains(github.event.workflow_run.head_branch, '-')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,6 +39,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Wait for the release on Maven Central
+        if: github.event_name == 'workflow_run'
+        timeout-minutes: 15
+        env:
+          VERSION: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          url=https://repo1.maven.org/maven2/io/github/compose-jindong/jindong-compose/maven-metadata.xml
+          until curl -fsS "$url" -o "$RUNNER_TEMP/metadata.xml" && grep -qF "<version>$VERSION</version>" "$RUNNER_TEMP/metadata.xml"; do
+            sleep 30
+          done
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
