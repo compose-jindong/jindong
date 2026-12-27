@@ -10,7 +10,8 @@ import { localizePath } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import tagline from "@/lib/tagline.json";
 import logo from "@/app/assets/icon.svg";
-import logoLarge from "@/app/assets/logo-large.webp";
+import hero from "@/app/assets/hero.webp";
+import heroNarrow from "@/app/assets/hero-narrow.webp";
 
 const en = {
   badge: "Built with Compose Runtime",
@@ -92,9 +93,7 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
         />
       </div>
 
-      <div className="container relative mx-auto flex min-h-[90vh] flex-col items-center justify-center px-4 py-24 text-center sm:py-32">
-        <Image src={logoLarge} alt="" width={96} height={96} priority className="mb-8 rounded-[22px] ring-1 ring-black/10 dark:ring-white/10" />
-
+      <div className="container relative mx-auto flex flex-col items-center px-4 pb-16 pt-28 text-center sm:pt-32">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -173,6 +172,18 @@ function Hero({ lang, t }: { lang: string; t: HomeCopy }) {
             </Link>
           </div>
         </motion.div>
+
+        <picture className="mt-12 block w-full max-w-6xl">
+          <source media="(max-width: 639px)" srcSet={heroNarrow.src} width={heroNarrow.width} height={heroNarrow.height} />
+          <img
+            src={hero.src}
+            alt=""
+            width={hero.width}
+            height={hero.height}
+            decoding="async"
+            className="h-auto w-full rounded-2xl ring-1 ring-black/10 dark:ring-white/10 sm:rounded-3xl"
+          />
+        </picture>
       </div>
     </div>
   );
