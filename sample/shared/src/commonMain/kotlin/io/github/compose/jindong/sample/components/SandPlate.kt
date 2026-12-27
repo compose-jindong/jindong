@@ -48,7 +48,7 @@ import kotlin.random.Random
  */
 data class PlateMode(val m: Int, val n: Int, val sign: Int = 1)
 
-/** Figures from calm to busy. The first one is the Jindong logo. */
+/** Figures from calm to busy. */
 val plateModes: List<PlateMode> = listOf(
   PlateMode(1, 2, -1),
   PlateMode(1, 3),
