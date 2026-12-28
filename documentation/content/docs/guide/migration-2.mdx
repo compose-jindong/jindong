@@ -40,9 +40,9 @@ Android 13 and later treated most 1.x patterns as media haptics. Patterns now fo
 For haptics that don't respond to a touch, choose another [usage](/docs/api/jindong-compose/jindong-provider#haptic-usage-android). `Media` is the closest to 1.x.
 
 ```kotlin
-JindongProvider(usage = HapticUsage.Media) { App() }
+JindongProvider(androidUsage = AndroidHapticUsage.Media) { App() }
 
-HapticManager.setUsage(HapticUsage.Alarm) // without Compose
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm) // without Compose
 ```
 
 Haptics for alarms, notifications, and calls play in the background only if you choose the matching usage.

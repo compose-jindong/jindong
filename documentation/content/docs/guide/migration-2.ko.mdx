@@ -40,9 +40,9 @@ Android 13 이상에서는 1.x의 패턴을 대부분 미디어 진동으로 다
 터치에 반응하는 진동이 아니라면 다른 [용도](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)를 고르세요. 1.x와 가장 가까운 것은 `Media`입니다.
 
 ```kotlin
-JindongProvider(usage = HapticUsage.Media) { App() }
+JindongProvider(androidUsage = AndroidHapticUsage.Media) { App() }
 
-HapticManager.setUsage(HapticUsage.Alarm) // Compose 없이 쓸 때
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm) // Compose 없이 쓸 때
 ```
 
 알람, 알림, 전화에 쓰는 진동은 그에 맞는 용도를 골라야 앱이 백그라운드에 있을 때도 울립니다.
