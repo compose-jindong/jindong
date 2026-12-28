@@ -3,7 +3,7 @@ title: Move from 1.x
 description: What changes in your code when you go to 2.0
 ---
 
-[Install 2.0](/docs/guide/alpha-2) first. The compiler does not tell you about the first four changes below, so check those by hand.
+[Install 2.0](/docs/guide/alpha-2) first. The compiler does not tell you about the changes in the first section, so check those by hand.
 
 ## Changes without an error
 
@@ -64,6 +64,25 @@ Jindong(taps) {
 ```
 
 If you wrote a `Delay` after `Clip` because of this, remove one of the two pauses.
+
+### play() throws when a haptic fails
+
+If the phone cannot start or finish a haptic, `play()`, `execute()`, and `playHaptic()` now throw an exception on both platforms. In 1.x, iOS stayed silent. Catch the exception, or use `playAsync()` and read `failure` from the handle that it returns. The failure can appear a moment after the call.
+
+`Jindong` and `HapticTicks` skip a haptic that fails.
+
+### Very long patterns do not play on Android
+
+Android now takes at most 512 steps for one pattern. For separate vibrations made with `haptic`, that is about 170 on a phone that can change the strength, and about 250 on one that cannot. 1.x had no such limit.
+
+A longer pattern stays silent, without an exception. If your app builds long patterns, check them on the phone and split the ones that do not fit:
+
+```kotlin
+import io.github.compose.jindong.core.HapticManager
+import io.github.compose.jindong.core.executor.HapticPlaybackBackend
+
+val plays = HapticManager.diagnose(pattern).backend != HapticPlaybackBackend.UNSUPPORTED
+```
 
 ## Changes with an error
 

@@ -3,7 +3,7 @@ title: 1.x에서 옮기기
 description: 2.0으로 올릴 때 코드에서 달라지는 것
 ---
 
-먼저 [2.0을 설치하세요](/docs/guide/alpha-2). 아래 변화 가운데 앞의 네 가지는 컴파일러가 알려 주지 않으니 직접 확인하세요.
+먼저 [2.0을 설치하세요](/docs/guide/alpha-2). 바로 아래 '오류 없이 달라지는 것'은 컴파일러가 알려 주지 않으니 직접 확인하세요.
 
 ## 오류 없이 달라지는 것
 
@@ -64,6 +64,25 @@ Jindong(taps) {
 ```
 
 이 때문에 `Clip` 다음에 `Delay`를 적어 두었다면 두 쉼 가운데 하나를 지우세요.
+
+### 진동에 실패하면 play()가 예외를 던집니다
+
+휴대폰이 진동을 시작하거나 끝내지 못하면 이제 두 플랫폼 모두에서 `play()`, `execute()`, `playHaptic()`이 예외를 던집니다. 1.x의 iOS에서는 조용히 넘어갔습니다. 예외를 잡거나, `playAsync()`가 돌려주는 핸들에서 `failure`를 확인하세요. `failure`는 호출한 뒤 잠시 지나서 채워질 수도 있습니다.
+
+`Jindong`과 `HapticTicks`는 실패한 진동을 건너뜁니다.
+
+### 아주 긴 패턴은 Android에서 울리지 않습니다
+
+이제 Android에서 패턴 하나는 최대 512단계입니다. `haptic`으로 만든 떨어진 진동으로 치면, 세기를 조절할 수 있는 휴대폰에서는 약 170개, 조절하지 못하는 휴대폰에서는 약 250개입니다. 1.x에는 이런 제한이 없었습니다.
+
+이보다 긴 패턴은 예외 없이 조용히 넘어갑니다. 긴 패턴을 만드는 앱이라면 휴대폰에서 확인하고, 넘치는 패턴은 나누세요.
+
+```kotlin
+import io.github.compose.jindong.core.HapticManager
+import io.github.compose.jindong.core.executor.HapticPlaybackBackend
+
+val plays = HapticManager.diagnose(pattern).backend != HapticPlaybackBackend.UNSUPPORTED
+```
 
 ## 오류로 알 수 있는 것
 
