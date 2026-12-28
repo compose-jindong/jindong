@@ -52,8 +52,8 @@ internal data class AndroidPrimitiveStep(val primitive: AndroidPrimitive, val sc
 internal const val MAX_ANDROID_WAVEFORM_SEGMENTS = 512
 
 /**
- * Vibrator drivers refuse a composition with a longer pause before a primitive, and the system then drops the
- * whole vibration without an error. Apps cannot read the limit of a device. This is the one of the AOSP driver.
+ * A vibrator driver refuses a composition with a longer pause than its limit, and the system then drops it
+ * without an error. Apps cannot read the limit of a device. This is the one of the AOSP driver.
  */
 internal const val MAX_PRIMITIVE_DELAY_MS = 1_000L
 
