@@ -79,7 +79,7 @@ internal class DefaultIosHapticExecutor(
       try {
         startPlayers(plan.players, logicalDeadline)
       } catch (failure: Exception) {
-        stopEngineWhenIdle()
+        discardEngine()
         failedPlayback(failure)
       }
     }
@@ -96,7 +96,7 @@ internal class DefaultIosHapticExecutor(
         val playback = startPlayers(listOf(plan), IOS_REALTIME_DURATION_MS + IOS_SCHEDULING_LEAD_MS, players)
         IosRealtimeStart(playback, players.single())
       } catch (failure: Exception) {
-        stopEngineWhenIdle()
+        discardEngine()
         throw failure
       }
     }
@@ -176,6 +176,15 @@ internal class DefaultIosHapticExecutor(
       }
       throw failure
     }
+  }
+
+  // The system can stop an engine before its handler tells us. A failed playback must not keep such an engine,
+  // because every further attempt would fail on it and also put off its idle stop.
+  private fun discardEngine() {
+    val failedEngine = engine
+    engine = null
+    playbackEngine = null
+    runCatching { failedEngine?.dispose() }
   }
 
   override fun release() = sessions.release {
@@ -268,9 +277,14 @@ internal class DefaultIosHapticExecutor(
 private class IosEngineState(val native: IosHapticEngine) {
   private val lock = PlaybackLock()
   private var valid = true
+  private var disposed = false
   val isValid: Boolean get() = lock.withLock { valid }
   fun invalidate() = lock.withLock { valid = false }
+
+  /** A failed stop and the failed playback behind it can both ask for this. */
   fun dispose() {
+    val isFirst = lock.withLock { !disposed.also { disposed = true } }
+    if (!isFirst) return
     invalidate()
     native.onStopped = { }
     native.onReset = { }
