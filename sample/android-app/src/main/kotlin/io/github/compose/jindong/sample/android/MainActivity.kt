@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    // A restored app shows its last screen and not the logo, so there the system takes the splash screen away.
+    if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       splashScreen.setOnExitAnimationListener { splash ->
         // The app draws the same logo at the same place, so nothing changes on the screen here.
         splash.remove()
