@@ -1,6 +1,7 @@
 import type { Tokenizer } from "@orama/orama";
 
-const MIGRATION = "$& migration migrate 마이그레이션";
+// In front, so that a Korean particle stays on the last word of the title.
+const MIGRATION = "migration migrate 마이그레이션 $&";
 
 /** Other ways to write a word of the documentation, and words that readers look for but a title does not have */
 const SPELLINGS: [RegExp, string][] = [
