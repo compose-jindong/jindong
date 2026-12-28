@@ -115,7 +115,7 @@ fun TimingScreen(onBack: () -> Unit) {
           modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
           icon = null,
           isPrimary = false,
-          secondaryColor = JindongTheme.colors.plate,
+          secondaryColor = JindongTheme.colors.paper,
         )
       }
     }
@@ -145,7 +145,7 @@ private fun NodeButton(node: Node, isSelected: Boolean, onClick: () -> Unit) {
     Modifier
       .heightIn(min = 48.dp)
       .clip(RoundedCornerShape(14.dp))
-      .background(if (isSelected) colors.ink else colors.panel)
+      .background(if (isSelected) colors.ink else colors.lavender)
       .selectable(isSelected, role = Role.RadioButton, onClick = onClick)
       .padding(horizontal = 14.dp),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -155,12 +155,12 @@ private fun NodeButton(node: Node, isSelected: Boolean, onClick: () -> Unit) {
       Modifier
         .size(width = if (isTap) 7.dp else 18.dp, height = if (isTap) 22.dp else 3.dp)
         .clip(RoundedCornerShape(3.dp))
-        .background(if (isTap) colors.signal else colors.inkSoft),
+        .background(if (isTap) colors.down else colors.inkSoft),
     )
     Text(
       "${node.type.name} ${node.ms}",
       style = JindongTheme.typography.label,
-      color = if (isSelected) colors.plate else colors.ink,
+      color = if (isSelected) colors.paper else colors.ink,
     )
   }
 }

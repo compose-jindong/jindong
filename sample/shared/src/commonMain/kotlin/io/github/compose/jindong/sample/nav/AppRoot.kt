@@ -20,74 +20,131 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import io.github.compose.jindong.sample.screens.AlgebraScreen
-import io.github.compose.jindong.sample.screens.AnimationScreen
-import io.github.compose.jindong.sample.screens.HomeScreen
-import io.github.compose.jindong.sample.screens.IntensityLabScreen
-import io.github.compose.jindong.sample.screens.PresetGalleryScreen
-import io.github.compose.jindong.sample.screens.ReactiveScreen
-import io.github.compose.jindong.sample.screens.RealtimeScreen
-import io.github.compose.jindong.sample.screens.RepeatScreen
-import io.github.compose.jindong.sample.screens.RepeatWithIndexScreen
-import io.github.compose.jindong.sample.screens.SingleHapticScreen
-import io.github.compose.jindong.sample.screens.TimingScreen
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.github.compose.jindong.sample.components.JindongIcons
+import io.github.compose.jindong.sample.editor.PatternScreen
+import io.github.compose.jindong.sample.live.LiveScreen
+import io.github.compose.jindong.sample.phone.PhoneScreen
+import io.github.compose.jindong.sample.sand.groundSpecks
+import io.github.compose.jindong.sample.sand.rememberGrain
 import io.github.compose.jindong.sample.theme.JindongTheme
 
+/** The places of the app. */
+enum class Place(val label: String, val icon: ImageVector) {
+  Patterns("Patterns", JindongIcons.Wave),
+  Live("Live", JindongIcons.Touch),
+  Phone("This phone", JindongIcons.Phone),
+}
+
 /**
- * Switches between Home and one module. The theme follows the system until the user changes it on Home.
- *
- * Android system back returns to Home through [PlatformBackHandler]. iOS has only the back button,
- * because `ComposeUIViewController` provides no navigation event dispatcher for the common `BackHandler`.
+ * The app opens on a pattern that is ready to play. System back returns there from the other places, and
+ * leaves the app from there. The theme follows the system.
  */
 @Composable
 fun AppRoot(hapticSettings: @Composable () -> Unit) {
-  var current by rememberSaveable { mutableStateOf(Screen.Home) }
-  var darkOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
-  val isDark = darkOverride ?: isSystemInDarkTheme()
-  val savedScreens = rememberSaveableStateHolder()
-  val goHome = { current = Screen.Home }
+  var place by rememberSaveable { mutableStateOf(Place.Patterns) }
+  var showsModules by rememberSaveable { mutableStateOf(false) }
+  val saved = rememberSaveableStateHolder()
+  PlatformBackHandler(enabled = place != Place.Patterns) { place = Place.Patterns }
+  PlatformBackHandler(enabled = showsModules) { showsModules = false }
 
-  PlatformBackHandler(enabled = current != Screen.Home, onBack = goHome)
+  JindongTheme(darkTheme = isSystemInDarkTheme()) {
+    if (showsModules) {
+      Modules(onClose = { showsModules = false })
+      return@JindongTheme
+    }
+    AnimatedContent(place, transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(90)) }) { current ->
+      saved.SaveableStateProvider(current) {
+        val navigation = @Composable { modifier: Modifier -> Places(current, { place = it }, modifier) }
+        when (current) {
+          Place.Patterns -> PatternScreen(navigation)
 
-  JindongTheme(darkTheme = isDark) {
-    AnimatedContent(current, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) }) { screen ->
-      // Keeps the scroll position of Home while a module is open.
-      savedScreens.SaveableStateProvider(screen) {
-        when (screen) {
-          Screen.Home -> HomeScreen(
-            isDark = isDark,
-            onToggleTheme = { darkOverride = !isDark },
-            onOpen = { current = it },
-            hapticSettings = hapticSettings,
-          )
+          Place.Live -> TwoGrounds(below = { navigation(Modifier.padding(top = 24.dp)) }) { LiveScreen() }
 
-          Screen.Single -> SingleHapticScreen(goHome)
-
-          Screen.Intensity -> IntensityLabScreen(goHome)
-
-          Screen.Preset -> PresetGalleryScreen(goHome)
-
-          Screen.Realtime -> RealtimeScreen(goHome)
-
-          Screen.Timing -> TimingScreen(goHome)
-
-          Screen.Repeat -> RepeatScreen(goHome)
-
-          Screen.RepeatIndex -> RepeatWithIndexScreen(goHome)
-
-          Screen.Algebra -> AlgebraScreen(goHome)
-
-          Screen.Reactive -> ReactiveScreen(goHome)
-
-          Screen.Animation -> AnimationScreen(goHome)
+          Place.Phone -> TwoGrounds(
+            below = {
+              hapticSettings()
+              navigation(Modifier)
+            },
+          ) { PhoneScreen(onOpenModules = { showsModules = true }) }
         }
+      }
+    }
+  }
+}
+
+/** The grounds of the logo: yellow above for what you read, orange below for the thumb. */
+@Composable
+private fun TwoGrounds(below: @Composable ColumnScope.() -> Unit, above: @Composable () -> Unit) {
+  val colors = JindongTheme.colors
+  val specks = rememberGrain(groundSpecks)
+  val insets = WindowInsets.safeDrawing
+  Column(Modifier.fillMaxSize().background(colors.calmUp).background(specks)) {
+    Box(Modifier.weight(1f).windowInsetsPadding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) { above() }
+    Column(
+      Modifier
+        .fillMaxWidth()
+        .background(colors.calmDown)
+        .background(specks)
+        .windowInsetsPadding(insets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+      content = below,
+    )
+  }
+}
+
+@Composable
+private fun Places(current: Place, onSelect: (Place) -> Unit, modifier: Modifier) {
+  val color = JindongTheme.colors.onDown
+  Row(modifier.fillMaxWidth().selectableGroup().padding(horizontal = 12.dp)) {
+    Place.entries.forEach { place ->
+      val isCurrent = place == current
+      val tint = if (isCurrent) color else color.copy(alpha = 0.88f)
+      Column(
+        Modifier.weight(1f).heightIn(min = 52.dp).selectable(isCurrent, role = Role.Tab) { onSelect(place) }.padding(bottom = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        Box(Modifier.size(width = 28.dp, height = 3.dp).clip(CircleShape).background(if (isCurrent) color else color.copy(alpha = 0f)))
+        Icon(place.icon, contentDescription = null, Modifier.padding(top = 5.dp).size(20.dp), tint)
+        Text(
+          place.label,
+          style = JindongTheme.typography.caption,
+          fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+          color = tint,
+          maxLines = 1,
+        )
       }
     }
   }

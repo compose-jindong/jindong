@@ -93,7 +93,7 @@ fun AlgebraScreen(onBack: () -> Unit) {
       transform.expression,
       style = JindongTheme.typography.code,
       color = colors.ink,
-      modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.panel).padding(16.dp),
+      modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.lavender).padding(16.dp),
     )
     Choice(AlgebraTransform.entries, transform, { transform = it }) { it.label }
   }

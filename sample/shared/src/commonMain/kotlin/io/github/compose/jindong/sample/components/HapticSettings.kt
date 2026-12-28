@@ -16,6 +16,7 @@
 package io.github.compose.jindong.sample.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.compose.jindong.sample.editor.GROUND_MARGIN
+import io.github.compose.jindong.sample.editor.TaperSlider
 import io.github.compose.jindong.sample.theme.JindongTheme
 
 /** Settings of the `JindongProvider` at the root. They apply to every screen. */
@@ -40,32 +43,26 @@ fun HapticSettings(
   onIntensityScaleChange: (Float) -> Unit,
 ) {
   val colors = JindongTheme.colors
-  Panel {
+  Column {
     Row(
-      Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(enabled, role = Role.Switch, onValueChange = onEnabledChange),
+      Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(enabled, role = Role.Switch, onValueChange = onEnabledChange).padding(horizontal = GROUND_MARGIN),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text("Haptics", style = JindongTheme.typography.heading, color = colors.ink)
+      Text("Haptics in this app", style = JindongTheme.typography.heading, color = colors.onDown)
       Switch(
         checked = enabled,
         onCheckedChange = null,
         colors = SwitchDefaults.colors(
-          checkedThumbColor = colors.onSignal,
-          checkedTrackColor = colors.signal,
-          checkedBorderColor = colors.signal,
-          uncheckedThumbColor = colors.inkSoft,
-          uncheckedTrackColor = colors.panel,
-          uncheckedBorderColor = colors.inkSoft,
+          checkedThumbColor = colors.calmDown,
+          checkedTrackColor = colors.onDown,
+          checkedBorderColor = colors.onDown,
+          uncheckedThumbColor = colors.onDown,
+          uncheckedTrackColor = colors.calmDown,
+          uncheckedBorderColor = colors.onDown,
         ),
       )
     }
-    ValueSlider(
-      label = "Strength of everything",
-      valueText = percent(intensityScale),
-      value = intensityScale,
-      onValueChange = onIntensityScaleChange,
-      modifier = Modifier.padding(top = 10.dp),
-    )
+    TaperSlider("Strength of everything", percent(intensityScale), intensityScale, onIntensityScaleChange, Modifier.padding(top = 6.dp))
   }
 }

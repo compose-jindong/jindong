@@ -67,13 +67,11 @@ import io.github.compose.jindong.sample.nav.Screen
 import io.github.compose.jindong.sample.nav.ScreenGroup
 import io.github.compose.jindong.sample.theme.JindongTheme
 
-/** A plate to play with, the settings for the whole app, and the list of modules. */
+/** A plate to play with and the list of modules. */
 @Composable
 fun HomeScreen(
-  isDark: Boolean,
-  onToggleTheme: () -> Unit,
+  onClose: () -> Unit,
   onOpen: (Screen) -> Unit,
-  hapticSettings: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   BoxWithConstraints(
@@ -82,16 +80,16 @@ fun HomeScreen(
     if (maxWidth > maxHeight) {
       Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), Arrangement.spacedBy(24.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().padding(bottom = 16.dp)) {
-          TopBar(isDark, onToggleTheme)
+          TopBar(onClose)
           Plate(Modifier.fillMaxWidth().weight(1f))
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
-          Modules(onOpen, hapticSettings)
+          Modules(onOpen)
         }
       }
     } else {
       Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        TopBar(isDark, onToggleTheme)
+        TopBar(onClose)
         Plate(Modifier.fillMaxWidth().aspectRatio(1.12f))
         Text(
           "Press the plate and drag. Up is stronger, right is sharper. The sand settles where the plate stands still.",
@@ -99,14 +97,14 @@ fun HomeScreen(
           color = JindongTheme.colors.inkSoft,
           modifier = Modifier.padding(top = 14.dp, bottom = 22.dp),
         )
-        Modules(onOpen, hapticSettings)
+        Modules(onOpen)
       }
     }
   }
 }
 
 @Composable
-private fun TopBar(isDark: Boolean, onToggleTheme: () -> Unit) {
+private fun TopBar(onClose: () -> Unit) {
   Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
     Text(
       Screen.Home.title,
@@ -115,9 +113,9 @@ private fun TopBar(isDark: Boolean, onToggleTheme: () -> Unit) {
       modifier = Modifier.weight(1f).semantics { heading() },
     )
     IconAction(
-      icon = if (isDark) JindongIcons.Sun else JindongIcons.Moon,
-      description = if (isDark) "Use light theme" else "Use dark theme",
-      onClick = onToggleTheme,
+      icon = JindongIcons.Close,
+      description = "Close",
+      onClick = onClose,
     )
   }
 }
@@ -129,14 +127,13 @@ private fun Plate(modifier: Modifier) {
 }
 
 @Composable
-private fun ColumnScope.Modules(onOpen: (Screen) -> Unit, hapticSettings: @Composable () -> Unit) {
+private fun ColumnScope.Modules(onOpen: (Screen) -> Unit) {
   val colors = JindongTheme.colors
   val capabilities = rememberHapticCapabilities()
-  hapticSettings()
   Text(
     describe(capabilities),
     style = JindongTheme.typography.caption,
-    color = if (capabilities.isSupported) colors.inkSoft else colors.alert,
+    color = if (capabilities.isSupported) colors.inkSoft else colors.downDeep,
     modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
   )
   ScreenGroup.entries.forEach { group ->
@@ -170,7 +167,7 @@ private fun ModuleRow(screen: Screen, warning: String?, onClick: () -> Unit) {
     Column(Modifier.weight(1f)) {
       Text(screen.title, style = JindongTheme.typography.heading, color = colors.ink)
       Text(screen.summary, style = JindongTheme.typography.caption, color = colors.inkSoft)
-      if (warning != null) Text(warning, style = JindongTheme.typography.caption, color = colors.alert)
+      if (warning != null) Text(warning, style = JindongTheme.typography.caption, color = colors.downDeep)
     }
     Preview(screen)
   }

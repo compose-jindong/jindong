@@ -66,18 +66,18 @@ fun ActionButton(
   modifier: Modifier = Modifier,
   icon: ImageVector? = JindongIcons.Play,
   isPrimary: Boolean = true,
-  secondaryColor: Color = JindongTheme.colors.panel,
+  secondaryColor: Color = JindongTheme.colors.lavender,
 ) {
   val colors = JindongTheme.colors
   val interaction = remember { MutableInteractionSource() }
   val isPressed by interaction.collectIsPressedAsState()
-  val content = if (isPrimary) colors.onSignal else colors.ink
+  val content = if (isPrimary) colors.onDown else colors.ink
   Row(
     modifier
       .graphicsLayer { translationY = if (isPressed) 2.dp.toPx() else 0f }
       .height(60.dp)
       .clip(controlShape)
-      .background(if (isPrimary) colors.signal else secondaryColor)
+      .background(if (isPrimary) colors.down else secondaryColor)
       .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
       .padding(horizontal = 18.dp),
     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -124,12 +124,12 @@ fun <T> Choice(
         Modifier
           .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
           .clip(controlShape)
-          .background(if (isSelected) colors.ink else colors.panel)
+          .background(if (isSelected) colors.ink else colors.lavender)
           .selectable(isSelected, role = Role.RadioButton) { onSelect(option) }
           .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Text(label(option), style = JindongTheme.typography.label, color = if (isSelected) colors.plate else colors.ink)
+        Text(label(option), style = JindongTheme.typography.label, color = if (isSelected) colors.paper else colors.ink)
       }
     }
   }
@@ -172,7 +172,7 @@ fun ValueSlider(
             val y = size.height / 2f
             val x = fraction * size.width
             drawLine(colors.line, Offset(0f, y), Offset(size.width, y), 3.dp.toPx(), StrokeCap.Round)
-            if (x > 0f) drawLine(colors.signal, Offset(0f, y), Offset(x, y), 8.dp.toPx(), StrokeCap.Round)
+            if (x > 0f) drawLine(colors.down, Offset(0f, y), Offset(x, y), 8.dp.toPx(), StrokeCap.Round)
           },
         )
       },
@@ -184,7 +184,7 @@ fun ValueSlider(
 @Composable
 fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
   Column(
-    modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(JindongTheme.colors.panel).padding(18.dp),
+    modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(JindongTheme.colors.lavender).padding(18.dp),
     content = content,
   )
 }

@@ -197,7 +197,7 @@ private fun ReactiveCase(
     Text(
       if (actual == expected) "State and trace agree: $expected" else "State asks for $expected, but the trace shows $actual",
       style = JindongTheme.typography.caption,
-      color = if (actual == expected) colors.inkSoft else colors.alert,
+      color = if (actual == expected) colors.inkSoft else colors.downDeep,
       modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = controls)

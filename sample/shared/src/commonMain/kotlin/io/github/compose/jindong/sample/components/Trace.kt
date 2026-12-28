@@ -71,7 +71,7 @@ fun Trace(
     ) {
       val position = playhead?.takeIf { it.isPlaying }?.let { it.positionMs / windowMs }
       drawTicks(windowMs, colors.line)
-      drawBlocks(bars, position, colors.signal)
+      drawBlocks(bars, position, colors.down)
       drawExpected(bars, expected, colors.ink)
       drawString(bars, position, playhead?.positionMs ?: 0f, colors.ink, 2.5.dp.toPx())
       if (position != null) drawCircle(colors.ink, 5.dp.toPx(), Offset(position * size.width, size.height))
@@ -89,7 +89,7 @@ fun MiniTrace(pattern: HapticPattern, windowMs: Long, modifier: Modifier = Modif
   val colors = JindongTheme.colors
   val bars = remember(pattern, windowMs) { TimelineMapper.toBars(pattern, windowMs) }
   Canvas(modifier) {
-    drawBlocks(bars, null, colors.signal)
+    drawBlocks(bars, null, colors.down)
     drawString(bars, null, 0f, colors.ink, 1.5.dp.toPx())
   }
 }

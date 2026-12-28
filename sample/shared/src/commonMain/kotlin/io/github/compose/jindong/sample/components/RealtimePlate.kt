@@ -27,17 +27,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.compose.jindong.core.ExperimentalJindongApi
 import io.github.compose.jindong.core.executor.HapticPlayer
 import io.github.compose.jindong.sample.theme.JindongTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** A sand plate that vibrates the device under the finger. Up is stronger, and right is sharper. */
 @OptIn(ExperimentalJindongApi::class)
@@ -50,8 +54,9 @@ fun RealtimePlate(
   val colors = JindongTheme.colors
   var mode by remember { mutableStateOf(plateModes.first()) }
   var level by remember { mutableFloatStateOf(0f) }
+  val scope = rememberCoroutineScope()
   // The sand glows only while the plate vibrates.
-  val sand by animateColorAsState(lerp(colors.sand, colors.signal, (level * 3f).coerceAtMost(1f)), tween(220))
+  val sand by animateColorAsState(lerp(colors.sand, colors.down, (level * 3f).coerceAtMost(1f)), tween(220))
   Box(
     modifier
       .graphicsLayer {
@@ -61,7 +66,19 @@ fun RealtimePlate(
       }
       .clip(RoundedCornerShape(28.dp))
       .background(colors.dish)
-      .semantics { contentDescription = "Sand plate. Press and drag to vibrate the device." },
+      .semantics {
+        contentDescription = "Sand plate. Press and drag to vibrate the device."
+        onClick("Vibrate briefly") {
+          scope.launch {
+            level = 0.7f
+            player.start(0.7f, 0.5f)
+            delay(300)
+            player.stop()
+            level = 0f
+          }
+          true
+        }
+      },
   ) {
     SandPlate(
       mode = mode,

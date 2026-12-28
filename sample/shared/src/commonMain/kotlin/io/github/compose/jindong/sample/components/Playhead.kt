@@ -38,7 +38,7 @@ import kotlin.math.sin
 /** Follows a pattern on screen while the device plays it. Read [positionMs] only while drawing. */
 @Stable
 class Playhead internal constructor(private val scope: CoroutineScope) {
-  /** Position in the played pattern. Meaningful only while [isPlaying]. */
+  /** Position in the pattern that plays, or where the last one ended. */
   var positionMs by mutableFloatStateOf(0f)
     private set
 
@@ -50,16 +50,20 @@ class Playhead internal constructor(private val scope: CoroutineScope) {
 
   private var job: Job? = null
 
-  fun play(pattern: HapticPattern) {
+  fun play(pattern: HapticPattern, endMs: Long = pattern.durationMs) {
     job?.cancel()
     job = scope.launch {
+      positionMs = 0f
       isPlaying = true
       try {
         val start = withFrameMillis { it }
         val loopStart = pattern.loopStartMs
         while (true) {
           val elapsed = withFrameMillis { it - start }
-          if (elapsed >= pattern.durationMs && loopStart == null) break
+          if (elapsed >= endMs && loopStart == null) {
+            positionMs = endMs.toFloat()
+            break
+          }
           positionMs =
             if (loopStart == null || elapsed < loopStart) {
               elapsed.toFloat()

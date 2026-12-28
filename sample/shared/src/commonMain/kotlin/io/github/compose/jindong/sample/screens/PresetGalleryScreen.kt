@@ -134,12 +134,12 @@ private fun Tile(
   val colors = JindongTheme.colors
   val window = presetWindow(preset.pattern.durationMs)
   val bars = remember(preset) { TimelineMapper.toBars(preset.pattern, window) }
-  val content = if (isSelected) colors.onSignal else colors.ink
+  val content = if (isSelected) colors.onDown else colors.ink
   Column(
     modifier
       .then(if (isSelected) Modifier.shake(playhead, bars, window) else Modifier)
       .clip(RoundedCornerShape(16.dp))
-      .background(if (isSelected) colors.signal else colors.panel)
+      .background(if (isSelected) colors.down else colors.lavender)
       .selectable(isSelected, role = Role.Button, onClick = onClick)
       .padding(12.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -67,7 +67,7 @@ fun AnimationScreen(onBack: () -> Unit) {
     stage = {
       Canvas(
         Modifier.fillMaxWidth().height(188.dp).semantics { contentDescription = "A weight on a spring" },
-      ) { drawSpring(weight.value, weight.targetValue, colors.ink, colors.line, colors.signal) }
+      ) { drawSpring(weight.value, weight.targetValue, colors.ink, colors.line, colors.down) }
     },
     actions = {
       ActionButton(

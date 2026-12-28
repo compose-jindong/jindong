@@ -112,7 +112,7 @@ fun IntensityLabScreen(onBack: () -> Unit) {
         onClick = { play(HapticIntensity.Custom(customIntensity)) },
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
         isPrimary = false,
-        secondaryColor = JindongTheme.colors.plate,
+        secondaryColor = JindongTheme.colors.paper,
       )
     }
   }
@@ -139,7 +139,7 @@ private fun StrengthPad(strength: Strength, onPlay: (HapticIntensity) -> Unit, m
     modifier
       .shake(playhead, bars, pattern.durationMs)
       .clip(RoundedCornerShape(16.dp))
-      .background(colors.panel)
+      .background(colors.lavender)
       .clickable(role = Role.Button, onClickLabel = "Play") {
         onPlay(intensity)
         playhead.play(pattern)
