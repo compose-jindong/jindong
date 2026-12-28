@@ -37,6 +37,11 @@ jobs:
         uses: gradle/gradle-build-action@ce999babab2de1c4b649dc15f0ee67e6246c994f
         with:
           arguments: apiCheck
+      - name: Compile the published common metadata
+        uses: gradle/gradle-build-action@ce999babab2de1c4b649dc15f0ee67e6246c994f
+        with:
+          # Tests do not run this compilation, but publishing does.
+          arguments: :jindong-core:compileCommonMainKotlinMetadata :jindong-compose:compileCommonMainKotlinMetadata :jindong-test:compileCommonMainKotlinMetadata
 
   build:
     needs: check

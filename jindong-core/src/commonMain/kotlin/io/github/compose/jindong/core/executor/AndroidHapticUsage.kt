@@ -16,17 +16,19 @@
 package io.github.compose.jindong.core.executor
 
 /**
- * What a haptic is for. Android uses it to decide which vibration setting applies and whether the
- * haptic can play while the app is in the background.
+ * What a haptic is for on Android, the only platform where this has an effect.
+ *
+ * Android uses it to decide which vibration setting applies and whether the haptic can play while the
+ * app is in the background.
  *
  * The default is [Touch].
  *
  * The exact rules can differ between Android versions and vendors. Android 12 and earlier have no
  * media category for vibration, so they can treat a short [Media] haptic as touch feedback.
  *
- * This has no effect on iOS.
+ * iOS has no matching setting for custom haptics.
  */
-public enum class HapticUsage {
+public enum class AndroidHapticUsage {
   /** Feedback for a user action. Follows the touch feedback setting. */
   Touch,
 

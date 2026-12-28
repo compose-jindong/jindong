@@ -34,7 +34,7 @@ apiValidation {
 }
 
 group = "io.github.compose-jindong"
-version = "2.0.0-SNAPSHOT"
+version = "2.0.0-alpha01"
 
 kotlin {
     androidLibrary {
@@ -63,6 +63,7 @@ kotlin {
             api(project(":jindong-core"))
             api(libs.compose.animation.core)
             implementation(libs.compose.runtime)
+            implementation(libs.compose.ui)
             implementation(libs.kotlinx.coroutines.core)
         }
 

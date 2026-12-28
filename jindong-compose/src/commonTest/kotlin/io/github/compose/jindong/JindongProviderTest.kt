@@ -23,9 +23,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runComposeUiTest
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
-import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Haptic
@@ -106,13 +106,13 @@ class JindongProviderTest :
     }
     test("changing the provider usage replaces the executor and keeps the content") {
       runComposeUiTest {
-        val usage = mutableStateOf(HapticUsage.Touch)
+        val usage = mutableStateOf(AndroidHapticUsage.Touch)
         val recompositions = mutableStateOf(0)
         val executors = mutableListOf<HapticExecutor>()
         var contentEntries = 0
         setContent {
           recompositions.value
-          JindongProvider(usage = usage.value) {
+          JindongProvider(androidUsage = usage.value) {
             val executor = LocalHapticExecutor.current
             SideEffect { if (executors.lastOrNull() !== executor) executors += executor }
             LaunchedEffect(Unit) { contentEntries++ }
@@ -122,7 +122,7 @@ class JindongProviderTest :
         recompositions.value++
         waitForIdle()
         executors.size shouldBe 1
-        usage.value = HapticUsage.Alarm
+        usage.value = AndroidHapticUsage.Alarm
         waitForIdle()
         executors.size shouldBe 2
         contentEntries shouldBe 1

@@ -38,7 +38,7 @@ internal class DefaultAndroidHapticExecutor(
   context: Context,
   private val timeSource: TimeSource = TimeSource.Monotonic,
   private val realtimeDispatcher: CoroutineDispatcher = Dispatchers.Default,
-  @Volatile override var usage: HapticUsage = HapticUsage.Touch,
+  @Volatile override var usage: AndroidHapticUsage = AndroidHapticUsage.Touch,
 ) : UsageAwareExecutor {
   private val sessions = PlaybackSessions(timeSource)
   private val vibrator: Vibrator = when {
@@ -218,10 +218,10 @@ internal class DefaultAndroidHapticExecutor(
   }
 }
 
-/** Creates an Android executor that plays every haptic for [usage]. [context] must be an Android [Context]. */
+/** Creates an Android executor that plays every haptic for [androidUsage]. [context] must be an Android [Context]. */
 @RequiresApi(Build.VERSION_CODES.O)
-actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor {
+actual fun createHapticExecutor(context: Any?, androidUsage: AndroidHapticUsage): HapticExecutor {
   requireNotNull(context) { "Context is required for Android HapticExecutor" }
   require(context is Context) { "Context must be android.content.Context" }
-  return DefaultAndroidHapticExecutor(context, usage = usage)
+  return DefaultAndroidHapticExecutor(context, usage = androidUsage)
 }

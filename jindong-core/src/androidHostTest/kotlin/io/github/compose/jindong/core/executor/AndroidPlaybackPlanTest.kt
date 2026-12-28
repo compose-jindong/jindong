@@ -70,6 +70,21 @@ private fun AndroidWaveform.amplitudeAt(timeMs: Long): Int {
 
 class AndroidPlaybackPlanTest :
   FunSpec({
+    // The migration guide names these limits.
+    test("a waveform holds 171 separate pulses with amplitude control and 256 without it") {
+      fun backendOf(pulses: Int, amplitude: Boolean, envelope: Boolean) = planAndroidPlayback(
+        HapticPattern(List(pulses) { ScheduledHapticEvent(it * 40L, 20L, HapticIntensity.MEDIUM) }),
+        capabilities(amplitude = amplitude, envelope = envelope),
+      ).diagnostics.backend
+
+      for (envelope in listOf(true, false)) {
+        for ((amplitude, limit) in listOf(true to 171, false to 256)) {
+          backendOf(limit, amplitude, envelope) shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
+          backendOf(limit + 1, amplitude, envelope) shouldBe HapticPlaybackBackend.UNSUPPORTED
+        }
+      }
+    }
+
     test("envelope merges intensity and sharpness point times and uses normalized values") {
       val event = continuous(intensity = 0f).copy(
         eventType = HapticEventType.CONTINUOUS,
@@ -203,6 +218,18 @@ class AndroidPlaybackPlanTest :
       plan.waveform!!.amplitudeAt(0L) shouldBe 63
       plan.waveform.amplitudeAt(5L) shouldBe 255
       plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
+    }
+
+    test("a pause that vibrator drivers refuse falls back to a waveform with the same onsets") {
+      val device = capabilities(api = 31, envelope = false, primitives = mapOf(AndroidPrimitive.TICK to 12))
+      fun planWithSecondAt(startMs: Long) = planAndroidPlayback(HapticPattern(listOf(transient(), transient(startMs))), device)
+      val longest = planWithSecondAt(12L + MAX_PRIMITIVE_DELAY_MS)
+      longest.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_PRIMITIVES
+      longest.primitives.last().delayMs shouldBe 1_000
+      val tooLong = planWithSecondAt(13L + MAX_PRIMITIVE_DELAY_MS)
+      tooLong.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
+      (tooLong.waveform!!.amplitudeAt(1_013L) > 0) shouldBe true
+      tooLong.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
     }
 
     test("sharpness maps to categorical native textures with an explicit approximation") {

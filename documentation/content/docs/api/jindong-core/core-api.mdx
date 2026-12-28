@@ -210,17 +210,17 @@ No initialization required.
 
 ### Haptic Usage (Android)
 
-`setUsage` tells Android what the haptics are for:
+`setAndroidUsage` tells Android what the haptics are for:
 
 ```kotlin
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 
-HapticManager.setUsage(HapticUsage.Alarm)
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm)
 ```
 
 You can call it at any time. It applies to haptics that start later and does not interrupt one in progress. It stays set after `release()`.
-The default is `HapticUsage.Touch`.
-An executor that you create yourself takes the usage as an argument: `createHapticExecutor(context, HapticUsage.Alarm)`.
+The default is `AndroidHapticUsage.Touch`.
+An executor that you create yourself takes the usage as an argument: `createHapticExecutor(context, AndroidHapticUsage.Alarm)`.
 
 [JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) lists the options and their rules.
 
