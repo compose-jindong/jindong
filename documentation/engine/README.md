@@ -9,6 +9,12 @@ The site draws a wave from the code that the reader types. This module turns tha
 cp documentation/engine/build/dist/js/productionLibrary/*.mjs documentation/engine/build/dist/js/productionLibrary/*.d.mts documentation/engine/dist/
 ```
 
-A workflow does the same build and fails when `dist/` is out of date.
+Then run the tests:
+
+```sh
+node --test documentation/engine/test/limits.test.mjs
+```
+
+A workflow does the same and fails when `dist/` is out of date.
 
 The reader knows the DSL, numbers, `val`, and simple arithmetic. It does not run other Kotlin code.
