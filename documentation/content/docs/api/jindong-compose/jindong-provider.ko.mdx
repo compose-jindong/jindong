@@ -3,7 +3,7 @@ title: JindongProvider
 description: 앱을 진동 모터와 연결합니다
 ---
 
-`JindongProvider`로 앱을 한 번 감쌉니다. 안에 있는 모든 `Jindong`이 같은 연결을 함께 씁니다.
+앱을 `JindongProvider`로 한 번 감싸면 안에 있는 모든 `Jindong`이 진동 모터와의 연결 하나를 함께 씁니다.
 
 ```kotlin
 import androidx.compose.runtime.Composable
@@ -35,11 +35,11 @@ fun JindongProvider(usage: HapticUsage, content: @Composable () -> Unit)
 | `usage` | 어디에 쓰는 진동인지 Android에 알려 줍니다. iOS에는 영향이 없습니다. 1.2.0보다 새 버전이 필요합니다. |
 | `content` | 앱 화면 |
 
-`JindongProvider`가 화면에서 사라지면 진동을 멈추고 모터와의 연결을 끊습니다. 안에 하나를 더 넣으면 연결도 하나 더 생기므로 하나면 충분합니다.
+`JindongProvider`가 화면에서 사라지면 진동을 멈추고 모터와의 연결을 끊습니다. `JindongProvider` 안에 `JindongProvider`를 또 넣으면 연결도 하나 더 생기니 앱에 하나만 두세요.
 
 ## 휴대폰 확인하기
 
-`rememberHapticCapabilities()`는 휴대폰이 무엇을 할 수 있는지 알려 줍니다. `JindongProvider` 안에서 부릅니다.
+`JindongProvider` 안에서 `rememberHapticCapabilities()`를 부르면 휴대폰이 무엇을 할 수 있는지 알 수 있습니다.
 
 ```kotlin
 import io.github.compose.jindong.rememberHapticCapabilities
@@ -55,10 +55,10 @@ when {
 | 속성 | 뜻 |
 |---|---|
 | `isSupported` | 진동을 울릴 수 있는 기기입니다 |
-| `hasAmplitudeControl` | 모터가 세기를 조절할 수 있습니다. `false`면 0보다 큰 세기는 모두 똑같이 느껴지므로, 패턴끼리는 리듬을 다르게 만드세요. |
+| `hasAmplitudeControl` | 모터가 세기를 조절할 수 있습니다. `false`면 0보다 큰 세기가 모두 똑같이 느껴지므로 패턴마다 리듬을 다르게 만드세요. |
 | `platform` | `HapticPlatform.Android` 또는 `HapticPlatform.Ios` |
 
-울리기 전에 꼭 확인할 필요는 없습니다. 모터가 없는 기기에서는 `Jindong`이 아무 일도 하지 않습니다.
+모터가 없는 기기에서는 `Jindong`이 아무 일도 하지 않으므로 울리기 전에 꼭 확인할 필요는 없습니다.
 
 ## 햅틱 용도 (Android)
 
@@ -76,7 +76,7 @@ JindongProvider(usage = HapticUsage.Touch) {
 }
 ```
 
-| 용도 | 이럴 때 | 앱이 뒤에 있을 때(Android 10 이상) |
+| 용도 | 이럴 때 | 앱이 백그라운드에 있을 때(Android 10 이상) |
 |---|---|---|
 | `Touch` | 탭이나 제스처에 반응할 때. 터치 진동 설정을 따릅니다. | 울리지 않음 |
 | `Media` | 음악, 영상, 게임 | 울리지 않음 |
@@ -84,13 +84,13 @@ JindongProvider(usage = HapticUsage.Touch) {
 | `Notification` | 알림 | 울림 |
 | `Ringtone` | 걸려 온 전화 | 울림 |
 
-적지 않으면 Android가 패턴을 보고 정합니다.
+`usage`를 적지 않으면 Android가 패턴을 보고 용도를 정합니다.
 
-- Android 13 이상: 짧은 `Haptic` 하나까지 Jindong의 패턴을 거의 모두 미디어로 봅니다.
-- Android 11과 12: 5초보다 짧으면 터치 진동으로 봅니다. 더 길면 터치, 알림, 벨소리 설정을 모두 따르지 않습니다.
+- Android 13 이상: 짧은 `Haptic` 하나만 있는 패턴까지 거의 모두 미디어 진동으로 봅니다.
+- Android 11과 12: 5초보다 짧은 패턴은 터치 진동으로 봅니다. 더 긴 패턴은 터치, 알림, 벨소리 설정을 모두 따르지 않습니다.
 
 Android 12 이하는 미디어 진동을 따로 구별하지 않아서 짧은 `Media` 패턴을 터치 진동으로 볼 수 있습니다. 제조사가 규칙을 바꾸기도 합니다.
 
-울리는 도중에 `usage`를 바꾸면 진동이 멈추고 다시 시작하지 않습니다. 2.0부터는 적지 않으면 `Touch`를 씁니다.
+울리는 도중에 `usage`를 바꾸면 진동이 멈추고 다시 시작하지 않습니다. 2.0부터는 `usage`를 적지 않으면 `Touch`를 씁니다.
 
 Compose 없이 쓴다면 [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#햅틱-용도-android)를 부르세요.

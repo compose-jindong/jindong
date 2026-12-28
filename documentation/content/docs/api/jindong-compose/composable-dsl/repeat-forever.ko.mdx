@@ -22,7 +22,7 @@ if (ringing) {
 
 `ringing`이 `false`가 되면 `Jindong`이 화면에서 사라지고 진동도 멈춥니다. 키가 바뀌거나 다른 패턴이 울려도 멈춥니다.
 
-되풀이는 휴대폰이 직접 하므로 박자가 밀리지 않습니다.
+휴대폰이 직접 되풀이하므로 박자가 밀리지 않습니다.
 
 ## 시그니처
 
@@ -35,7 +35,7 @@ fun JindongScope.RepeatForever(content: @Composable JindongScope.() -> Unit)
 
 | 매개변수 | 하는 일 |
 |---|---|
-| `content` | 되풀이할 한 바퀴입니다. 끝에 적은 `Delay`도 들어갑니다. |
+| `content` | 되풀이할 내용입니다. 끝에 적은 `Delay`도 들어갑니다. |
 
 `RepeatForever` 앞에 적은 줄은 처음에 한 번만 울립니다.
 
@@ -52,4 +52,4 @@ fun JindongScope.RepeatForever(content: @Composable JindongScope.() -> Unit)
 
 ## 앱이 백그라운드로 갈 때
 
-진동이 멈출 수 있고, 저절로 다시 시작하지 않습니다. 다시 울리려면 키를 바꾸세요.
+앱이 백그라운드로 가면 진동이 멈출 수 있습니다. 앱으로 돌아와도 저절로 다시 시작하지 않으니 다시 울리려면 키를 바꾸세요.

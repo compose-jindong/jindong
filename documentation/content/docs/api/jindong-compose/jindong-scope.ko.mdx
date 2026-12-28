@@ -3,12 +3,12 @@ title: JindongScope
 description: Jindong { } 안에 적을 수 있는 것
 ---
 
-`Jindong { }` 안의 내용은 위에서 아래로 차례대로 울립니다. 한 줄이 끝나면 다음 줄이 시작합니다.
+`Jindong { }` 안에 적은 줄은 위에서부터 차례대로 울립니다. 한 줄이 끝나야 다음 줄이 시작합니다.
 
 | 함수 | 하는 일 |
 |---|---|
-| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | 울립니다 |
-| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | 쉽니다 |
+| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | 정한 시간과 세기로 울립니다 |
+| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | 정한 시간만큼 쉽니다 |
 | [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | 블록을 되풀이합니다 |
 | [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | 되풀이하면서 몇 번째인지 알려 줍니다 |
 | [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | 여러 줄을 묶습니다 |
@@ -16,7 +16,7 @@ description: Jindong { } 안에 적을 수 있는 것
 
 ## 나만의 함수 만들기
 
-`JindongScope`의 확장 함수로 패턴에 이름을 붙일 수 있습니다. 위의 함수들과 똑같이 쓰면 됩니다.
+`JindongScope`의 확장 함수를 만들어 패턴에 이름을 붙일 수 있습니다. 이렇게 만든 함수도 위의 함수들과 똑같이 씁니다.
 
 ```kotlin
 import androidx.compose.runtime.Composable
@@ -43,6 +43,6 @@ Jindong(beat) {
 
 ## 패턴만 적습니다
 
-이 블록은 패턴을 설명할 뿐 화면을 그리지 않습니다. Jindong은 블록을 한 번 읽고 버립니다. 그래서 `Text`, `LaunchedEffect`, 따로 만든 상태는 넣지 않습니다.
+이 블록에는 화면이 아니라 패턴을 적습니다. Jindong은 블록을 한 번 읽어 패턴을 만든 다음 버리므로 `Text`나 `LaunchedEffect`, 따로 만든 상태는 넣지 마세요.
 
 `JindongScope`는 `jindong-compose` · `io.github.compose.jindong`에, 함수들은 `io.github.compose.jindong.dsl`에 있습니다.

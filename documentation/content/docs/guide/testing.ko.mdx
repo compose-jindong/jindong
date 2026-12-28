@@ -7,7 +7,7 @@ description: 앱이 어떤 패턴을 울리는지 휴대폰 없이 확인합니�
 알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
 </Callout>
 
-`jindong-test`는 진동을 울리는 대신 앱이 울린 패턴을 적어 둡니다. 공통 테스트에서 쓸 수 있고, 테스트 프레임워크를 가리지 않습니다.
+`jindong-test`는 진동을 울리는 대신 앱이 어떤 패턴을 울렸는지 기록합니다. 공통 테스트에서 쓸 수 있으며 테스트 프레임워크를 가리지 않습니다.
 
 ```kotlin
 commonTest.dependencies {
@@ -17,7 +17,7 @@ commonTest.dependencies {
 
 ## 무엇이 울렸는지 확인하기
 
-화면을 `JindongTestProvider`로 감쌉니다. 안에 있는 `JindongProvider`까지 모두 대신하므로 앱은 고치지 않아도 됩니다.
+테스트할 화면을 `JindongTestProvider`로 감싸세요. 안에 있는 `JindongProvider`까지 모두 대신하므로 앱은 고치지 않아도 됩니다.
 
 ```kotlin
 import androidx.compose.material3.Button
@@ -63,23 +63,23 @@ class CheckoutTest {
 }
 ```
 
-`playedPatterns`에는 시작한 패턴이 모두 들어 있습니다. `cancelledPatterns`에는 끝나기 전에 멈춘 패턴이 들어 있습니다.
+`playedPatterns`에는 시작한 패턴이 모두 들어 있고 `cancelledPatterns`에는 끝나기 전에 멈춘 패턴이 들어 있습니다.
 
 `play()`나 `HapticManager`로 울린 패턴은 `JindongProvider`를 거치지 않으므로 기록되지 않습니다.
 
 ## 멈췄는지 확인하기
 
-테스트에서는 패턴이 곧바로 끝납니다. 테스트 시계에 맞춰 제 길이만큼 울리게 하려면 이렇게 적습니다.
+테스트에서는 패턴이 시작하자마자 끝납니다. 테스트 시계에 맞춰 패턴의 길이만큼 울리게 하려면 아래처럼 적으세요.
 
 ```kotlin
 val haptics = RecordingHapticExecutor(finishesImmediately = false)
 ```
 
-## 다른 휴대폰인 척하기
+## 다른 휴대폰 흉내 내기
 
 ```kotlin
 val noMotor = RecordingHapticExecutor(isSupported = false)
 val oneStrength = RecordingHapticExecutor(hasAmplitudeControl = false)
 ```
 
-`rememberHapticCapabilities()`가 이 값을 돌려줍니다. 어떤 느낌인지는 테스트로 알 수 없으니 휴대폰에서도 울려 보세요.
+이제 `rememberHapticCapabilities()`가 위에서 정한 값을 돌려줍니다. 진동이 어떻게 느껴지는지는 테스트로 알 수 없으니 휴대폰에서도 울려 보세요.

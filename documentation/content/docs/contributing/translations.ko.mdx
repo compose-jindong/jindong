@@ -3,7 +3,7 @@ title: 번역하기
 description: 페이지를 번역하거나 새 언어를 더합니다
 ---
 
-번역은 영어 페이지 옆에 두는 파일입니다. 이름에 언어를 적습니다.
+번역한 파일은 영어 페이지 옆에 두고 파일 이름에 언어를 적습니다.
 
 ```
 guide/quick-start.mdx      영어
@@ -20,13 +20,13 @@ guide/quick-start.ko.mdx   한국어
 4. 제목에 새 글자를 썼다면 `app/fonts/README.md`를 따라 제목 글꼴을 다시 만듭니다. 한국어 글꼴에만 필요합니다.
 5. `yarn dev`를 실행하고 `/jindong/{lang}/docs`에서 읽어 봅니다.
 
-동료에게 설명하듯이 쓰세요. 영어를 한 단어씩 옮기지 않아도 됩니다. 옮기기 어려운 영어 문장이 있으면 알려 주세요. 원문이 어려운 탓일 수 있습니다.
+영어를 한 단어씩 옮기지 말고 동료에게 설명하듯이 쓰세요. 옮기기 어려운 영어 문장이 있다면 원문이 어려운 탓일 수도 있으니 알려 주세요.
 
 ## 새 언어 더하기
 
 1. `documentation/lib/i18n.ts`의 `languages`에 언어 코드를 넣습니다. 같은 파일의 `languageNames`에 언어 이름을, `uiTranslations`에 화면 글자를 넣습니다.
 2. `content/docs/meta.json`을 `meta.{lang}.json`으로 복사하고 묶음 제목을 번역합니다.
-3. 첫 화면의 글은 `lib/home-copy.ts`와 `lib/tagline.json`에, 레시피 이름은 `lib/recipes.ts`에, 패턴 편집기의 글은 `lib/pattern/copy.ts`에 넣습니다. `.ts` 파일마다 끝에 언어를 고르는 함수가 있으니 새 언어도 돌려주게 고칩니다.
+3. 첫 화면의 글은 `lib/home-copy.ts`와 `lib/tagline.json`에, 레시피 이름은 `lib/recipes.ts`에, 패턴 편집기의 글은 `lib/pattern/copy.ts`에 넣습니다. `.ts` 파일마다 끝에 있는 언어 선택 함수도 새 언어를 돌려주도록 고칩니다.
 4. 적어도 [설치](/docs/guide/getting-started)와 [첫 진동 울리기](/docs/guide/quick-start)는 번역합니다.
 5. `yarn build`를 실행합니다.
 

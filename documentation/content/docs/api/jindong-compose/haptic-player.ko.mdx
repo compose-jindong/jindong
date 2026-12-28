@@ -4,10 +4,10 @@ description: 손가락을 따라 이어지는 진동
 ---
 
 <Callout type="warn">
-[2.0](/docs/guide/alpha-2)에서도 실험 단계인 기능입니다. 실제 Android 휴대폰에서 어떤 느낌인지 아직 확인하지 않았습니다.
+[2.0](/docs/guide/alpha-2)에서도 아직 실험 단계인 기능입니다. 실제 Android 휴대폰에서 어떻게 느껴지는지는 확인하지 않았습니다.
 </Callout>
 
-패턴은 시작할 때 모양이 정해집니다. 당긴 거리에 따라 세지는 진동처럼 울리는 도중에 세기를 바꾸고 싶다면 `HapticPlayer`를 씁니다.
+패턴은 울리기 시작할 때 모양이 모두 정해집니다. 당긴 거리에 따라 세지는 진동처럼 울리는 도중에 세기를 바꾸고 싶다면 `HapticPlayer`를 쓰세요.
 
 ```kotlin
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -48,16 +48,16 @@ fun PullArea() {
 | `update(intensity, sharpness)` | 울리는 진동을 바꿉니다. 손가락이 움직일 때마다 불러도 됩니다. |
 | `stop()` | 멈춥니다 |
 | `isActive` | 울리는 중인지 알려 줍니다. Compose 상태는 아닙니다. |
-| `failure` | 마지막 `start`가 실패했다면 그 까닭입니다 |
+| `failure` | 마지막 `start`가 실패했다면 그 이유를 알려 줍니다 |
 
 세기와 선명도는 0부터 1까지입니다.
 
 ## 저절로 멈출 때
 
-- 마지막 `start`나 `update`에서 10초가 지났을 때. 가만히 누르고 있는 손가락은 신호를 보내지 않으므로, 계속 울리려면 `update`를 다시 부르세요.
+- 마지막으로 `start`나 `update`를 부른 지 10초가 지났을 때. 손가락을 움직이지 않고 누르고만 있으면 신호가 오지 않으므로 계속 울리려면 `update`를 다시 부르세요.
 - 컴포저블이 화면에서 사라질 때
 - 같은 `JindongProvider`에서 다른 패턴이 울릴 때
 
 ## 휴대폰에서는
 
-iPhone은 바뀔 때마다 따라갑니다. Android는 1초에 20번까지만 따라가고, 아주 작은 변화는 건너뛰며, 선명도는 쓰지 않습니다.
+iPhone은 세기와 선명도가 바뀔 때마다 따라갑니다. Android는 1초에 20번까지만 따라가고 아주 작은 변화는 건너뜁니다. 선명도는 쓰지 않습니다.

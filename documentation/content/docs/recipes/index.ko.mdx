@@ -4,9 +4,9 @@ sidebarTitle: 전체 보기
 description: 복사하고, 눌러 보고, 고쳐 쓰는 패턴
 ---
 
-예제 아래의 **느껴 보기**를 누르거나 숫자를 고쳐 보세요. 마음에 들면 코드를 앱으로 복사하세요.
+예제 아래의 **느껴 보기**를 누르거나 숫자를 고쳐 보고, 마음에 드는 코드를 앱으로 복사하세요.
 
-앱에서는 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 화면을 한 번 감싸세요. 값이 처음 바뀔 때까지 울리지 않게 하려면 `Jindong(taps, playOnInitialComposition = false)`라고 적습니다. 이 옵션이 없으면 화면이 열릴 때도 울립니다.
+앱에서는 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 화면을 한 번 감싸세요. `Jindong(taps, playOnInitialComposition = false)`처럼 옵션을 적으면 값이 처음 바뀔 때까지 울리지 않습니다. 이 옵션이 없으면 화면이 열릴 때도 울립니다.
 
 | 이럴 때 | 레시피 |
 |---|---|
@@ -17,12 +17,12 @@ description: 복사하고, 눌러 보고, 고쳐 쓰는 패턴
 
 ## 패턴을 만들 때
 
-**짧게 울리세요.** 터치에 반응하는 진동은 대부분 20~100ms면 충분합니다. 더 길어지면 경보처럼 느껴집니다.
+**짧게 울리세요.** 터치에 반응하는 진동은 대부분 20~100ms면 충분하고 이보다 길어지면 경보처럼 느껴집니다.
 
-**뜻이 다르면 리듬도 다르게 하세요.** 세기를 조절하지 못하는 모터도 있습니다. 세기만 다른 두 패턴은 그런 휴대폰에서 똑같이 느껴집니다.
+**뜻이 다르면 리듬도 다르게 하세요.** 모터의 세기를 조절하지 못하는 휴대폰에서는 세기만 다른 두 패턴이 똑같이 느껴집니다.
 
-**실제 휴대폰에서 느껴 보세요.** 이 사이트는 Jindong이 휴대폰에 보내는 내용을 그림으로 보여 줍니다. 모터의 느낌까지 보여 줄 수는 없고, 휴대폰마다 느낌이 조금씩 다릅니다.
+**실제 휴대폰에서 느껴 보세요.** 이 사이트의 그림은 Jindong이 휴대폰에 보내는 내용을 보여 줄 뿐 모터의 느낌까지 보여 주지는 못합니다. 휴대폰마다 느낌도 조금씩 다릅니다.
 
 ## 휴대폰에서 느껴 보기
 
-저장소의 [샘플 앱](https://github.com/compose-jindong/jindong/tree/main/sample)에는 Jindong의 기능마다 화면이 하나씩 있습니다. Android Studio나 Xcode로 열어 휴대폰에서 실행해 보세요.
+저장소의 [샘플 앱](https://github.com/compose-jindong/jindong/tree/main/sample)에는 Jindong의 기능마다 화면이 하나씩 있습니다. Android Studio나 Xcode에서 열고 휴대폰에서 실행해 보세요.

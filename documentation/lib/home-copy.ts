@@ -65,7 +65,7 @@ const ko: HomeCopy = {
   copied: "복사했습니다",
   phonesTitle: "두 휴대폰에서 같은 패턴이 울립니다",
   phonesBody:
-    "Jindong은 코드로 적은 패턴을 시간표 하나로 만든 다음 Android와 iOS에 맞는 형태로 바꿔 전합니다. 시간과 세기는 그대로지만 모터가 서로 달라서 느낌은 똑같지 않고, 가깝습니다.",
+    "Jindong은 코드로 적은 패턴을 시간표 하나로 만든 다음 Android와 iOS에 맞는 형태로 바꿔 전합니다. 시간과 세기는 그대로지만 모터가 서로 달라서 느낌이 완전히 같지는 않습니다.",
   androidTitle: "Android에는 시간과 세기의 목록으로",
   androidBody: "구간마다 시간과 세기를 차례로 적은 목록을 건넵니다. 세기를 조절할 수 있는 모터에서는 쉬는 시간의 처음 몇 밀리초를 약하게 울려서 떨림이 남지 않게 합니다.",
   iosTitle: "iOS에는 Core Haptics 이벤트로",

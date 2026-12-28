@@ -3,11 +3,11 @@ title: 버전
 description: 지금 쓸 수 있는 기능과 아직 출시하지 않은 기능
 ---
 
-[설치 코드](/docs/guide/getting-started)에는 늘 최신 정식 버전이 적혀 있습니다. 버전마다 바뀐 내용(변경 기록)은 [GitHub](https://github.com/compose-jindong/jindong/releases)에 있습니다.
+[설치 코드](/docs/guide/getting-started)에는 늘 최신 정식 버전이 적혀 있습니다. 버전마다 무엇이 바뀌었는지는 [GitHub의 변경 기록](https://github.com/compose-jindong/jindong/releases)에서 볼 수 있습니다.
 
 ## 1.2.0보다 새 버전이 필요한 기능
 
-소스 코드에는 있지만 1.2.0에는 없습니다.
+아래 기능은 소스 코드에는 있지만 1.2.0에는 들어 있지 않습니다.
 
 - [`JindongProvider(usage = …)`](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)는 어디에 쓰는 진동인지 Android에 알려 줍니다.
 - [`HapticManager.setUsage(…)`](/docs/api/jindong-core/core-api#햅틱-용도-android)는 Compose 없이 같은 일을 합니다.
@@ -16,8 +16,8 @@ description: 지금 쓸 수 있는 기능과 아직 출시하지 않은 기능
 
 2.0은 지금 알파입니다. 설치 방법과 새 기능은 [2.0 써 보기](/docs/guide/alpha-2)에, 달라진 점은 [1.x에서 옮기기](/docs/guide/migration-2)에 모두 있습니다. 가장 중요한 변화는 세 가지입니다.
 
-- `Jindong`은 화면에 들어올 때 울리지 않습니다. 지금 [`playOnInitialComposition`](/docs/guide/reactive-contract)을 적어 두면 그때도 뜻이 바뀌지 않습니다.
+- `Jindong`은 화면에 들어올 때 울리지 않습니다. 지금 [`playOnInitialComposition`](/docs/guide/reactive-contract)을 적어 두면 2.0으로 올려도 똑같이 동작합니다.
 - 용도를 적지 않으면 Android에서 `Touch`로 울립니다.
 - `IosHapticParameters`에는 `sharpness`만 남습니다. 나머지 값은 지금도 효과가 없습니다.
 
-2.0 정식 버전은 아직 출시하지 않았고, 알파의 내용은 바뀔 수 있습니다.
+2.0 정식 버전은 아직 나오지 않았으며 알파의 내용은 바뀔 수 있습니다.

@@ -3,7 +3,7 @@ title: 패턴 변환
 description: 가지고 있는 패턴으로 새 패턴을 만듭니다
 ---
 
-패턴은 값입니다. 변환하면 새 패턴이 나오고 원래 패턴은 그대로 남습니다.
+패턴은 값이라서 변환하면 새 패턴이 나오고 원래 패턴은 그대로 남습니다.
 
 | 변환 | 새 패턴 |
 |---|---|
@@ -13,7 +13,7 @@ description: 가지고 있는 패턴으로 새 패턴을 만듭니다
 | `a then b` 또는 `a + b` | 하나 다음에 하나 |
 | `repeated(times)` | 되풀이 |
 
-아래 예제는 모두 이 심장 박동에서 시작합니다.
+아래 예제는 모두 이 심장 박동 패턴을 바꾼 것입니다.
 
 ```kotlin feel
 val heartbeat = buildHapticPattern {
@@ -23,7 +23,7 @@ val heartbeat = buildHapticPattern {
 }
 ```
 
-`io.github.compose.jindong.core.model`에서 import합니다.
+변환 함수는 `io.github.compose.jindong.core.model`에서 import합니다.
 
 ## scaleIntensity
 
@@ -36,7 +36,7 @@ val heartbeat = buildHapticPattern {
 val softer = heartbeat.scaleIntensity(0.5f)
 ```
 
-모든 세기에 같은 수를 곱합니다. 1을 넘으면 1이 됩니다. 음수를 넣으면 `IllegalArgumentException`이 납니다.
+모든 세기에 같은 수를 곱하고 결과가 1을 넘으면 1로 맞춥니다. 음수를 넣으면 `IllegalArgumentException`이 납니다.
 
 ## timeStretch
 
@@ -49,7 +49,7 @@ val heartbeat = buildHapticPattern {
 val slower = heartbeat.timeStretch(2f)
 ```
 
-`2f`는 두 배로 길게, `0.5f`는 절반으로 짧게 만듭니다. 0보다 큰 수를 넣어야 합니다. 시간은 1밀리초 단위로 반올림하므로, 아주 작은 수를 넣으면 진동이 0ms가 되어 느껴지지 않을 수 있습니다.
+`2f`를 넣으면 두 배로 길어지고 `0.5f`를 넣으면 절반으로 짧아집니다. 0보다 큰 수를 넣어야 합니다. 시간은 1밀리초 단위로 반올림하므로 아주 작은 수를 넣으면 진동이 0ms가 되어 느껴지지 않을 수 있습니다.
 
 ## reversed
 
@@ -62,7 +62,7 @@ val heartbeat = buildHapticPattern {
 val backwards = heartbeat.reversed()
 ```
 
-진동마다 길이와 세기는 그대로이고 순서만 뒤집힙니다.
+진동마다 길이와 세기는 그대로 두고 순서만 뒤집습니다.
 
 ## then
 
@@ -87,7 +87,7 @@ heartbeat.repeated(3)
 
 ## 패턴 사이에 쉬는 시간 두기
 
-패턴은 마지막 진동에서 끝납니다. `then`과 `repeated`는 패턴 끝의 `delay`를 버리므로 다음 패턴이 바로 시작합니다. 쉬는 시간을 남기려면 빌더 안에서 이어 붙이세요.
+`then`과 `repeated`는 패턴 끝의 `delay`를 버리고 마지막 진동이 끝나자마자 다음 패턴을 시작합니다. 쉬는 시간을 남기려면 빌더 안에서 이어 붙이세요.
 
 ```kotlin feel
 val heartbeat = buildHapticPattern {
@@ -105,7 +105,7 @@ val calm = buildHapticPattern {
 
 ## 울리기
 
-Compose에서는 [`Clip`](/docs/api/jindong-compose/composable-dsl/clip)으로 넣습니다. 모양을 정하는 값은 키에 넣습니다.
+Compose에서는 바꾼 패턴을 [`Clip`](/docs/api/jindong-compose/composable-dsl/clip)으로 넣고 모양을 정하는 값은 키에 넣습니다.
 
 ```kotlin
 Jindong(speed) {

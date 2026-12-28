@@ -3,7 +3,7 @@ title: Clip
 description: 미리 만든 패턴을 넣습니다
 ---
 
-패턴을 한 번 만들어 두고 필요한 곳마다 넣습니다.
+패턴을 한 번 만들어 두면 필요한 곳마다 넣을 수 있습니다.
 
 ```kotlin
 import io.github.compose.jindong.core.dsl.buildHapticPattern
@@ -38,23 +38,23 @@ fun JindongScope.Clip(pattern: HapticPattern)
 |---|---|
 | `pattern` | 넣을 패턴입니다. `HapticPattern.Empty`는 아무것도 넣지 않습니다. |
 
-다음 줄은 패턴의 마지막 진동이 끝날 때 시작합니다. 패턴 끝에 적은 `delay`는 세지 않으므로, 쉬는 시간은 위처럼 `Clip` 다음에 적으세요.
+`Clip` 다음 줄은 패턴의 마지막 진동이 끝나는 순간에 시작합니다. 패턴 끝에 적은 `delay`는 세지 않으므로 쉬는 시간은 위의 예제처럼 `Clip` 다음에 적으세요.
 
 ## 패턴이 바뀔 때 울리기
 
-패턴을 키에도 넣습니다.
+다른 패턴으로 바뀔 때 울려야 한다면 패턴을 키에도 넣으세요.
 
 ```kotlin
 Jindong(pattern) { Clip(pattern) }
 ```
 
-`Clip`을 빼면 안 됩니다. `Jindong(pattern) { }`은 패턴을 지켜보기만 하고 빈 블록을 울립니다.
+키에 넣었더라도 `Clip`을 빼면 안 됩니다. `Jindong(pattern) { }`은 패턴이 바뀌는지 지켜보기만 할 뿐, 블록이 비어 있어서 아무것도 울리지 않습니다.
 
-패턴은 최상위 값이나 `remember`에 두세요. `buildHapticPattern`을 따로 부르면 내용이 같아도 서로 다른 패턴입니다. 리컴포지션마다 새로 만들면 그때마다 울립니다.
+패턴은 최상위 값이나 `remember`에 두세요. `buildHapticPattern`을 부를 때마다 내용이 같아도 서로 다른 패턴이 되므로 리컴포지션할 때 새로 만들면 그때마다 울립니다.
 
-## 모양을 바꿔서 놓기
+## 모양을 바꿔서 넣기
 
-[패턴 변환](/docs/api/jindong-core/pattern-transforms)으로 새 패턴을 만들 수 있습니다.
+[패턴 변환](/docs/api/jindong-core/pattern-transforms)으로 모양을 바꾼 새 패턴을 만들어 넣을 수도 있습니다.
 
 ```kotlin
 Jindong(presses, playOnInitialComposition = false) {

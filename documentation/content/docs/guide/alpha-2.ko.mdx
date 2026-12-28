@@ -3,7 +3,7 @@ title: 2.0 써 보기
 description: 2.0 알파를 설치하고 새 기능을 살펴봅니다
 ---
 
-2.0은 아직 알파입니다. 다음 알파에서 이름이나 동작이 바뀔 수 있으니, 출시하는 앱에는 [1.x](/docs/guide/getting-started)를 쓰세요.
+2.0은 아직 알파라서 다음 알파에서 이름이나 동작이 바뀔 수 있습니다. 출시하는 앱에는 [1.x](/docs/guide/getting-started)를 쓰세요.
 
 ## 설치하기
 
@@ -13,7 +13,7 @@ commonMain.dependencies {
 }
 ```
 
-Compose를 쓰지 않는다면 같은 버전의 `jindong-core`를 넣습니다.
+Compose를 쓰지 않는다면 같은 버전의 `jindong-core`를 넣으세요.
 
 | 플랫폼 | 버전 |
 |---|---|
@@ -23,7 +23,7 @@ Compose를 쓰지 않는다면 같은 버전의 `jindong-core`를 넣습니다.
 
 ## 첫 진동
 
-이제 화면이 열릴 때는 울리지 않습니다. 그래서 키와 패턴만 적으면 됩니다.
+2.0에서는 화면이 열릴 때 울리지 않는 것이 기본값이므로 키와 패턴만 적으면 됩니다.
 
 ```kotlin
 import androidx.compose.material3.Button
@@ -53,7 +53,7 @@ fun App() {
 }
 ```
 
-1.x를 쓰고 있다면 [1.x에서 옮기기](/docs/guide/migration-2)를 먼저 읽어 보세요. 오류로 드러나지 않는 변화도 있습니다.
+1.x를 쓰고 있다면 [1.x에서 옮기기](/docs/guide/migration-2)를 먼저 읽어 보세요. 컴파일 오류 없이 동작만 달라지는 변화도 있습니다.
 
 ## 새로 생긴 것
 
@@ -70,7 +70,7 @@ fun App() {
 
 ## 햅틱 끄기 설정
 
-앱의 설정값을 `JindongProvider`에 넘깁니다. `Jindong`을 쓴 곳은 고치지 않아도 됩니다.
+앱의 설정값을 `JindongProvider`에 넘기면 됩니다. `Jindong`을 쓴 곳은 하나도 고치지 않아도 됩니다.
 
 ```kotlin
 JindongProvider(
@@ -81,6 +81,6 @@ JindongProvider(
 }
 ```
 
-설정을 끄면 울리던 진동이 멈추고, 세기는 다음 진동부터 바뀝니다. 설정을 바꿨다고 패턴이 다시 울리지는 않습니다. `play()`로 울리는 패턴에는 `HapticManager.isEnabled`와 `HapticManager.intensityScale`을 씁니다.
+햅틱을 끄면 울리던 진동이 바로 멈추고, 세기를 바꾸면 다음 진동부터 적용됩니다. 설정을 바꿔도 패턴이 다시 울리지는 않습니다. `play()`로 울리는 패턴에는 `HapticManager.isEnabled`와 `HapticManager.intensityScale`을 쓰세요.
 
-느낌이 이상하면 휴대폰 이름과 함께 [이슈를 남겨 주세요](https://github.com/compose-jindong/jindong/issues).
+진동이 이상하게 느껴지면 휴대폰 이름과 함께 [이슈를 남겨 주세요](https://github.com/compose-jindong/jindong/issues).
