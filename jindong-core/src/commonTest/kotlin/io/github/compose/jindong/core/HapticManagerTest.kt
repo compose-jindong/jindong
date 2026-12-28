@@ -43,6 +43,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HapticManagerTest :
@@ -51,6 +52,12 @@ class HapticManagerTest :
 
     beforeEach {
       fakeExecutor = FakeHapticExecutor()
+      HapticManager.initializeExecutor(fakeExecutor)
+    }
+
+    // With a clock that stands still, a handle stays active until something cancels it, on a slow machine too.
+    fun playUntilCancelled() {
+      fakeExecutor = FakeHapticExecutor(timeSource = TestTimeSource())
       HapticManager.initializeExecutor(fakeExecutor)
     }
 
@@ -131,6 +138,7 @@ class HapticManagerTest :
     }
 
     test("executeAsync should execute pattern and return handle") {
+      playUntilCancelled()
       val pattern = buildHapticPattern {
         haptic(100.ms, HapticIntensity.STRONG)
       }
@@ -145,6 +153,7 @@ class HapticManagerTest :
     }
 
     test("executeAsync should cancel previous handle when executing new pattern") {
+      playUntilCancelled()
       val pattern1 = buildHapticPattern { haptic(100.ms) }
       val pattern2 = buildHapticPattern { haptic(200.ms) }
 
@@ -198,6 +207,7 @@ class HapticManagerTest :
     }
 
     test("cancel should cancel current execution") {
+      playUntilCancelled()
       val pattern = buildHapticPattern { haptic(100.ms) }
       val handle = HapticManager.executeAsync(pattern)
 
@@ -219,6 +229,7 @@ class HapticManagerTest :
     }
 
     test("release should cancel active execution") {
+      playUntilCancelled()
       val pattern = buildHapticPattern { haptic(100.ms) }
       val handle = HapticManager.executeAsync(pattern)
 
@@ -282,6 +293,7 @@ class HapticManagerTest :
     }
 
     test("manager preserves native failure when cleanup fails and clears the handle") {
+      playUntilCancelled()
       runTest {
         val failure = IllegalStateException("native playback failed")
         val handle = CleanupFailingHandle(isActive = false, failure = failure)
@@ -294,6 +306,7 @@ class HapticManagerTest :
     }
 
     test("manager preserves coroutine cancellation when cleanup fails and clears the handle") {
+      playUntilCancelled()
       runTest {
         val handle = CleanupFailingHandle()
         HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
@@ -316,6 +329,7 @@ class HapticManagerTest :
     }
 
     test("manager reports cleanup failure after normal completion and clears the handle") {
+      playUntilCancelled()
       runTest {
         val handle = CleanupFailingHandle(isActive = false)
         HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
@@ -359,6 +373,7 @@ class HapticManagerTest :
     }
 
     test("the intensity scale applies from the next playback") {
+      playUntilCancelled()
       val pattern = buildHapticPattern { haptic(100.ms, HapticIntensity.HIGH) }
       val handle = HapticManager.executeAsync(pattern)
       HapticManager.intensityScale = 0.5f
@@ -389,6 +404,7 @@ class HapticManagerTest :
     }
 
     test("manager cancel clears the handle even when native cancellation fails") {
+      playUntilCancelled()
       val handle = CleanupFailingHandle()
       HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
       HapticManager.executeAsync(HapticPattern.Empty)
