@@ -63,6 +63,7 @@ kotlin {
             api(project(":jindong-core"))
             api(libs.compose.animation.core)
             implementation(libs.compose.runtime)
+            implementation(libs.compose.ui)
             implementation(libs.kotlinx.coroutines.core)
         }
 
