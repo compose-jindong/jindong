@@ -42,7 +42,7 @@ import kotlin.time.TimeSource
 internal class DefaultAndroidHapticExecutor(
   context: Context,
   timeSource: TimeSource = TimeSource.Monotonic,
-  @Volatile override var usage: HapticUsage? = null,
+  @Volatile override var usage: AndroidHapticUsage? = null,
 ) : UsageAwareExecutor {
 
   private val sessions = PlaybackSessions(timeSource)
@@ -252,9 +252,9 @@ internal class DefaultAndroidHapticExecutor(
 @RequiresApi(Build.VERSION_CODES.O)
 actual fun createHapticExecutor(context: Any?): HapticExecutor = DefaultAndroidHapticExecutor(requireAndroidContext(context))
 
-/** Creates an Android-specific [HapticExecutor] that plays every haptic for [usage]. */
+/** Creates an Android-specific [HapticExecutor] that plays every haptic for [androidUsage]. */
 @RequiresApi(Build.VERSION_CODES.O)
-actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor = DefaultAndroidHapticExecutor(requireAndroidContext(context), usage = usage)
+actual fun createHapticExecutor(context: Any?, androidUsage: AndroidHapticUsage): HapticExecutor = DefaultAndroidHapticExecutor(requireAndroidContext(context), usage = androidUsage)
 
 private fun requireAndroidContext(context: Any?): Context {
   requireNotNull(context) { "Context is required for Android HapticExecutor" }
