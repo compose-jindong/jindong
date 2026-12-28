@@ -6,7 +6,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="public/readme-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="public/readme-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="public/readme-wide-dark.svg">
-  <img src="public/readme-wide-light.svg" width="100%" alt="Four lines of pattern code and the wave they make: 100 ms at medium strength, a pause of 50 ms, then 50 ms at strong strength.">
+  <img src="public/readme-wide-light.svg" width="100%" alt="Pattern code and the wave they make: 100 ms at medium strength, a pause of 50 ms, then 50 ms at strong strength.">
 </picture>
 
 # Jindong

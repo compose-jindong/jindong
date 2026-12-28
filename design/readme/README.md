@@ -22,4 +22,4 @@ The picture plays three times and then rests. For readers who turn motion off, t
 
 ## Font
 
-`code.woff2` is JetBrains Mono 2.304 SemiBold with only the letters of the code. Its license is the [SIL Open Font License 1.1](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt).
+`code.woff2` is JetBrains Mono 2.304 SemiBold with only the letters of the code. Its license is the [SIL Open Font License 1.1](code.LICENSE.txt).
