@@ -12,7 +12,7 @@ public final class io/github/compose/jindong/core/HapticManager {
 	public static synthetic fun initialize$default (Lio/github/compose/jindong/core/HapticManager;Ljava/lang/Object;ILjava/lang/Object;)V
 	public final fun isSupported ()Z
 	public final fun release ()V
-	public final fun setUsage (Lio/github/compose/jindong/core/executor/HapticUsage;)V
+	public final fun setAndroidUsage (Lio/github/compose/jindong/core/executor/AndroidHapticUsage;)V
 }
 
 public final class io/github/compose/jindong/core/HapticManagerKt {
@@ -87,6 +87,17 @@ public final class io/github/compose/jindong/core/element/VibrationElement : io/
 	public fun totalDurationMs (J)J
 }
 
+public final class io/github/compose/jindong/core/executor/AndroidHapticUsage : java/lang/Enum {
+	public static final field Alarm Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Media Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Notification Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Ringtone Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Touch Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static fun values ()[Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+}
+
 public abstract interface class io/github/compose/jindong/core/executor/HapticExecutor {
 	public abstract fun execute (Lio/github/compose/jindong/core/model/HapticPattern;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun executeAsync (Lio/github/compose/jindong/core/model/HapticPattern;)Lio/github/compose/jindong/core/executor/HapticHandle;
@@ -101,25 +112,14 @@ public final class io/github/compose/jindong/core/executor/HapticExecutor$Defaul
 
 public final class io/github/compose/jindong/core/executor/HapticExecutor_androidKt {
 	public static final fun createHapticExecutor (Ljava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
-	public static final fun createHapticExecutor (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static final fun createHapticExecutor (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/AndroidHapticUsage;)Lio/github/compose/jindong/core/executor/HapticExecutor;
 	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
-	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/AndroidHapticUsage;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
 }
 
 public abstract interface class io/github/compose/jindong/core/executor/HapticHandle {
 	public abstract fun cancel ()V
 	public abstract fun isActive ()Z
-}
-
-public final class io/github/compose/jindong/core/executor/HapticUsage : java/lang/Enum {
-	public static final field Alarm Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Media Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Notification Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Ringtone Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Touch Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static fun values ()[Lio/github/compose/jindong/core/executor/HapticUsage;
 }
 
 public abstract class io/github/compose/jindong/core/model/HapticIntensity {

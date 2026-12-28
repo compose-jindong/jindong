@@ -21,7 +21,7 @@ fun JindongProvider(
 
 @Composable
 fun JindongProvider(
-    usage: HapticUsage,
+    androidUsage: AndroidHapticUsage,
     content: @Composable () -> Unit
 )
 ```
@@ -30,7 +30,7 @@ fun JindongProvider(
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `usage` | `HapticUsage` | What the haptics are for on Android. No effect on iOS. See [Haptic Usage](#haptic-usage-android). |
+| `androidUsage` | `AndroidHapticUsage` | What the haptics are for on Android. No effect on iOS. See [Haptic Usage](#haptic-usage-android). |
 | `content` | `@Composable () -> Unit` | The composable content to provide the executor to |
 
 ## Description
@@ -48,12 +48,12 @@ The provider automatically obtains the platform context:
 
 ### Haptic Usage (Android)
 
-`usage` tells Android what the haptics are for:
+`androidUsage` tells Android what the haptics are for:
 
 ```kotlin
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 
-JindongProvider(usage = HapticUsage.Touch) {
+JindongProvider(androidUsage = AndroidHapticUsage.Touch) {
     MainScreen()
 }
 ```
@@ -66,20 +66,30 @@ JindongProvider(usage = HapticUsage.Touch) {
 | `Notification` | Notifications | Yes |
 | `Ringtone` | Incoming calls | Yes |
 
-Without `usage`, playback stays the same as in earlier 1.x versions. Android then classifies each pattern itself, and the rule depends on the version:
+Without `androidUsage`, playback stays the same as in earlier 1.x versions. Android then classifies each pattern itself, and the rule depends on the version:
 
 - Android 13 and later treat short, simple patterns as touch feedback and most others as media.
 - Android 11 and 12 treat patterns shorter than 5 seconds as touch feedback. Longer or repeating patterns follow no touch, notification, or ringtone setting.
 
-In 2.0, `HapticUsage.Touch` becomes the default.
+In 2.0, `AndroidHapticUsage.Touch` becomes the default.
 
 - The background column applies to Android 10 and later.
 - Android 12 and earlier have no media category for vibration, so they can treat a short `Media` haptic as touch feedback.
 - The rules can differ between Android versions and vendors.
-- Changing `usage` replaces the executor, which stops a haptic in progress. It does not replay patterns.
-- iOS has no equivalent, so `usage` has no effect there.
+- Changing `androidUsage` replaces the executor, which stops a haptic in progress. It does not replay patterns.
 
-Outside Compose, call [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).
+#### iOS
+
+`androidUsage` has no effect on iOS. Core Haptics has [no property for the purpose of a haptic](https://developer.apple.com/documentation/corehaptics/chhapticengine), and its engine [stops when iOS suspends the app in the background](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended).
+For these events, use the system frameworks:
+
+- Alarms: [AlarmKit](https://developer.apple.com/documentation/alarmkit), on iOS 26 or later
+- Notifications: [User Notifications](https://developer.apple.com/documentation/usernotifications)
+- Incoming calls of a VoIP app: [CallKit](https://developer.apple.com/documentation/callkit)
+
+#### Outside Compose
+
+Call [`HapticManager.setAndroidUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).
 
 ## Usage
 
