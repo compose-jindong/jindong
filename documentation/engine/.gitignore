@@ -1,1 +1,3 @@
 kotlin-js-store/
+# The root ignores every docs/ folder.
+!src/**/docs/
