@@ -89,6 +89,10 @@ export function Playground({ lang, presets, presetsLabel, children }: {
       </div>
       <div className="playground-stage" ref={stage}>
         <svg viewBox={`0 0 ${PICTURE.width} ${PICTURE.height}`} preserveAspectRatio="none" role="img" aria-label={t.waveLabel(describe(pulses, t))}>
+          <linearGradient id="playground-down" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={PICTURE.baseline} y2={PICTURE.height}>
+            <stop offset="0" stopColor="var(--down)" />
+            <stop offset="1" stopColor="var(--calm-down)" />
+          </linearGradient>
           <path className="ground" d={paths.ground} />
           <path className="band" d={paths.band} />
         </svg>
