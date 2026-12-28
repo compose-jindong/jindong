@@ -220,6 +220,18 @@ class AndroidPlaybackPlanTest :
       plan.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
     }
 
+    test("a pause that vibrator drivers refuse falls back to a waveform with the same onsets") {
+      val device = capabilities(api = 31, envelope = false, primitives = mapOf(AndroidPrimitive.TICK to 12))
+      fun planWithSecondAt(startMs: Long) = planAndroidPlayback(HapticPattern(listOf(transient(), transient(startMs))), device)
+      val longest = planWithSecondAt(12L + MAX_PRIMITIVE_DELAY_MS)
+      longest.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_PRIMITIVES
+      longest.primitives.last().delayMs shouldBe 1_000
+      val tooLong = planWithSecondAt(13L + MAX_PRIMITIVE_DELAY_MS)
+      tooLong.diagnostics.backend shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
+      (tooLong.waveform!!.amplitudeAt(1_013L) > 0) shouldBe true
+      tooLong.diagnostics.approximations.any { it.kind == HapticApproximationKind.BackendFallback } shouldBe true
+    }
+
     test("sharpness maps to categorical native textures with an explicit approximation") {
       listOf(0f, 0.5f, 1f).map(::primitiveFor) shouldBe listOf(AndroidPrimitive.LOW_TICK, AndroidPrimitive.CLICK, AndroidPrimitive.TICK)
       val pattern = HapticPattern(listOf(transient(sharpness = 0f), transient(100L, sharpness = 0.5f), transient(200L, sharpness = 1f)))
