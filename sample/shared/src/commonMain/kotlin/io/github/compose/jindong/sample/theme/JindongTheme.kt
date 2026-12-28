@@ -37,7 +37,7 @@ fun JindongTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     LocalJindongColors provides colors,
     LocalJindongTypography provides jindongTypography(),
   ) {
-    Box(modifier = Modifier.fillMaxSize().background(colors.plate)) { content() }
+    Box(modifier = Modifier.fillMaxSize().background(colors.paper)) { content() }
   }
 }
 

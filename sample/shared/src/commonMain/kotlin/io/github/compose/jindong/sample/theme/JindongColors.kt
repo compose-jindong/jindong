@@ -19,49 +19,77 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Quiet metal colors and one [signal] color for everything that vibrates.
+ * The colors of the Jindong logo, with the same names and values as on the documentation site. Each one
+ * has a meaning, so the app does not take its colors from the wallpaper:
  *
- * [dish] and [sand] are the dark plate that the user plays on, and the grains on it.
+ * - Yellow ([calmUp]) is what you write.
+ * - Violet ([wave], [ink]) is the wave and the words.
+ * - Orange ([down], [calmDown]) is what you feel.
  *
- * [signal] only fills shapes that vibrate or start a vibration. It is too light for small text on
- * [plate], so text uses [ink], [inkSoft], or [alert].
+ * Text lies on the calm version of a color.
  */
 @Immutable
 data class JindongColors(
-  val plate: Color,
-  val panel: Color,
-  val line: Color,
+  val paper: Color,
   val ink: Color,
   val inkSoft: Color,
-  val signal: Color,
-  val onSignal: Color,
-  val alert: Color,
+  val line: Color,
+  val lavender: Color,
+  val calmUp: Color,
+  val down: Color,
+  val downDeep: Color,
+  val calmDown: Color,
+  val onDown: Color,
+  val wave: Color,
+  /** A plate for loose sand, and the sand on it. */
   val dish: Color,
   val sand: Color,
+  val codeInk: Color,
+  val codeSoft: Color,
+  val codeCall: Color,
+  val codeValue: Color,
+  /** Grains on the wave, from dark to light. */
+  val waveGrains: List<Color>,
 )
 
 internal val lightColors = JindongColors(
-  plate = Color(0xFFDFE3E8),
-  panel = Color(0xFFEFF2F5),
-  line = Color(0xFFB9C0CA),
-  ink = Color(0xFF1B1D22),
-  inkSoft = Color(0xFF4B515B),
-  signal = Color(0xFFFF4B1F),
-  onSignal = Color(0xFF1B1D22),
-  alert = Color(0xFFA32A08),
-  dish = Color(0xFF1B1D22),
-  sand = Color(0xFFEEF1F5),
+  paper = Color(0xFFFFFFFF),
+  ink = Color(0xFF230A36),
+  inkSoft = Color(0xFF5F4E6D),
+  line = Color(0xFFECE1DA),
+  lavender = Color(0xFFF6F2F9),
+  calmUp = Color(0xFFFFECBE),
+  down = Color(0xFFCC4127),
+  downDeep = Color(0xFFA8301B),
+  calmDown = Color(0xFFB53121),
+  onDown = Color(0xFFFFFAEA),
+  wave = Color(0xFF2A0E3F),
+  dish = Color(0xFF2A0E3F),
+  sand = Color(0xFFFFDC97),
+  codeInk = Color(0xFF230A36),
+  codeSoft = Color(0xFF75614B),
+  codeCall = Color(0xFF63289A),
+  codeValue = Color(0xFFA8301B),
+  waveGrains = listOf(Color(0xFF12041D), Color(0xFF4B1F72), Color(0xFF8A45AE)),
 )
 
 internal val darkColors = JindongColors(
-  plate = Color(0xFF1A1E26),
-  panel = Color(0xFF262C37),
-  line = Color(0xFF475060),
-  ink = Color(0xFFEEF1F5),
-  inkSoft = Color(0xFFAEB6C2),
-  signal = Color(0xFFFF5A30),
-  onSignal = Color(0xFF1B1D22),
-  alert = Color(0xFFFF9A7D),
-  dish = Color(0xFF0C0E12),
-  sand = Color(0xFFEEF1F5),
+  paper = Color(0xFF150720),
+  ink = Color(0xFFF4ECF8),
+  inkSoft = Color(0xFFB9A7C7),
+  line = Color(0xFF35214A),
+  lavender = Color(0xFF20102F),
+  calmUp = Color(0xFF1A0829),
+  down = Color(0xFFA52C1B),
+  downDeep = Color(0xFFFF9D80),
+  calmDown = Color(0xFF7A1B12),
+  onDown = Color(0xFFFFFAEA),
+  wave = Color(0xFFFFD382),
+  dish = Color(0xFF260E3A),
+  sand = Color(0xFFFFD382),
+  codeInk = Color(0xFFFDEECB),
+  codeSoft = Color(0xFFA793B3),
+  codeCall = Color(0xFFFFD382),
+  codeValue = Color(0xFFFF9D80),
+  waveGrains = listOf(Color(0xFFE58A2B), Color(0xFFFFEBBB), Color(0xFFFFFAEA)),
 )
