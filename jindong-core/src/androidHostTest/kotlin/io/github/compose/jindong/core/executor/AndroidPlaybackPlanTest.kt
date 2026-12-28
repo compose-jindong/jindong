@@ -70,6 +70,21 @@ private fun AndroidWaveform.amplitudeAt(timeMs: Long): Int {
 
 class AndroidPlaybackPlanTest :
   FunSpec({
+    // The migration guide names these limits.
+    test("a waveform holds 171 separate pulses with amplitude control and 256 without it") {
+      fun backendOf(pulses: Int, amplitude: Boolean, envelope: Boolean) = planAndroidPlayback(
+        HapticPattern(List(pulses) { ScheduledHapticEvent(it * 40L, 20L, HapticIntensity.MEDIUM) }),
+        capabilities(amplitude = amplitude, envelope = envelope),
+      ).diagnostics.backend
+
+      for (envelope in listOf(true, false)) {
+        for ((amplitude, limit) in listOf(true to 171, false to 256)) {
+          backendOf(limit, amplitude, envelope) shouldBe HapticPlaybackBackend.ANDROID_WAVEFORM
+          backendOf(limit + 1, amplitude, envelope) shouldBe HapticPlaybackBackend.UNSUPPORTED
+        }
+      }
+    }
+
     test("envelope merges intensity and sharpness point times and uses normalized values") {
       val event = continuous(intensity = 0f).copy(
         eventType = HapticEventType.CONTINUOUS,
