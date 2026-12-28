@@ -51,6 +51,12 @@ internal data class AndroidPrimitiveStep(val primitive: AndroidPrimitive, val sc
 // SDK 36 parcels 512 StepSegments in about 47 KiB, leaving room below Binder's suggested 64 KiB.
 internal const val MAX_ANDROID_WAVEFORM_SEGMENTS = 512
 
+/**
+ * A vibrator driver refuses a composition with a longer pause than its limit, and the system then drops it
+ * without an error. Apps cannot read the limit of a device. This is the one of the AOSP driver.
+ */
+internal const val MAX_PRIMITIVE_DELAY_MS = 1_000L
+
 internal data class AndroidPlaybackPlan(
   val diagnostics: HapticPlaybackDiagnostics,
   val envelope: List<AndroidEnvelopePoint> = emptyList(),
@@ -275,7 +281,7 @@ private fun primitiveSteps(events: List<ScheduledHapticEvent>, durations: Map<An
     val primitive = primitiveFor(event.sharpness)
     val duration = durations[primitive]?.takeIf { it > 0 } ?: return null
     val delay = event.startTimeMs - previousEnd
-    if (delay < 0L || delay > Int.MAX_VALUE) return null
+    if (delay !in 0L..MAX_PRIMITIVE_DELAY_MS) return null
     result += AndroidPrimitiveStep(primitive, event.intensity.value, delay.toInt())
     previousEnd = checkedTimeAdd(event.startTimeMs, duration.toLong(), "native primitive end")
   }
