@@ -19,6 +19,9 @@ internal class CodeError(val kind: String, val at: Int, val detail: String) : Ex
 /** Longer patterns say nothing more on a page, and a huge repeat count would freeze the tab. */
 private const val MAX_CALLS = 500
 
+/** The most steps for one text: tokens, also when a loop reads them again, and haptics that a transform copies. */
+private const val MAX_WORK = 20_000
+
 /** Deeper code would overflow the stack of the browser. */
 private const val MAX_DEPTH = 50
 
@@ -31,6 +34,7 @@ internal class Interpreter(source: String) {
   private val tokens = tokenize(source)
   private var index = 0
   private var calls = 0L
+  private var work = 0L
   private var depth = 0
 
   /** How often the repeats around the current statement play it. */
@@ -87,6 +91,7 @@ internal class Interpreter(source: String) {
   private fun HapticPatternScope.block(names: Map<String, Any>, parameter: ((String) -> Map<String, Any>)? = null) = nested {
     val open = peek()
     expectText("{")
+    work(names.size, open)
     skipSeparators()
     var scope = names
     if (peek().type == Type.NAME && peek(1).text == "->") {
@@ -114,7 +119,8 @@ internal class Interpreter(source: String) {
       return
     }
     val name = expect(Type.NAME)
-    count(plays, name)
+    // Code in `Repeat(0)` never plays, but it still takes time to read.
+    count(maxOf(plays, 1L), name)
     when (name.text) {
       "Haptic", "haptic" -> {
         val arguments = arguments(names, "duration", "intensity")
@@ -169,6 +175,11 @@ internal class Interpreter(source: String) {
     if (size > MAX_CALLS) fail("tooLong", at)
   }
 
+  private fun work(steps: Int, at: Token) {
+    work += steps
+    if (work > MAX_WORK) fail("tooLong", at)
+  }
+
   private fun count(added: Long, at: Token) {
     calls += added
     checkSize(calls, at)
@@ -186,7 +197,7 @@ internal class Interpreter(source: String) {
   }
 
   private fun join(first: HapticPattern, second: HapticPattern, at: Token): HapticPattern {
-    count(1, at)
+    work(first.events.size + second.events.size, at)
     checkSize(first.events.size.toLong() + second.events.size, at)
     return first then second
   }
@@ -235,7 +246,9 @@ internal class Interpreter(source: String) {
     }
   }
 
-  private fun calculate(left: Any, operator: Token, right: Any): Any = when {
+  private fun calculate(left: Any, operator: Token, right: Any): Any = guarded(operator) { calculated(left, operator, right) }
+
+  private fun calculated(left: Any, operator: Token, right: Any): Any = when {
     left is Double && right is Double -> when (operator.text) {
       "+" -> left + right
       "-" -> left - right
@@ -262,9 +275,9 @@ internal class Interpreter(source: String) {
       index += ahead + 1
       val member = expect(Type.NAME)
       value = when {
-        value is Double && member.text == "ms" -> value.milliseconds
-        value is Double && member.text == "milliseconds" -> value.milliseconds
-        value is Double && member.text == "seconds" -> value.seconds
+        value is Double && member.text == "ms" -> guarded(member) { value.milliseconds }
+        value is Double && member.text == "milliseconds" -> guarded(member) { value.milliseconds }
+        value is Double && member.text == "seconds" -> guarded(member) { value.seconds }
         value is Double && member.text in conversions -> call(names).let { value }
         value is HapticPattern -> transform(value, member, names)
         else -> fail("unknown", member)
@@ -274,7 +287,12 @@ internal class Interpreter(source: String) {
 
   private fun call(names: Map<String, Any>) = arguments(names)
 
-  private fun transform(pattern: HapticPattern, name: Token, names: Map<String, Any>): HapticPattern = when (name.text) {
+  private fun transform(pattern: HapticPattern, name: Token, names: Map<String, Any>): HapticPattern {
+    work(pattern.events.size, name)
+    return transformed(pattern, name, names)
+  }
+
+  private fun transformed(pattern: HapticPattern, name: Token, names: Map<String, Any>): HapticPattern = when (name.text) {
     "scaleIntensity" -> {
       val factor = arguments(names, "factor").number("factor", name)
       guarded(name) { pattern.scaleIntensity(factor.toFloat()) }
@@ -287,9 +305,9 @@ internal class Interpreter(source: String) {
 
     "repeated" -> {
       val times = arguments(names, "times").int("times", name)
-      count(1, name)
       checkSize(times.toLong(), name)
       checkSize(times.toLong() * pattern.events.size, name)
+      work(times.coerceAtLeast(0) * pattern.events.size, name)
       guarded(name) { pattern.repeated(times) }
     }
 
@@ -383,7 +401,10 @@ internal class Interpreter(source: String) {
 
   private fun peek(ahead: Int = 0): Token = tokens[minOf(index + ahead, tokens.lastIndex)]
 
-  private fun next(): Token = peek().also { if (index < tokens.lastIndex) index++ }
+  private fun next(): Token = peek().also {
+    work(1, it)
+    if (index < tokens.lastIndex) index++
+  }
 
   private fun accept(text: String): Boolean = (peek().text == text).also { if (it) next() }
 
