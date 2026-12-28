@@ -1,0 +1,67 @@
+---
+title: When phones feel different
+description: See how a phone will play a pattern, and what you can do about it
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+`rememberHapticPlaybackDiagnostics(pattern)` tells you how this phone will play a pattern, without vibrating. Show the result on the phone that feels different:
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import io.github.compose.jindong.core.model.HapticPattern
+import io.github.compose.jindong.rememberHapticPlaybackDiagnostics
+
+@Composable
+fun PlaybackReport(pattern: HapticPattern) {
+    val result = rememberHapticPlaybackDiagnostics(pattern)
+
+    Column {
+        Text("${result.backend}")
+        result.unsupportedReason?.let { Text(it) }
+        result.approximations.forEach { Text("${it.kind}: ${it.description}") }
+    }
+}
+```
+
+Call it inside `JindongProvider`. For patterns you play with `play()`, use `HapticManager.diagnose(pattern)`.
+
+Both take a `HapticPattern`, not a `Jindong { }` block. Write the same pattern in [`buildHapticPattern { }`](/docs/api/jindong-core/core-api#build), or pass one of the [HapticPresets](/docs/api/jindong-core/haptic-presets). In the builder, every name starts with a small letter, as in `transient` and `repeatForever`.
+
+## Does it play at all?
+
+`backend` is the way the phone plays the pattern. With two of its values, you feel nothing:
+
+- `SILENT`: there is nothing to play. Either no haptic in the pattern is stronger than 0, or your app turned haptics off or set their strength to 0.
+- `UNSUPPORTED`: the phone can't play this pattern. `unsupportedReason` tells you why. Either the phone can't play haptics, or the pattern is [too long or too complex for Android](/docs/guide/migration-2#very-long-patterns-dont-play-on-android). In that case, split or simplify it.
+
+With any other value, Jindong hands the pattern to the phone. If you still feel nothing, check the vibration settings of the phone, because the result doesn't include them.
+
+## What changes on this phone?
+
+`approximations` lists how the vibration differs from what you wrote.
+
+| `kind` | On this phone | What you can do |
+|---|---|---|
+| `AmplitudeLost` | The motor only turns on and off, so every strength above 0 plays at full strength. | Give each pattern its own rhythm and length, not only its own strength. |
+| `SharpnessLost` | Sharpness is ignored. On Android, this is always so for patterns made only of `Haptic`. | Don't let two patterns differ only in sharpness. |
+| `SharpnessQuantized` | Sharpness is rounded to one of three textures. | Use values that are far apart, such as 0.1, 0.5, and 0.9. |
+| `CurveSampled` | A strength curve plays as short steps. | Try the curve on the phone. |
+| `OverlapMerged` | Where haptics overlap, only the strongest one plays. | Make the haptic that matters stronger, or move it out of the overlap. |
+| `TransientShaped` | You can't set how long a `Transient` lasts or its exact shape. | If the length matters, use `Continuous`. |
+| `DurationExtended` | The vibration goes on a little longer than you wrote. | If two haptics feel like one, put a longer `Delay` between them. |
+| `TimingShifted` | Timing is off by up to 10 ms. iPhones always report this, because the whole pattern starts 10 ms later. | You don't need to do anything. |
+| `OutputInterrupted` | The vibration can break off for a moment. On iPhone, this happens to one longer than 30 seconds. On Android 9 and earlier, a `RepeatForever` that has no pause and comes after other lines stops once for 1 ms. | On iPhone, keep one vibration to 30 seconds or less. On Android, you don't need to do anything. |
+| `BackendFallback` | A more expressive way of playing didn't work for this pattern, so the phone uses a simpler one. | Look at the other values to see what was lost. |
+
+A value can also appear when your pattern doesn't use what was lost. For example, Android reports `SharpnessLost` even if you never set a sharpness.
+
+In code, check `kind`. `description` is an English sentence for logs, and its wording can change. Later versions can add values, so give a `when` an `else` branch.
+
+## What it can't tell you
+
+The result is a plan, not a measurement. Motors differ, so two phones with the same result can still feel different. Try the pattern on the phones you support.

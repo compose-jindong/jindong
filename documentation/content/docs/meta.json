@@ -41,6 +41,7 @@
     "api/jindong-compose/animation-haptics",
     "api/jindong-compose/haptic-player",
     "api/jindong-core/haptic-presets",
+    "guide/playback-diagnostics",
     "guide/testing",
     "---Contribute---",
     "contributing/documentation",

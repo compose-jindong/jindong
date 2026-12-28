@@ -70,6 +70,6 @@ fun JindongScope.Continuous(
 
 ## 휴대폰에서는
 
-iPhone은 선명도와 곡선을 그대로 울리지만 Android는 휴대폰마다 다릅니다. 선명도를 표현하지 못하는 휴대폰이 많고, 매끄러운 곡선을 울리지 못하는 휴대폰에서는 Jindong이 곡선을 잘게 나눈 단계로 바꿉니다. 어떻게 울릴지는 `rememberHapticPlaybackDiagnostics(pattern)`으로 확인할 수 있습니다.
+iPhone은 선명도와 곡선을 그대로 울리지만 Android는 휴대폰마다 다릅니다. 선명도를 표현하지 못하는 휴대폰이 많고, 매끄러운 곡선을 울리지 못하는 휴대폰에서는 Jindong이 곡선을 잘게 나눈 단계로 바꿉니다. 어떻게 울릴지는 [`rememberHapticPlaybackDiagnostics(pattern)`](/docs/guide/playback-diagnostics)으로 확인할 수 있습니다.
 
 Compose 없이 쓸 때는 `buildHapticPattern { }` 안에 `transient`와 `continuous`를 적습니다.
