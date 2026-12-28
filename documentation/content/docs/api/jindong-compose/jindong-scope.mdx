@@ -1,144 +1,48 @@
 ---
 title: JindongScope
-description: DSL scope interface for defining haptic patterns
+description: What you can write inside Jindong { }
 ---
 
-# JindongScope
+Everything inside `Jindong { }` runs from top to bottom. Each line starts when the line before it ends.
 
-The scope interface that provides the DSL for defining haptic patterns.
+| Function | What it does |
+|---|---|
+| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | Vibrates |
+| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | Waits |
+| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | Plays a block again and again |
+| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | The same, and tells you which round it is |
+| [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | Groups lines |
+| [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) | Places a pattern that you built before |
 
-## Definition
+## Write your own function
 
-```kotlin
-@JindongScopeMarker
-interface JindongScope
-```
-
-## Description
-
-`JindongScope` is the receiver for the `Jindong` content block. It serves two purposes:
-
-1. **DSL Extension Point**: All haptic DSL functions are defined as extensions on `JindongScope`
-2. **Scope Control**: The `@JindongScopeMarker` annotation prevents implicit nesting
-
-### Available Functions
-
-Functions available within `JindongScope`:
-
-| Function | Description |
-|----------|-------------|
-| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | Emit a vibration event |
-| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | Pause the pattern |
-| [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | Group events sequentially |
-| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | Repeat content N times |
-| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | Repeat with index access |
-
-## Usage
-
-The scope is automatically provided by `Jindong`:
+Give a pattern a name with an extension on `JindongScope`. Then use it like the functions above.
 
 ```kotlin
-Jindong(trigger) {
-    // Inside JindongScope
-    Haptic(100.ms)
-    Delay(50.ms)
-    Haptic(50.ms)
-}
-```
-
-### DSL Functions as Extensions
-
-All haptic functions are extensions on `JindongScope`:
-
-```kotlin
-@Composable
-fun JindongScope.Haptic(
-    duration: Duration,
-    intensity: HapticIntensity = HapticIntensity.MEDIUM
-)
+import androidx.compose.runtime.Composable
+import io.github.compose.jindong.JindongScope
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
 
 @Composable
-fun JindongScope.Delay(duration: Duration)
-
-@Composable
-fun JindongScope.Repeat(
-    count: Int,
-    content: @Composable JindongScope.() -> Unit
-)
-```
-
-### Scope Marker
-
-The `@JindongScopeMarker` annotation prevents confusing nested scopes:
-
-```kotlin
-@DslMarker
-annotation class JindongScopeMarker
-```
-
-This means you cannot accidentally access outer scopes:
-
-```kotlin
-Jindong(trigger) {
-    Repeat(3) {
-        // Still in JindongScope - works fine
-        Haptic(50.ms)
-    }
+fun JindongScope.Heartbeat() {
+    Haptic(60.ms, HapticIntensity.STRONG)
+    Delay(80.ms)
+    Haptic(40.ms)
 }
 ```
 
-## Composable Support
-
-The scope supports standard Compose patterns:
-
-### Conditionals
-
 ```kotlin
-Jindong(trigger) {
-    if (isSuccess) {
-        Haptic(100.ms, HapticIntensity.MEDIUM)
-    } else {
-        Haptic(50.ms, HapticIntensity.HIGH)
-    }
+Jindong(beat) {
+    Heartbeat()
+    Delay(500.ms)
+    Heartbeat()
 }
 ```
 
-### When Expressions
+## Only patterns go here
 
-```kotlin
-Jindong(trigger) {
-    when (state) {
-        State.SUCCESS -> Haptic(100.ms, HapticIntensity.LIGHT)
-        State.ERROR -> Repeat(3) { Haptic(50.ms); Delay(50.ms) }
-        State.WARNING -> Haptic(150.ms, HapticIntensity.MEDIUM)
-    }
-}
-```
+The block describes a pattern and does not draw anything. Jindong reads it once and then throws it away. So do not put `Text`, `LaunchedEffect`, or your own state in it.
 
-### Loops
-
-```kotlin
-Jindong(trigger) {
-    // Using RepeatWithIndex for index access
-    RepeatWithIndex(5) { index ->
-        val intensity = HapticIntensity.Custom(1.0f - index * 0.2f)
-        Haptic(50.ms, intensity)
-        Delay(30.ms)
-    }
-}
-```
-
-## Internal Implementation
-
-The default implementation is straightforward:
-
-```kotlin
-internal class JindongScopeImpl : JindongScope
-```
-
-The actual behavior comes from the DSL extension functions, not the scope interface itself.
-
-## See Also
-
-- [Jindong](/docs/api/jindong-compose/jindong)
-- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic)
+`JindongScope` is `jindong-compose` · `io.github.compose.jindong`. The functions are in `io.github.compose.jindong.dsl`.

@@ -1,300 +1,128 @@
 ---
-title: Core API
-description: Using Jindong without Compose Runtime
+title: Without Compose
+description: Build and play patterns from a ViewModel, a service, or any Kotlin code
 ---
 
-# Core API
+`jindong-core` has the same patterns without Compose. You build a pattern and play it yourself. There are no keys here.
 
-<Callout type="info">
-**Module**: `jindong-core` | **Package**: `io.github.compose.jindong.core`
-</Callout>
+```kotlin feel
+val saved = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(100.ms, HapticIntensity.STRONG)
+}
+```
 
-The Core API allows you to use Jindong haptic patterns without Compose Runtime dependency. This is useful for:
+If you already use `jindong-compose`, you have `jindong-core` too. If not, [add it alone](/docs/guide/getting-started#add-the-library).
 
-- Non-Compose Kotlin Multiplatform projects
-- ViewModel or Repository layer haptic triggers
-- Background services or workers
-
-## Installation
+## Play
 
 ```kotlin
-kotlin {
-    sourceSets {
-        commonMain.dependencies {
-            implementation("io.github.compose-jindong:jindong-core:<version>")
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.core.play
+import kotlinx.coroutines.launch
+
+private val saved = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(100.ms, HapticIntensity.STRONG)
+}
+
+class SaveViewModel : ViewModel() {
+    fun save() {
+        viewModelScope.launch {
+            // ... save ...
+            saved.play()
         }
     }
 }
 ```
 
-## Building Patterns
-
-Use `buildHapticPattern` to create haptic patterns:
-
-```kotlin
-import io.github.compose.jindong.core.dsl.*
-import io.github.compose.jindong.core.model.HapticIntensity
-import io.github.compose.jindong.core.ms
-
-val tapPattern = buildHapticPattern {
-    haptic(50.ms)
-}
-
-val notificationPattern = buildHapticPattern {
-    haptic(50.ms, HapticIntensity.MEDIUM)
-    delay(50.ms)
-    haptic(100.ms, HapticIntensity.STRONG)
-}
-
-val alertPattern = buildHapticPattern {
-    repeat(3) {
-        haptic(80.ms, HapticIntensity.HIGH)
-        delay(50.ms)
-    }
-}
-```
-
-## Executing Patterns
-
-### Suspend Function (Recommended)
-
-Use `play()` to execute and wait for completion:
-
-```kotlin
-import io.github.compose.jindong.core.play
-
-suspend fun onButtonClick() {
-    tapPattern.play()
-}
-
-// In a coroutine scope
-lifecycleScope.launch {
-    notificationPattern.play()
-}
-```
-
-### Fire-and-Forget
-
-Use `playAsync()` when you don't need to wait:
+| Call | Use it to |
+|---|---|
+| `pattern.play()` | Play and wait until the end. A suspend function. If the coroutine is canceled, the haptic stops. |
+| `pattern.playAsync()` | Play and go on at once. It returns a `HapticHandle`. |
+| `playHaptic { }` | Build and play in one step. A suspend function, in `io.github.compose.jindong.core`. |
 
 ```kotlin
 import io.github.compose.jindong.core.playAsync
 
-fun onButtonClick() {
-    val handle = tapPattern.playAsync()
-
-    // Optionally cancel later
-    // handle.cancel()
-}
+val handle = saved.playAsync()
+handle.isActive   // true while it plays
+handle.cancel()   // stops it
 ```
 
-### Inline Execution
+A phone does not report when its motor stops. Jindong estimates the end from the length of the pattern, so it can differ a little from the real end.
 
-Use `playHaptic` for one-off patterns:
+## Build
+
+| In `buildHapticPattern { }` | In `Jindong { }` |
+|---|---|
+| `haptic(duration, intensity)` | [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) |
+| `delay(duration)` | [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) |
+| `repeat(count) { }` | [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) |
+| `repeatWithIndex(count) { index -> }` | [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) |
+| `sequence { }` | [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) |
+| `clip(pattern)` or `include(pattern)` | [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) |
+
+Import `buildHapticPattern`, `ms`, and `HapticIntensity`, as in the example above. You do not import the functions inside the block.
+
+### Sharpness on iOS
+
+`haptic` takes one more argument for iOS. Android ignores it.
 
 ```kotlin
-import io.github.compose.jindong.core.playHaptic
+haptic(50.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
+```
 
-suspend fun onSuccess() {
-    playHaptic {
-        haptic(50.ms, HapticIntensity.MEDIUM)
-        delay(50.ms)
-        haptic(100.ms, HapticIntensity.STRONG)
+`IosHapticParameters` is in `io.github.compose.jindong.core.model`. `sharpness` goes from 0 (dull) to 1 (crisp). The other values of `IosHapticParameters` have no effect. They are deprecated, and 2.0 removes them.
+
+## HapticManager
+
+`play` and `playAsync` use one shared `HapticManager`, so they affect each other:
+
+- `playAsync()` stops the pattern before it and plays at once.
+- `play()` and `playHaptic { }` wait while another `play()` runs. They stop a pattern that `playAsync()` started.
+
+| Member | What it does |
+|---|---|
+| `isSupported` | Tells you whether the device can play haptics |
+| `execute(pattern)`, `executeAsync(pattern)` | The same as `play()` and `playAsync()` |
+| `cancel()` | Stops the haptic |
+| `release()` | Stops the haptic and lets go of the motor. The next play opens it again. In another Android process, call `initialize` again first. |
+| `initialize(context)` | Sets it up by hand. See below. |
+| `setUsage(usage)` | Tells Android what the haptics are for. Needs a version later than 1.2.0. |
+
+`JindongProvider` has its own connection. `HapticManager.cancel()` does not stop a pattern from `Jindong { }`.
+
+### Android with more than one process
+
+Jindong starts by itself in the main process. In other processes, call this first:
+
+```kotlin
+class MyApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        HapticManager.initialize(this)
     }
 }
 ```
 
-## HapticManager
+### Haptic usage (Android)
 
-`HapticManager` is a singleton that manages haptic execution:
+<Callout type="info">
+`setUsage` needs a version later than 1.2.0.
+</Callout>
 
 ```kotlin
 import io.github.compose.jindong.core.HapticManager
-
-// Check device support
-if (HapticManager.isSupported) {
-    // Execute pattern
-    HapticManager.executeAsync(pattern)
-}
-
-// Cancel ongoing haptic
-HapticManager.cancel()
-
-// Release resources (optional, auto-reinitializes on next use)
-HapticManager.release()
-```
-
-### Platform Initialization
-
-#### Android
-
-Automatic initialization via `JindongInitializer` ContentProvider. No manual setup needed.
-
-For multi-process apps, call manually:
-
-```kotlin
-// In Application.onCreate()
-HapticManager.initialize(applicationContext)
-```
-
-#### iOS
-
-No initialization required.
-
-### Haptic Usage (Android)
-
-`setUsage` tells Android what the haptics are for:
-
-```kotlin
 import io.github.compose.jindong.core.executor.HapticUsage
 
 HapticManager.setUsage(HapticUsage.Alarm)
 ```
 
-You can call it at any time. It applies to haptics that start later and does not interrupt one in progress. It stays set after `release()`.
-Without a call, playback stays the same as in earlier 1.x versions.
-An executor that you create yourself takes the usage as an argument: `createHapticExecutor(context, HapticUsage.Alarm)`.
-
-[JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) lists the options and their rules.
-
-## DSL Reference
-
-### haptic
-
-Creates a vibration event:
-
-```kotlin
-haptic(duration: Duration)
-haptic(duration: Duration, intensity: HapticIntensity)
-haptic(duration: Duration, intensity: HapticIntensity, iosParameters: IosHapticParameters?)
-```
-
-Only `sharpness` in `IosHapticParameters` affects playback. The other parameters have no effect, are deprecated, and are removed in 2.0.
-
-### delay
-
-Adds a pause between events:
-
-```kotlin
-delay(duration: Duration)
-```
-
-### repeat
-
-Repeats a block N times:
-
-```kotlin
-repeat(count: Int) {
-    haptic(50.ms)
-    delay(30.ms)
-}
-```
-
-### repeatWithIndex
-
-Repeats with index access for dynamic patterns:
-
-```kotlin
-repeatWithIndex(5) { index ->
-    val fade = HapticIntensity.Custom(1.0f - (index * 0.2f))
-    haptic(50.ms, fade)
-    delay(30.ms)
-}
-```
-
-### sequence
-
-Groups elements (optional, for organization):
-
-```kotlin
-sequence {
-    haptic(50.ms)
-    delay(30.ms)
-}
-```
-
-### include
-
-Includes an existing pattern:
-
-```kotlin
-val clickPattern = buildHapticPattern {
-    haptic(50.ms)
-}
-
-val composedPattern = buildHapticPattern {
-    include(clickPattern)
-    delay(100.ms)
-    include(clickPattern)
-}
-```
-
-Each included pattern starts when the previous element ends, so included patterns do not overlap:
-
-```kotlin
-val composed = buildHapticPattern {
-    include(strongPattern)  // 100ms at HIGH
-    include(softPattern)    // 100ms at LIGHT
-}
-// 0-100ms plays at HIGH, then 100-200ms plays at LIGHT.
-```
-
-## Examples
-
-### ViewModel Usage
-
-```kotlin
-class MyViewModel : ViewModel() {
-
-    private val successPattern = buildHapticPattern {
-        haptic(50.ms, HapticIntensity.MEDIUM)
-        delay(50.ms)
-        haptic(100.ms, HapticIntensity.STRONG)
-    }
-
-    fun onAction() {
-        viewModelScope.launch {
-            // Do work...
-            successPattern.play()
-        }
-    }
-}
-```
-
-### Repository Pattern
-
-```kotlin
-class HapticRepository {
-
-    val tapFeedback = buildHapticPattern {
-        haptic(50.ms, HapticIntensity.LIGHT)
-    }
-
-    val errorFeedback = buildHapticPattern {
-        repeat(3) {
-            haptic(80.ms, HapticIntensity.HIGH)
-            delay(50.ms)
-        }
-    }
-
-    suspend fun playTap() = tapFeedback.play()
-    suspend fun playError() = errorFeedback.play()
-}
-```
-
-## Comparison with Compose API
-
-| Feature | Core API | Compose API |
-|---------|----------|-------------|
-| Compose Runtime | Not required | Required |
-| Trigger mechanism | Manual (`play()`) | Key-based (like `LaunchedEffect`) |
-| Pattern definition | `buildHapticPattern {}` | `Jindong {}` composable |
-| DSL style | Regular functions | `@Composable` functions |
-| Use case | ViewModels, services | UI components |
-
-## See Also
-
-- [Pattern Transforms](/docs/api/jindong-core/pattern-transforms) - Scale, stretch, and combine patterns
-- [Getting Started](/docs/guide/getting-started) - Installation guide
-- [HapticIntensity](/docs/api/jindong-core/haptic-intensity) - Intensity levels
-- [Compose API](/docs/api/jindong-compose/jindong) - Compose-based API
+Call it at any time. It changes the haptics that start later and stays set after `release()`. [JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) explains the choices.

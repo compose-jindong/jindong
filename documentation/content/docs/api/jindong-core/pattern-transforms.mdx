@@ -1,99 +1,111 @@
 ---
-title: Pattern Transforms
-description: Scale, stretch, reverse, and combine haptic patterns
+title: Pattern transforms
+description: Make a new pattern from one that you have
 ---
 
-# Pattern Transforms
+A pattern is a value. A transform gives you a new pattern and does not change the old one.
 
-<Callout type="info">
-**Module**: `jindong-core` | **Package**: `io.github.compose.jindong.core.model`
-</Callout>
+| Transform | The new pattern |
+|---|---|
+| `scaleIntensity(factor)` | Weaker or stronger |
+| `timeStretch(factor)` | Slower or faster |
+| `reversed()` | Backwards |
+| `a then b` or `a + b` | One after the other |
+| `repeated(times)` | Again and again |
 
-A `HapticPattern` is an immutable value. Transforms return a new pattern and leave the original unchanged, so you can derive variations from one base pattern.
+The examples start from this heartbeat:
 
-| Function | Result |
-|----------|--------|
-| `scaleIntensity(factor)` | Multiplies every intensity by `factor` |
-| `timeStretch(factor)` | Multiplies every start time and duration by `factor` |
-| `reversed()` | Mirrors the timeline |
-| `a then b`, `a + b` | Plays `b` after `a` |
-| `repeated(times)` | Plays the pattern `times` times in a row |
-
-The examples below use this pattern:
-
-```kotlin
-import io.github.compose.jindong.core.dsl.buildHapticPattern
-import io.github.compose.jindong.core.model.*
-import io.github.compose.jindong.core.ms
-
+```kotlin feel
 val heartbeat = buildHapticPattern {
-    haptic(60.ms, HapticIntensity.STRONG)  // 0-60ms
+    haptic(60.ms, HapticIntensity.STRONG)
     delay(80.ms)
-    haptic(40.ms, HapticIntensity.MEDIUM)  // 140-180ms
+    haptic(40.ms, HapticIntensity.MEDIUM)
 }
 ```
 
+Import them from `io.github.compose.jindong.core.model`.
+
 ## scaleIntensity
 
-```kotlin
-heartbeat.scaleIntensity(0.5f)  // 0.75 → 0.375, 0.5 → 0.25
-heartbeat.scaleIntensity(2f)    // Both reach 1.0
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
+val softer = heartbeat.scaleIntensity(0.5f)
 ```
 
-Results above 1.0 become 1.0. A negative factor throws `IllegalArgumentException`.
+Each strength is multiplied. Anything above 1 becomes 1. A negative factor throws `IllegalArgumentException`.
 
 ## timeStretch
 
-```kotlin
-heartbeat.timeStretch(2f)    // Half speed: 0-120ms, 280-360ms
-heartbeat.timeStretch(0.5f)  // Double speed: 0-30ms, 70-90ms
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
+val slower = heartbeat.timeStretch(2f)
 ```
 
-The factor must be greater than 0. Times are rounded to whole milliseconds, so a small factor can shorten an event to 0ms, which makes it silent.
+`2f` takes twice as long, and `0.5f` half as long. The factor must be above 0. Times are rounded to whole milliseconds, so a very small factor can make a haptic 0 ms long, and then you do not feel it.
 
 ## reversed
 
-```kotlin
-heartbeat.reversed()  // MEDIUM at 0-40ms, STRONG at 120-180ms
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
+val backwards = heartbeat.reversed()
 ```
 
-The order of events is mirrored. Each event keeps its duration and intensity.
+Each haptic keeps its length and its strength. Only the order turns around.
 
-## then and plus
+## then
 
-```kotlin
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
 val fading = heartbeat then heartbeat.scaleIntensity(0.5f)
-val same = heartbeat + heartbeat.scaleIntensity(0.5f)
-// The second pattern starts at 180ms.
 ```
+
+`+` does the same.
 
 ## repeated
 
 ```kotlin
-heartbeat.repeated(3)  // Starts at 0ms, 180ms, and 360ms
+heartbeat.repeated(3)
 ```
 
-`repeated(0)` returns `HapticPattern.Empty`. A negative count throws `IllegalArgumentException`.
+`repeated(0)` is an empty pattern. A negative number throws `IllegalArgumentException`.
 
-## Gaps between patterns
+## Keep a gap between patterns
 
-A pattern ends with its last vibration. `then` and `repeated` do not keep a `delay` at the end of a pattern, so the next one starts right away.
+A pattern ends with its last vibration. `then` and `repeated` drop a `delay` at the end, so the next pattern starts at once. To keep a gap, put the patterns in a builder:
 
-To leave a gap, combine the patterns in a builder:
-
-```kotlin
-val spaced = buildHapticPattern {
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
+val calm = buildHapticPattern {
     repeat(3) {
         include(heartbeat)
-        delay(200.ms)
+        delay(400.ms)
     }
 }
-// Starts at 0ms, 380ms, and 760ms.
 ```
 
-## Playing a transformed pattern
+## Play it
 
-With the Core API, call `play()` on the result. In Compose, place it with `Clip` and pass the value that shapes it as a key:
+In Compose, place the result with [`Clip`](/docs/api/jindong-compose/composable-dsl/clip). Pass the value that shapes it as a key:
 
 ```kotlin
 Jindong(speed) {
@@ -101,10 +113,4 @@ Jindong(speed) {
 }
 ```
 
-Changing `speed` rebuilds the pattern and plays it. See [The Reactive Contract](/docs/guide/reactive-contract) for how keys work.
-
-## See Also
-
-- [Core API](/docs/api/jindong-core/core-api)
-- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
-- [HapticIntensity](/docs/api/jindong-core/haptic-intensity)
+Without Compose, call [`play()`](/docs/api/jindong-core/core-api#play).

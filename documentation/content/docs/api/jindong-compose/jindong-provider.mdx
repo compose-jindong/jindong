@@ -1,54 +1,72 @@
 ---
 title: JindongProvider
-description: Provider component that enables haptic feedback in the composition tree
+description: Connects your app to the vibration motor
 ---
 
-# JindongProvider
+Put `JindongProvider` around your app once. Every `Jindong` inside it uses the same connection to the motor.
 
-<Callout type="info">
-**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong`
-</Callout>
+```kotlin
+import androidx.compose.runtime.Composable
+import io.github.compose.jindong.JindongProvider
 
-Provider component that creates and provides a `HapticExecutor` to the composition tree.
+@Composable
+fun App() {
+    JindongProvider {
+        MainScreen()
+    }
+}
+```
 
 ## Signature
 
+`jindong-compose` · `io.github.compose.jindong`
+
 ```kotlin
 @Composable
-fun JindongProvider(
-    content: @Composable () -> Unit
-)
+fun JindongProvider(content: @Composable () -> Unit)
 
+// Needs a version later than 1.2.0
 @Composable
-fun JindongProvider(
-    usage: HapticUsage,
-    content: @Composable () -> Unit
-)
+fun JindongProvider(usage: HapticUsage, content: @Composable () -> Unit)
 ```
 
-## Parameters
+| Parameter | What it does |
+|---|---|
+| `usage` | Tells Android what the haptics are for. It has no effect on iOS. Needs a version later than 1.2.0. |
+| `content` | Your app |
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `usage` | `HapticUsage` | What the haptics are for on Android. No effect on iOS. See [Haptic Usage](#haptic-usage-android). |
-| `content` | `@Composable () -> Unit` | The composable content to provide the executor to |
+When the provider leaves the screen, it stops the haptic and releases the motor. A second provider inside the first one opens a second connection, so one is enough.
 
-## Description
+## Check the phone
 
-`JindongProvider` is a wrapper component that:
-1. Creates a platform-specific `HapticExecutor`
-2. Makes it available via `LocalHapticExecutor` CompositionLocal
-3. Handles executor lifecycle (creation and disposal)
+`rememberHapticCapabilities()` tells you what the phone can do. Call it inside `JindongProvider`.
 
-### Platform Context
+```kotlin
+import io.github.compose.jindong.rememberHapticCapabilities
 
-The provider automatically obtains the platform context:
-- **Android**: Uses `LocalContext.current`
-- **iOS**: No context needed
+val phone = rememberHapticCapabilities()
 
-### Haptic Usage (Android)
+when {
+    !phone.isSupported -> Text("This device cannot vibrate")
+    !phone.hasAmplitudeControl -> Text("Every haptic feels equally strong here")
+}
+```
 
-`usage` tells Android what the haptics are for:
+| Property | Meaning |
+|---|---|
+| `isSupported` | The device can play haptics |
+| `hasAmplitudeControl` | The motor can play different strengths. If it is `false`, every strength above 0 feels the same, so make your patterns differ in rhythm. |
+| `platform` | `HapticPlatform.Android` or `HapticPlatform.Ios` |
+
+You do not have to check before you play. On a device without a motor, `Jindong` does nothing.
+
+## Haptic usage (Android)
+
+<Callout type="info">
+This part needs a version later than 1.2.0.
+</Callout>
+
+`usage` tells Android what the haptics are for. Android uses it to choose the setting that applies, and to decide whether the haptic may play in the background.
 
 ```kotlin
 import io.github.compose.jindong.core.executor.HapticUsage
@@ -58,135 +76,21 @@ JindongProvider(usage = HapticUsage.Touch) {
 }
 ```
 
-| Usage | Use it for | Plays from the background |
-|-------|------------|---------------------------|
-| `Touch` | Feedback for a user action. Follows the touch feedback setting. | No |
-| `Media` | Haptics that accompany media or a game | No |
+| Usage | For | Plays in the background (Android 10 and later) |
+|---|---|---|
+| `Touch` | An answer to a tap or a gesture. Follows the touch feedback setting. | No |
+| `Media` | Music, video, games | No |
 | `Alarm` | Alarms | Yes |
 | `Notification` | Notifications | Yes |
 | `Ringtone` | Incoming calls | Yes |
 
-Without `usage`, playback stays the same as in earlier 1.x versions. Android then classifies each pattern itself, and the rule depends on the version:
+If you do not set it, Android looks at each pattern and decides:
 
-- Android 13 and later treat short, simple patterns as touch feedback and most others as media.
-- Android 11 and 12 treat patterns shorter than 5 seconds as touch feedback. Longer or repeating patterns follow no touch, notification, or ringtone setting.
+- Android 13 and later: almost every Jindong pattern counts as media, even one short `Haptic`.
+- Android 11 and 12: patterns shorter than 5 seconds are touch feedback. Longer ones follow none of the touch, notification, and ringtone settings.
 
-In 2.0, `HapticUsage.Touch` becomes the default.
+Android 12 and earlier do not know media haptics, so they can treat a short `Media` pattern as touch feedback. Phone makers can also change these rules.
 
-- The background column applies to Android 10 and later.
-- Android 12 and earlier have no media category for vibration, so they can treat a short `Media` haptic as touch feedback.
-- The rules can differ between Android versions and vendors.
-- Changing `usage` replaces the executor, which stops a haptic in progress. It does not replay patterns.
-- iOS has no equivalent, so `usage` has no effect there.
+If you change `usage` while a haptic plays, the haptic stops and does not start again. Version 2.0 will use `Touch` when you do not set it.
 
-Outside Compose, call [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).
-
-## Usage
-
-### Basic Usage
-
-Wrap your app content with `JindongProvider`:
-
-```kotlin
-@Composable
-fun App() {
-    JindongProvider {
-        // Your app content
-        MainScreen()
-    }
-}
-```
-
-### With Other Providers
-
-`JindongProvider` can be nested with other providers:
-
-```kotlin
-@Composable
-fun App() {
-    MaterialTheme {
-        JindongProvider {
-            Surface {
-                MainScreen()
-            }
-        }
-    }
-}
-```
-
-### Typical Setup
-
-```kotlin
-// commonMain
-@Composable
-fun App() {
-    JindongProvider {
-        AppContent()
-    }
-}
-
-@Composable
-fun AppContent() {
-    var tapCount by remember { mutableStateOf(0) }
-
-    // Now Jindong works
-    Jindong(tapCount) {
-        Haptic(100.ms)
-    }
-
-    Button(onClick = { tapCount++ }) {
-        Text("Tap")
-    }
-}
-```
-
-## Lifecycle
-
-The provider manages the `HapticExecutor` lifecycle:
-
-```kotlin
-@Composable
-fun JindongProvider(content: @Composable () -> Unit) {
-    val context = platformContext()
-    val executor = remember(context) { createHapticExecutor(context) }
-
-    DisposableEffect(executor) {
-        onDispose {
-            executor.release()  // Cleanup on disposal
-        }
-    }
-
-    CompositionLocalProvider(LocalHapticExecutor provides executor) {
-        content()
-    }
-}
-```
-
-- **Creation**: Executor created when provider enters composition or the platform context changes
-- **Disposal**: `executor.release()` called when provider leaves composition or the executor is replaced
-
-## Requirements
-
-### Android
-
-Ensure the `VIBRATE` permission is declared:
-
-```xml
-<uses-permission android:name="android.permission.VIBRATE" />
-```
-
-### iOS
-
-No additional requirements. Core Haptics available on iOS 13+.
-
-## Notes
-
-- Place at the root of your app or feature module
-- Only one provider needed per composition tree
-- Nested providers will create separate executors (usually not desired)
-- The executor is automatically cleaned up when the provider is disposed
-
-## See Also
-
-- [Jindong](/docs/api/jindong-compose/jindong)
-- [Getting Started](/docs/guide/getting-started)
+Without Compose, use [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).
