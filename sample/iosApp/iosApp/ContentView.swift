@@ -17,15 +17,28 @@ import SwiftUI
 import Shared
 
 struct ContentView: View {
+    /// The first frame of the app has only the launch picture, so that iOS fades from it to the same picture.
+    @State private var showsApp = false
+
     var body: some View {
-        ComposeView()
-            .ignoresSafeArea(.all)
+        ZStack {
+            Color("LaunchGround")
+            Image("LaunchLogo")
+            if showsApp {
+                ComposeView()
+            }
+        }
+        .ignoresSafeArea(.all)
+        .task { showsApp = true }
     }
 }
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        let controller = MainViewControllerKt.MainViewController()
+        // The color of the launch screen, until the first frame.
+        controller.view.backgroundColor = UIColor(named: "LaunchGround")
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {

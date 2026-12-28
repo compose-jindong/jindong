@@ -43,47 +43,6 @@ object JindongIcons {
       }
     }
 
-  /** Crescent moon (light theme indicator: tap to go dark). */
-  val Moon: ImageVector
-    get() = cache("moon") {
-      filled {
-        // Crescent = outer circle minus an offset circle, expressed as a single subpath.
-        moveTo(21f, 14.5f)
-        arcToRelative(8f, 8f, 0f, true, true, -9.5f, -11f)
-        arcToRelative(6.2f, 6.2f, 0f, false, false, 9.5f, 11f)
-        close()
-      }
-    }
-
-  /** Sun with rays (dark theme indicator: tap to go light). */
-  val Sun: ImageVector
-    get() = cache("sun") {
-      stroked {
-        // Core
-        moveTo(12f, 8.2f)
-        arcToRelative(3.8f, 3.8f, 0f, true, true, 0f, 7.6f)
-        arcToRelative(3.8f, 3.8f, 0f, true, true, 0f, -7.6f)
-        close()
-        // Rays
-        moveTo(12f, 2.5f)
-        lineTo(12f, 4.5f)
-        moveTo(12f, 19.5f)
-        lineTo(12f, 21.5f)
-        moveTo(2.5f, 12f)
-        lineTo(4.5f, 12f)
-        moveTo(19.5f, 12f)
-        lineTo(21.5f, 12f)
-        moveTo(5.2f, 5.2f)
-        lineTo(6.6f, 6.6f)
-        moveTo(17.4f, 17.4f)
-        lineTo(18.8f, 18.8f)
-        moveTo(18.8f, 5.2f)
-        lineTo(17.4f, 6.6f)
-        moveTo(6.6f, 17.4f)
-        lineTo(5.2f, 18.8f)
-      }
-    }
-
   /** Left chevron (back). */
   val ChevronLeft: ImageVector
     get() = cache("chevron-left") {
@@ -91,26 +50,6 @@ object JindongIcons {
         moveTo(15f, 5f)
         lineTo(8f, 12f)
         lineTo(15f, 19f)
-      }
-    }
-
-  /** Right chevron (navigation affordance). */
-  val ChevronRight: ImageVector
-    get() = cache("chevron-right") {
-      stroked {
-        moveTo(9f, 5f)
-        lineTo(16f, 12f)
-        lineTo(9f, 19f)
-      }
-    }
-
-  /** Down caret (accordion expand indicator). */
-  val CaretDown: ImageVector
-    get() = cache("caret-down") {
-      stroked {
-        moveTo(5f, 9f)
-        lineTo(12f, 16f)
-        lineTo(19f, 9f)
       }
     }
 
@@ -122,6 +61,61 @@ object JindongIcons {
         lineTo(18f, 18f)
         moveTo(18f, 6f)
         lineTo(6f, 18f)
+      }
+    }
+
+  /** Stop square. */
+  val Stop: ImageVector
+    get() = cache("stop") {
+      filled {
+        moveTo(6.5f, 6.5f)
+        lineTo(17.5f, 6.5f)
+        lineTo(17.5f, 17.5f)
+        lineTo(6.5f, 17.5f)
+        close()
+      }
+    }
+
+  /** One wave (patterns). */
+  val Wave: ImageVector
+    get() = cache("wave") {
+      stroked {
+        moveTo(2.5f, 15f)
+        curveTo(6.5f, 15f, 6f, 6f, 10f, 6f)
+        curveTo(14f, 6f, 13f, 18f, 16.5f, 18f)
+        curveTo(19f, 18f, 19f, 13f, 21.5f, 13f)
+      }
+    }
+
+  /** A fingertip with rings around it (live). */
+  val Touch: ImageVector
+    get() = cache("touch") {
+      stroked {
+        moveTo(12f, 9.5f)
+        arcToRelative(2.5f, 2.5f, 0f, true, true, 0f, 5f)
+        arcToRelative(2.5f, 2.5f, 0f, true, true, 0f, -5f)
+        close()
+        moveTo(12f, 3.5f)
+        arcToRelative(8.5f, 8.5f, 0f, true, true, 0f, 17f)
+        arcToRelative(8.5f, 8.5f, 0f, true, true, 0f, -17f)
+        close()
+      }
+    }
+
+  /** A phone. */
+  val Phone: ImageVector
+    get() = cache("phone") {
+      stroked {
+        moveTo(9f, 3f)
+        lineTo(15f, 3f)
+        arcToRelative(2f, 2f, 0f, false, true, 2f, 2f)
+        lineTo(17f, 19f)
+        arcToRelative(2f, 2f, 0f, false, true, -2f, 2f)
+        lineTo(9f, 21f)
+        arcToRelative(2f, 2f, 0f, false, true, -2f, -2f)
+        lineTo(7f, 5f)
+        arcToRelative(2f, 2f, 0f, false, true, 2f, -2f)
+        close()
       }
     }
 }

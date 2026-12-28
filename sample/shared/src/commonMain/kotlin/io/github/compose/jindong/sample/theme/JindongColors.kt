@@ -19,65 +19,65 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Semantic color tokens for the Jindong sample harness. Token names mirror the design handoff CSS
- * variables 1:1 so the prototype and the Compose port stay in sync.
+ * The colors of the Jindong logo, with the same names and values as on the documentation site. Each one
+ * has a meaning, so the app does not take its colors from the wallpaper:
  *
- * [accent] is reserved for data visualization (timeline bars) and active states; the primary button
- * uses the inverted [btnBg] / [btnText] pair, not [accent].
+ * - Yellow ([calmUp]) is what you write.
+ * - Violet ([wave], [ink]) is the wave and the words.
+ * - Orange ([down], [calmDown]) is what you feel.
+ *
+ * Text lies on the calm version of a color.
  */
 @Immutable
 data class JindongColors(
-  val bg: Color,
-  val surface: Color,
-  val surface2: Color,
-  val border: Color,
-  val border2: Color,
-  val divider: Color,
-  val text: Color,
-  val text2: Color,
-  val text3: Color,
-  val accent: Color,
-  val accentBg: Color,
-  val ok: Color,
-  val warn: Color,
-  val btnBg: Color,
-  val btnText: Color,
+  val paper: Color,
+  val ink: Color,
+  val calmUp: Color,
+  val down: Color,
+  val calmDown: Color,
+  val onDown: Color,
+  val wave: Color,
+  /** A plate for loose sand, and the sand on it. */
+  val dish: Color,
+  val sand: Color,
+  val codeInk: Color,
+  val codeSoft: Color,
+  val codeCall: Color,
+  val codeValue: Color,
+  /** Grains on the wave, from dark to light. */
+  val waveGrains: List<Color>,
 )
 
-fun lightColors(): JindongColors = JindongColors(
-  bg = Color(0xFFFFFFFF),
-  surface = Color(0xFFFFFFFF),
-  surface2 = Color(0xFFFAFAFA),
-  border = Color(0xFFECECEC),
-  border2 = Color(0xFFE4E4E7),
-  divider = Color(0xFFF4F4F5),
-  text = Color(0xFF18181B),
-  text2 = Color(0xFF52525B),
-  text3 = Color(0xFFA1A1AA),
-  accent = Color(0xFF2F5FE0),
-  // rgba(47,95,224,0.07) baked: 0.07*255 ~= 18 = 0x12
-  accentBg = Color(0x122F5FE0),
-  ok = Color(0xFF16A34A),
-  warn = Color(0xFFD97706),
-  btnBg = Color(0xFF18181B),
-  btnText = Color(0xFFFFFFFF),
+internal val lightColors = JindongColors(
+  paper = Color(0xFFFFFFFF),
+  ink = Color(0xFF230A36),
+  calmUp = Color(0xFFFFECBE),
+  down = Color(0xFFCC4127),
+  calmDown = Color(0xFFB53121),
+  onDown = Color(0xFFFFFAEA),
+  wave = Color(0xFF2A0E3F),
+  dish = Color(0xFF2A0E3F),
+  sand = Color(0xFFFFDC97),
+  codeInk = Color(0xFF230A36),
+  codeSoft = Color(0xFF75614B),
+  codeCall = Color(0xFF63289A),
+  codeValue = Color(0xFFA8301B),
+  waveGrains = listOf(Color(0xFF12041D), Color(0xFF4B1F72), Color(0xFF8A45AE)),
 )
 
-fun darkColors(): JindongColors = JindongColors(
-  bg = Color(0xFF101012),
-  surface = Color(0xFF161618),
-  surface2 = Color(0xFF16161A),
-  border = Color(0xFF232327),
-  border2 = Color(0xFF2E2E32),
-  divider = Color(0xFF1C1C1F),
-  text = Color(0xFFF4F4F5),
-  text2 = Color(0xFFA1A1AA),
-  text3 = Color(0xFF71717A),
-  accent = Color(0xFF6B93FF),
-  // rgba(107,147,255,0.14) baked: 0.14*255 ~= 36 = 0x24
-  accentBg = Color(0x246B93FF),
-  ok = Color(0xFF34D399),
-  warn = Color(0xFFFBBF24),
-  btnBg = Color(0xFFF4F4F5),
-  btnText = Color(0xFF101012),
+internal val darkColors = JindongColors(
+  paper = Color(0xFF150720),
+  ink = Color(0xFFF4ECF8),
+  calmUp = Color(0xFF1A0829),
+  down = Color(0xFFA52C1B),
+  calmDown = Color(0xFF7A1B12),
+  onDown = Color(0xFFFFFAEA),
+  wave = Color(0xFFFFD382),
+  dish = Color(0xFF260E3A),
+  sand = Color(0xFFFFD382),
+  codeInk = Color(0xFFFDEECB),
+  codeSoft = Color(0xFFA793B3),
+  codeCall = Color(0xFFFFD382),
+  codeValue = Color(0xFFFF9D80),
+  waveGrains = listOf(Color(0xFFE58A2B), Color(0xFFFFEBBB), Color(0xFFFFFAEA)),
 )
