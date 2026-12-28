@@ -27,7 +27,7 @@ Jindong은 Kotlin Multiplatform 선언형 햅틱 라이브러리입니다. 진�
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.compose-jindong:jindong-compose:1.2.0")
+            implementation("io.github.compose-jindong:jindong-compose:1.3.0")
         }
     }
 }
