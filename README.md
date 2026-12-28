@@ -33,7 +33,7 @@ kotlin {
 }
 ```
 
-Jindong works on Android 8.0 (API 26), iOS 14, and later. There is nothing to set up on either platform, because the library already declares the Android vibration permission.
+Jindong works on Android 8.0 (API 26) or later and iOS 14 or later. There is nothing to set up on either platform, because the library already declares the Android vibration permission.
 
 ## Your first haptic
 

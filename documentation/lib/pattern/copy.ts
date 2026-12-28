@@ -14,7 +14,7 @@ const en = {
   haptic: (ms: number, strength: number) => `vibration ${ms} ms at ${strength}%`,
   pause: (ms: number) => `pause ${ms} ms`,
   silent: "Nothing vibrates in this pattern.",
-  scale: "The bigger the wave, the stronger the haptic. Each bar below is one haptic, and a longer bar lasts longer.",
+  scale: "The taller the wave, the stronger the haptic. Each bar below is one haptic, and the longer the bar, the longer the haptic.",
   slider: { ms: "Time", count: "Count", intensity: "Intensity", number: "Value" },
   touch: {
     android: "Your phone vibrates too. A browser can only turn the motor on and off, so every strength feels about the same here. In an app, they differ.",
@@ -55,7 +55,7 @@ const ko: PatternCopy = {
   haptic: (ms, strength) => `${ms}ms 동안 ${strength}% 세기로 진동`,
   pause: (ms) => `${ms}ms 쉼`,
   silent: "이 패턴은 아무것도 울리지 않습니다.",
-  scale: "파동이 클수록 세게 울립니다. 아래 막대 하나가 진동 하나이며 막대가 길수록 오래 울립니다.",
+  scale: "파동이 높을수록 세게 울립니다. 아래 막대 하나가 진동 하나이며 막대가 길수록 오래 울립니다.",
   slider: { ms: "시간", count: "횟수", intensity: "세기", number: "값" },
   touch: {
     android: "휴대폰도 함께 진동합니다. 브라우저는 모터를 켜고 끌 수만 있어서 여기서는 세기가 비슷하게 느껴집니다. 앱에서는 세기도 달라집니다.",

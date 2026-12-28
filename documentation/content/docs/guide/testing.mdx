@@ -69,7 +69,7 @@ Patterns you play with `play()` or `HapticManager` don't go through `JindongProv
 
 ## Check what stopped
 
-In a test, a pattern ends as soon as it starts. To make it last its full length on the test clock, write:
+By default, a pattern ends as soon as it starts in a test. To make it last its full length on the test clock, write:
 
 ```kotlin
 val haptics = RecordingHapticExecutor(finishesImmediately = false)
@@ -82,4 +82,4 @@ val noMotor = RecordingHapticExecutor(isSupported = false)
 val oneStrength = RecordingHapticExecutor(hasAmplitudeControl = false)
 ```
 
-`rememberHapticCapabilities()` now returns the values you set. A test can't tell you how a haptic feels, so try it on a phone too.
+`rememberHapticCapabilities()` then returns the values you set. A test can't tell you how a haptic feels, so try it on a phone too.

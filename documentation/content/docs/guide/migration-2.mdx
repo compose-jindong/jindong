@@ -73,7 +73,7 @@ If the phone can't start or finish a haptic, `play()`, `execute()`, and `playHap
 
 ### Very long patterns don't play on Android
 
-On Android, a pattern can now have at most 512 steps. If you leave gaps between haptics made with `haptic`, that is room for about 170 on a phone that can vary the strength and about 250 on one that can't. 1.x had no such limit.
+On Android, a pattern can now have at most 512 steps. For haptics made with `haptic` and separated by gaps, that is about 170 on a phone that can vary the strength and about 250 on one that can't. 1.x had no such limit.
 
 A longer pattern is skipped without an exception. If your app builds long patterns, check them on the phone and split any that don't fit:
 

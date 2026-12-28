@@ -17,7 +17,7 @@ const en = {
   presetsLabel: "Example patterns",
   presets: ["Double tap", "Success", "Error", "Fade out"],
   installTitle: "Add one line",
-  installBody: "Works on Android 8.0 (API 26), iOS 14, and later.",
+  installBody: "Works on Android 8.0 (API 26) or later and iOS 14 or later.",
   installMore: "Setup for each platform",
   copy: "Copy",
   copied: "Copied",
@@ -25,7 +25,7 @@ const en = {
   phonesBody:
     "Jindong turns your code into one timeline, then converts it to the format each platform expects. Timing and strength stay the same, but the motors differ, so it won't feel exactly the same on both.",
   androidTitle: "Android gets a list of times and strengths",
-  androidBody: "Each entry says how long to vibrate and how hard. If the motor can vary its strength, the first few milliseconds of a pause play softly so that the motor doesn't keep ringing.",
+  androidBody: "Each entry says how long to vibrate and how hard. If the motor can vary its strength, the first few milliseconds of the pause after a haptic play softly so that the motor doesn't keep ringing.",
   iosTitle: "iOS gets Core Haptics events",
   iosBody: "Each haptic becomes one event with the same start time, length, and strength.",
   stateTitle: "It plays when your state changes",
@@ -67,7 +67,7 @@ const ko: HomeCopy = {
   phonesBody:
     "Jindong은 코드로 적은 패턴을 시간표 하나로 만든 다음 Android와 iOS에 맞는 형태로 바꿔 전합니다. 시간과 세기는 그대로지만 모터가 서로 달라서 느낌이 완전히 같지는 않습니다.",
   androidTitle: "Android에는 시간과 세기의 목록으로",
-  androidBody: "구간마다 시간과 세기를 차례로 적은 목록을 건넵니다. 세기를 조절할 수 있는 모터에서는 쉬는 시간의 처음 몇 밀리초를 약하게 울려서 떨림이 남지 않게 합니다.",
+  androidBody: "구간마다 시간과 세기를 차례로 적은 목록을 건넵니다. 세기를 조절할 수 있는 모터에서는 진동 뒤에 오는 쉬는 시간의 처음 몇 밀리초를 약하게 울려서 떨림이 남지 않게 합니다.",
   iosTitle: "iOS에는 Core Haptics 이벤트로",
   iosBody: "진동 하나를 이벤트 하나로 만들고 시작 시각과 길이, 세기를 그대로 담습니다.",
   stateTitle: "상태가 바뀌면 울립니다",

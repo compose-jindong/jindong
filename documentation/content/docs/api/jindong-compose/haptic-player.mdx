@@ -4,10 +4,10 @@ description: One long vibration that follows a finger
 ---
 
 <Callout type="warn">
-This feature is still experimental, even in [2.0](/docs/guide/alpha-2). We haven't checked how it feels on a real Android phone.
+`HapticPlayer` is part of [2.0](/docs/guide/alpha-2) and is experimental even there. We haven't checked how it feels on a real Android phone yet.
 </Callout>
 
-The shape of a pattern is fixed when it starts to play. To change the strength while it plays, such as a vibration that grows as you pull, use `HapticPlayer`.
+A pattern is fixed once it starts to play. If you need to change the strength during a vibration, for example to make it grow as the user pulls, use `HapticPlayer`.
 
 ```kotlin
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -48,7 +48,7 @@ fun PullArea() {
 | `update(intensity, sharpness)` | Changes the vibration. You can call this every time the finger moves. |
 | `stop()` | Stops it |
 | `isActive` | Tells you whether it is playing. It is not Compose state. |
-| `failure` | The reason, if the last `start` failed |
+| `failure` | The reason, if the last vibration you started failed |
 
 Strength and sharpness go from 0 to 1.
 
