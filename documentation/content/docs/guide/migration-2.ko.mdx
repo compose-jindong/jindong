@@ -81,7 +81,8 @@ Jindong(taps) {
 import io.github.compose.jindong.core.HapticManager
 import io.github.compose.jindong.core.executor.HapticPlaybackBackend
 
-val plays = HapticManager.diagnose(pattern).backend != HapticPlaybackBackend.UNSUPPORTED
+val backend = HapticManager.diagnose(pattern).backend
+val plays = backend != HapticPlaybackBackend.UNSUPPORTED
 ```
 
 ## 오류로 알 수 있는 것

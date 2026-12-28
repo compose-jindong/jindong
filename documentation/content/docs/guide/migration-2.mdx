@@ -81,7 +81,8 @@ A longer pattern stays silent, without an exception. If your app builds long pat
 import io.github.compose.jindong.core.HapticManager
 import io.github.compose.jindong.core.executor.HapticPlaybackBackend
 
-val plays = HapticManager.diagnose(pattern).backend != HapticPlaybackBackend.UNSUPPORTED
+val backend = HapticManager.diagnose(pattern).backend
+val plays = backend != HapticPlaybackBackend.UNSUPPORTED
 ```
 
 ## Changes with an error
