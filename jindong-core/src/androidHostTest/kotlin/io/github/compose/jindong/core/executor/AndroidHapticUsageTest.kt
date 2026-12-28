@@ -49,19 +49,19 @@ class AndroidHapticUsageTest {
 
   private val expected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     mapOf(
-      HapticUsage.Touch to VibrationAttributes.USAGE_TOUCH,
-      HapticUsage.Media to VibrationAttributes.USAGE_MEDIA,
-      HapticUsage.Alarm to VibrationAttributes.USAGE_ALARM,
-      HapticUsage.Notification to VibrationAttributes.USAGE_NOTIFICATION,
-      HapticUsage.Ringtone to VibrationAttributes.USAGE_RINGTONE,
+      AndroidHapticUsage.Touch to VibrationAttributes.USAGE_TOUCH,
+      AndroidHapticUsage.Media to VibrationAttributes.USAGE_MEDIA,
+      AndroidHapticUsage.Alarm to VibrationAttributes.USAGE_ALARM,
+      AndroidHapticUsage.Notification to VibrationAttributes.USAGE_NOTIFICATION,
+      AndroidHapticUsage.Ringtone to VibrationAttributes.USAGE_RINGTONE,
     )
   } else {
     mapOf(
-      HapticUsage.Touch to AudioAttributes.USAGE_ASSISTANCE_SONIFICATION,
-      HapticUsage.Media to AudioAttributes.USAGE_MEDIA,
-      HapticUsage.Alarm to AudioAttributes.USAGE_ALARM,
-      HapticUsage.Notification to AudioAttributes.USAGE_NOTIFICATION,
-      HapticUsage.Ringtone to AudioAttributes.USAGE_NOTIFICATION_RINGTONE,
+      AndroidHapticUsage.Touch to AudioAttributes.USAGE_ASSISTANCE_SONIFICATION,
+      AndroidHapticUsage.Media to AudioAttributes.USAGE_MEDIA,
+      AndroidHapticUsage.Alarm to AudioAttributes.USAGE_ALARM,
+      AndroidHapticUsage.Notification to AudioAttributes.USAGE_NOTIFICATION,
+      AndroidHapticUsage.Ringtone to AudioAttributes.USAGE_NOTIFICATION_RINGTONE,
     )
   }
 
@@ -93,7 +93,7 @@ class AndroidHapticUsageTest {
 
   @Test
   fun `each usage reaches the vibrator`() {
-    HapticUsage.entries.associateWith { usage ->
+    AndroidHapticUsage.entries.associateWith { usage ->
       createHapticExecutor(context, usage).executeAsync(pattern).cancel()
       lastVibration()
     } shouldBe expected
@@ -101,34 +101,34 @@ class AndroidHapticUsageTest {
 
   @Test
   fun `manager usage set before the first haptic applies and survives release`() {
-    HapticManager.setUsage(HapticUsage.Alarm)
+    HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm)
     HapticManager.initialize(context)
     HapticManager.executeAsync(pattern).cancel()
-    lastVibration() shouldBe expected.getValue(HapticUsage.Alarm)
+    lastVibration() shouldBe expected.getValue(AndroidHapticUsage.Alarm)
 
     HapticManager.release()
     ShadowVibrator.reset()
     HapticManager.initialize(context)
     HapticManager.executeAsync(pattern).cancel()
-    lastVibration() shouldBe expected.getValue(HapticUsage.Alarm)
+    lastVibration() shouldBe expected.getValue(AndroidHapticUsage.Alarm)
   }
 
   @Test
   fun `changing the manager usage keeps the haptic in progress and applies to the next one`() {
-    HapticManager.setUsage(HapticUsage.Touch)
+    HapticManager.setAndroidUsage(AndroidHapticUsage.Touch)
     HapticManager.initialize(context)
     val first = HapticManager.executeAsync(pattern)
 
-    HapticManager.setUsage(HapticUsage.Notification)
+    HapticManager.setAndroidUsage(AndroidHapticUsage.Notification)
     first.isActive shouldBe true
     vibrator.isVibrating shouldBe true
     vibrator.isCancelled shouldBe false
-    lastVibration() shouldBe expected.getValue(HapticUsage.Touch)
+    lastVibration() shouldBe expected.getValue(AndroidHapticUsage.Touch)
 
     val second = HapticManager.executeAsync(pattern)
     first.isActive shouldBe false
     second.isActive shouldBe true
-    lastVibration() shouldBe expected.getValue(HapticUsage.Notification)
+    lastVibration() shouldBe expected.getValue(AndroidHapticUsage.Notification)
 
     HapticManager.cancel()
     second.isActive shouldBe false
@@ -137,10 +137,10 @@ class AndroidHapticUsageTest {
 
   @Test
   fun `a new haptic stops the one of another executor because Android could reject it`() {
-    val alarm = createHapticExecutor(context, HapticUsage.Alarm)
+    val alarm = createHapticExecutor(context, AndroidHapticUsage.Alarm)
     alarm.executeAsync(pattern)
     vibrator.isCancelled shouldBe false
-    val touch = createHapticExecutor(context, HapticUsage.Touch).executeAsync(pattern)
+    val touch = createHapticExecutor(context, AndroidHapticUsage.Touch).executeAsync(pattern)
     vibrator.isCancelled shouldBe true
     alarm.release()
     vibrator.isVibrating shouldBe true
