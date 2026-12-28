@@ -17,5 +17,5 @@ package io.github.compose.jindong.core.executor
 
 /** An executor whose usage can change without replacing it, so a haptic in progress keeps playing. */
 internal interface UsageAwareExecutor : HapticExecutor {
-  var usage: HapticUsage?
+  var usage: AndroidHapticUsage?
 }

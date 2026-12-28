@@ -21,7 +21,7 @@ fun JindongProvider(
 
 @Composable
 fun JindongProvider(
-    usage: HapticUsage,
+    androidUsage: AndroidHapticUsage,
     content: @Composable () -> Unit
 )
 ```
@@ -30,7 +30,7 @@ fun JindongProvider(
 
 | 파라미터 | 타입 | 설명 |
 |-----------|------|-------------|
-| `usage` | `HapticUsage` | Android에서 햅틱의 용도. iOS에는 영향이 없습니다. [햅틱 용도](#햅틱-용도-android)를 참고하세요. |
+| `androidUsage` | `AndroidHapticUsage` | Android에서 햅틱의 용도. iOS에는 영향이 없습니다. [햅틱 용도](#햅틱-용도-android)를 참고하세요. |
 | `content` | `@Composable () -> Unit` | executor를 제공받을 컴포저블 콘텐츠 |
 
 ## 설명
@@ -48,12 +48,12 @@ Provider가 플랫폼 컨텍스트를 자동으로 가져옵니다.
 
 ### 햅틱 용도 (Android)
 
-`usage`로 햅틱의 용도를 Android에 알려 줍니다.
+`androidUsage`로 햅틱의 용도를 Android에 알려 줍니다.
 
 ```kotlin
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 
-JindongProvider(usage = HapticUsage.Touch) {
+JindongProvider(androidUsage = AndroidHapticUsage.Touch) {
     MainScreen()
 }
 ```
@@ -66,20 +66,30 @@ JindongProvider(usage = HapticUsage.Touch) {
 | `Notification` | 알림 | 됨 |
 | `Ringtone` | 전화 수신 | 됨 |
 
-`usage`를 지정하지 않으면 이전 1.x 버전과 똑같이 재생합니다. 이때는 Android가 패턴을 직접 분류하며, 기준은 버전마다 다릅니다.
+`androidUsage`를 지정하지 않으면 이전 1.x 버전과 똑같이 재생합니다. 이때는 Android가 패턴을 직접 분류하며, 기준은 버전마다 다릅니다.
 
 - Android 13 이상은 짧고 단순한 패턴을 터치 피드백으로, 나머지는 대부분 미디어로 처리합니다.
 - Android 11과 12는 5초 미만인 패턴을 터치 피드백으로 처리합니다. 더 길거나 반복하는 패턴은 터치, 알림, 벨소리 설정을 따르지 않습니다.
 
-2.0에서는 `HapticUsage.Touch`가 기본값이 됩니다.
+2.0에서는 `AndroidHapticUsage.Touch`가 기본값이 됩니다.
 
 - 백그라운드 재생 여부는 Android 10 이상을 기준으로 합니다.
 - Android 12 이하에는 미디어용 진동 분류가 없어서, 짧은 `Media` 햅틱을 터치 피드백으로 처리할 수 있습니다.
 - 규칙은 Android 버전과 제조사에 따라 다를 수 있습니다.
-- `usage`를 바꾸면 executor가 교체되어 재생 중인 햅틱이 멈춥니다. 패턴을 다시 재생하지는 않습니다.
-- iOS에는 대응하는 기능이 없어 `usage`가 영향을 주지 않습니다.
+- `androidUsage`를 바꾸면 executor가 교체되어 재생 중인 햅틱이 멈춥니다. 패턴을 다시 재생하지는 않습니다.
 
-Compose 밖에서는 [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#햅틱-용도-android)를 호출하세요.
+#### iOS
+
+`androidUsage`는 iOS에서 효과가 없습니다. Core Haptics에는 [햅틱의 용도를 정하는 속성이 없고](https://developer.apple.com/documentation/corehaptics/chhapticengine), [백그라운드에 있는 앱을 iOS가 일시 중단하면 엔진도 멈춥니다](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended).
+이런 상황에는 시스템 프레임워크를 사용하세요.
+
+- 알람: iOS 26 이상에서 [AlarmKit](https://developer.apple.com/documentation/alarmkit)
+- 알림: [User Notifications](https://developer.apple.com/documentation/usernotifications)
+- VoIP 앱의 전화 수신: [CallKit](https://developer.apple.com/documentation/callkit)
+
+#### Compose 밖에서 쓰기
+
+[`HapticManager.setAndroidUsage`](/docs/api/jindong-core/core-api#햅틱-용도-android)를 호출하세요.
 
 ## 사용법
 
