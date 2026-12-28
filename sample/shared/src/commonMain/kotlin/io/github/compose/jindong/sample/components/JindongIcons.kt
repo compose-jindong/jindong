@@ -76,33 +76,6 @@ object JindongIcons {
       }
     }
 
-  /** Two sheets (copy). */
-  val Copy: ImageVector
-    get() = cache("copy") {
-      stroked {
-        moveTo(9f, 9f)
-        lineTo(20f, 9f)
-        lineTo(20f, 20f)
-        lineTo(9f, 20f)
-        close()
-        moveTo(5f, 15f)
-        lineTo(4f, 15f)
-        lineTo(4f, 4f)
-        lineTo(15f, 4f)
-        lineTo(15f, 5f)
-      }
-    }
-
-  /** Check mark (copied). */
-  val Check: ImageVector
-    get() = cache("check") {
-      stroked {
-        moveTo(5f, 12.5f)
-        lineTo(10f, 17.5f)
-        lineTo(19f, 7f)
-      }
-    }
-
   /** One wave (patterns). */
   val Wave: ImageVector
     get() = cache("wave") {

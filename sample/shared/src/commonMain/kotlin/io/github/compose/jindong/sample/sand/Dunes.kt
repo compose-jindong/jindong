@@ -68,13 +68,14 @@ class Dunes(pattern: HapticPattern, val spanMs: Float = spanFor(pattern)) {
   /** How strongly the device vibrates at each sample. */
   internal val force = FloatArray(SAMPLES)
 
-  // Nothing is felt after the last vibration, so a pause there is not part of the wave.
+  // Nothing is felt before the first vibration or after the last one, so a pause there is not part of the wave.
   private val endMs = hills.maxOfOrNull { it.endMs } ?: 0f
+  private val startMs = hills.minOfOrNull { it.startMs } ?: 0f
 
   init {
     for (i in 0 until SAMPLES) {
       val ms = timeOf(i)
-      if (ms in 0f..endMs) thickness[i] = QUIET
+      if (ms in startMs..endMs) thickness[i] = QUIET
     }
     hills.forEachIndexed { index, hill ->
       raise(hill)
@@ -83,14 +84,14 @@ class Dunes(pattern: HapticPattern, val spanMs: Float = spanFor(pattern)) {
     // The sand runs out toward both ends.
     for (i in 0 until SAMPLES) {
       val ms = timeOf(i)
-      val inside = min(ms, endMs - ms) / (spanMs * 0.04f)
+      val inside = min(ms - startMs, endMs - ms) / (spanMs * 0.04f)
       if (inside < 1f) thickness[i] *= max(0f, inside).pow(0.6f)
     }
     soften(center, 2)
     soften(thickness, 2)
   }
 
-  fun timeAt(fraction: Float): Float = (fraction - LEAD) * spanMs
+  fun timeAt(fraction: Float): Float = timeAt(fraction, spanMs)
 
   internal fun timeOf(sample: Int): Float = timeAt((sample + 0.5f) / SAMPLES)
 
@@ -137,6 +138,9 @@ class Dunes(pattern: HapticPattern, val spanMs: Float = spanFor(pattern)) {
   }
 
   companion object {
+    /** The time at [fraction] of the width of a picture that shows [spanMs]. */
+    fun timeAt(fraction: Float, spanMs: Float): Float = (fraction - LEAD) * spanMs
+
     private const val LEAD = 0.07f
 
     private const val MIN_WIDTH = 0.06f

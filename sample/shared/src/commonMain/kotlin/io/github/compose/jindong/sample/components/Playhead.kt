@@ -16,7 +16,6 @@
 package io.github.compose.jindong.sample.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -25,15 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
 import io.github.compose.jindong.core.model.HapticPattern
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.sin
 
 /** Follows a pattern on screen while the device plays it. Read [positionMs] only while drawing. */
 @Stable
@@ -86,24 +81,4 @@ class Playhead internal constructor(private val scope: CoroutineScope) {
 fun rememberPlayhead(): Playhead {
   val scope = rememberCoroutineScope()
   return remember(scope) { Playhead(scope) }
-}
-
-/** Plays [pattern] on the playhead when [keys] change, like `Jindong(keys)`: not on the first composition. */
-@Composable
-fun Playhead.PlayOnChange(vararg keys: Any?, pattern: HapticPattern) {
-  val entered = remember { mutableStateOf(false) }
-  LaunchedEffect(*keys) {
-    if (entered.value) play(pattern)
-    entered.value = true
-  }
-}
-
-/** Shakes the content as strongly as [bars] vibrate at the playhead. */
-internal fun Modifier.shake(playhead: Playhead, bars: List<TimelineBar>, windowMs: Long): Modifier = graphicsLayer {
-  if (playhead.isPlaying && playhead.shakes) {
-    val position = playhead.positionMs
-    val level = bars.levelAt(position / windowMs)
-    translationX = sin(position * 0.38f) * level * 4.dp.toPx()
-    translationY = sin(position * 0.29f + 1f) * level * 1.5.dp.toPx()
-  }
 }

@@ -24,6 +24,10 @@ import kotlin.math.min
 internal class SandMotion {
   /** Seconds since the pattern passed a sample, or [AT_REST]. */
   val ago = FloatArray(SAMPLES) { AT_REST }
+
+  /** How strong the vibration was there, and how high the wave lay. A wave can move on while its sand still falls. */
+  val force = FloatArray(SAMPLES)
+  val launch = FloatArray(SAMPLES)
   val isMoving: Boolean get() = ago.any { it < SETTLE_SECONDS }
 
   /** How far the pattern has come. */
@@ -52,9 +56,26 @@ internal class SandMotion {
     lastMs = toMs
     for (i in 0 until SAMPLES) {
       val ms = dunes.timeOf(i)
-      if (ms > fromMs && ms <= toMs) ago[i] = (toMs - ms) / 1000f
+      if (ms > fromMs && ms <= toMs) pass(dunes, i, (toMs - ms) / 1000f)
     }
     return isPlaying || tailMs > 0f || isMoving
+  }
+
+  /** Lets one [hill] vibrate at once, without a pattern that passes. */
+  fun strike(dunes: Dunes, hill: Hill) {
+    for (i in 0 until SAMPLES) if (dunes.timeOf(i) in hill.startMs..hill.endMs) pass(dunes, i, 0f)
+  }
+
+  /** Moves on by [seconds] after a [strike]. Returns false when the sand is at rest. */
+  fun settle(seconds: Float): Boolean {
+    for (i in 0 until SAMPLES) ago[i] += seconds
+    return isMoving
+  }
+
+  private fun pass(dunes: Dunes, sample: Int, seconds: Float) {
+    ago[sample] = seconds
+    force[sample] = dunes.force[sample]
+    launch[sample] = dunes.center[sample]
   }
 
   fun rest() {

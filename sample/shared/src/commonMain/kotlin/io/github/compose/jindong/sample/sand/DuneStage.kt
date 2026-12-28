@@ -18,6 +18,7 @@ package io.github.compose.jindong.sample.sand
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
@@ -43,6 +45,7 @@ import io.github.compose.jindong.sample.components.Playhead
 import io.github.compose.jindong.sample.theme.JindongColors
 import io.github.compose.jindong.sample.theme.JindongTheme
 import kotlinx.coroutines.flow.filter
+import kotlin.coroutines.coroutineContext
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
@@ -64,14 +67,12 @@ private const val WEIGHT = 0.2f
  * and sand jumps off it and falls back. Frames are drawn only until the sand is at rest.
  *
  * @param selected index of the hill that the user changes, or -1
+ * @param showsPull whether arrows over that hill say that it can be pulled. They never show while it shakes
  * @param baseline where the quiet line lies, as a part of the height
  */
 @Composable
-fun DuneStage(dunes: Dunes, playhead: Playhead, selected: Int, modifier: Modifier = Modifier, baseline: Float = BASELINE) {
-  val colors = JindongTheme.colors
+fun DuneStage(dunes: Dunes, playhead: Playhead, selected: Int, modifier: Modifier = Modifier, showsPull: Boolean = false, baseline: Float = BASELINE) {
   val motion = remember { SandMotion() }
-  val painter = remember { DunePainter() }
-  val specks = rememberGrain(groundSpecks)
   var frame by remember { mutableIntStateOf(0) }
   val currentDunes by rememberUpdatedState(dunes)
   LaunchedEffect(playhead) {
@@ -87,17 +88,72 @@ fun DuneStage(dunes: Dunes, playhead: Playhead, selected: Int, modifier: Modifie
       frame++
     }
   }
+  Dune(dunes, motion, { frame }, { playhead.positionMs.takeIf { playhead.isPlaying } }, selected, modifier, showsPull, baseline)
+}
+
+/** Vibrations that nothing plans ahead, such as the tick of a slider. */
+@Stable
+class Strikes {
+  internal var count by mutableIntStateOf(0)
+    private set
+  private val hills = mutableListOf<Int>()
+
+  /** Call this when the device vibrates for the hill with this index. */
+  fun hit(hill: Int) {
+    hills += hill
+    count++
+  }
+
+  internal fun drain(): List<Int> = hills.toList().also { hills.clear() }
+}
+
+/** A wave whose hills vibrate one by one, when [strikes] says so. */
+@Composable
+fun DuneStage(dunes: Dunes, strikes: Strikes, selected: Int, modifier: Modifier = Modifier, baseline: Float = BASELINE) {
+  val motion = remember { SandMotion() }
+  var frame by remember { mutableIntStateOf(0) }
+  val currentDunes by rememberUpdatedState(dunes)
+  LaunchedEffect(strikes) {
+    // Nothing shakes if the user turned off animations.
+    val shakes = coroutineContext[MotionDurationScale]?.scaleFactor != 0f
+    snapshotFlow { strikes.count }.collect {
+      var last = withFrameNanos { it }
+      do {
+        strikes.drain().forEach { hill -> if (shakes) currentDunes.hills.getOrNull(hill)?.let { motion.strike(currentDunes, it) } }
+        val now = withFrameNanos { it }
+        val isMoving = motion.settle((now - last) / 1e9f)
+        last = now
+        frame++
+      } while (isMoving)
+    }
+  }
+  Dune(dunes, motion, { frame }, { null }, selected, modifier, showsPull = false, baseline)
+}
+
+@Composable
+private fun Dune(
+  dunes: Dunes,
+  motion: SandMotion,
+  frame: () -> Int,
+  positionMs: () -> Float?,
+  selected: Int,
+  modifier: Modifier,
+  showsPull: Boolean,
+  baseline: Float,
+) {
+  val colors = JindongTheme.colors
+  val painter = remember { DunePainter() }
+  val specks = rememberGrain(groundSpecks)
   Canvas(modifier) {
-    frame
-    val position = if (playhead.isPlaying) playhead.positionMs else null
-    with(painter) { draw(dunes, motion, position, selected, colors, specks, baseline) }
+    frame()
+    with(painter) { draw(dunes, motion, positionMs(), selected, colors, specks, baseline) }
+    if (showsPull && positionMs() == null && !motion.isMoving) drawPull(dunes, selected, colors, baseline)
   }
 }
 
 /** The wave of a pattern as a small picture. */
 @Composable
-fun MiniWave(dunes: Dunes, modifier: Modifier = Modifier) {
-  val color = JindongTheme.colors.wave
+fun MiniWave(dunes: Dunes, modifier: Modifier = Modifier, color: Color = JindongTheme.colors.wave) {
   val band = remember { Path() }
   Canvas(modifier) {
     val step = size.width / (SAMPLES - 1)
@@ -134,7 +190,7 @@ private class DunePainter {
     val weight = size.height * WEIGHT
     for (i in 0 until SAMPLES) {
       // The first moment is eased in, so that the wave does not tear where the pattern is now.
-      stir[i] = dunes.force[i] * exp(-6f * motion.ago[i]) * min(1f, motion.ago[i] / 0.02f)
+      stir[i] = motion.force[i] * exp(-6f * motion.ago[i]) * min(1f, motion.ago[i] / 0.02f)
       val shake = if (stir[i] > 0f) 1f + 0.22f * stir[i] * cos(60f * motion.ago[i]) else 1f
       middle[i] = baseline - dunes.center[i] * swing * shake
     }
@@ -156,6 +212,12 @@ private class DunePainter {
     drawPath(ground, Brush.verticalGradient(listOf(colors.down, colors.calmDown), baseline - swing / 2f, size.height))
     drawPath(ground, specks)
     drawPath(band, colors.wave)
+    // The hill that the slider changes has a lighter color, like its number in the code.
+    dunes.hills.getOrNull(selected)?.let { hill ->
+      clipRect(dunes.fractionAt(hill.startMs) * size.width, 0f, dunes.fractionAt(hill.endMs) * size.width, size.height) {
+        drawPath(band, colors.waveGrains[1])
+      }
+    }
     drawStrata(resting, colors)
     drawPlaying(dunes, motion, positionMs, colors)
 
@@ -173,18 +235,17 @@ private class DunePainter {
         if (depth < 0.62f) top[sample] - away else bottom[sample] + away * 0.7f
       }
       canvas.drawRawPoints(PointMode.Points, fringe.points, paint)
-      if (motion.isMoving) drawFlying(canvas, dunes, motion, swing, colors)
+      if (motion.isMoving) drawFlying(canvas, motion, baseline, swing, weight, colors)
     }
-    drawHandle(dunes, selected, colors)
   }
 
-  private fun DrawScope.drawFlying(canvas: Canvas, dunes: Dunes, motion: SandMotion, swing: Float, colors: JindongColors) {
+  private fun DrawScope.drawFlying(canvas: Canvas, motion: SandMotion, baseline: Float, swing: Float, weight: Float, colors: JindongColors) {
     val count = min(9000, (size.width.toDp().value * 6).toInt()) / colors.waveGrains.size
     if (sand.firstOrNull()?.count != count) sand = colors.waveGrains.indices.map { FlyingGrains(count, seed = 21 + it) }
     sand.forEachIndexed { tone, grains ->
       paint.color = colors.waveGrains[tone]
       paint.strokeWidth = (1.1f + 0.45f * tone).dp.toPx()
-      grains.place(size.width, swing, dunes, motion, top)
+      grains.place(size.width, swing, motion) { baseline - motion.launch[it] * swing - weight / 2f }
       canvas.drawRawPoints(PointMode.Points, grains.points, paint)
     }
   }
@@ -223,7 +284,7 @@ private class DunePainter {
           isDown = true
         }
       }
-      drawPath(stratum, colors.waveGrains[1], alpha = 0.8f, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+      drawPath(stratum, colors.waveGrains[2], alpha = 0.55f, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
     }
   }
 
@@ -240,21 +301,20 @@ private class DunePainter {
       }
     }
   }
+}
 
-  private fun DrawScope.drawHandle(dunes: Dunes, selected: Int, colors: JindongColors) {
-    val hill = dunes.hills.getOrNull(selected) ?: return
-    val from = (dunes.fractionAt(hill.startMs) * SAMPLES).toInt().coerceIn(0, SAMPLES - 1)
-    val to = (dunes.fractionAt(hill.endMs) * SAMPLES).toInt().coerceIn(from, SAMPLES - 1)
-    val crest = (from..to).minBy { top[it] }
-    // The handle sits in the middle of a flat top.
-    var first = crest
-    var last = crest
-    while (first > from && top[first - 1] - top[crest] < 1f) first--
-    while (last < to && top[last + 1] - top[crest] < 1f) last++
-    val at = Offset((first + last) / 2f / (SAMPLES - 1) * size.width, top[crest])
-    drawCircle(colors.wave, 9.dp.toPx(), at)
-    drawCircle(colors.calmUp, 6.5.dp.toPx(), at)
-    drawCircle(colors.wave, 9.dp.toPx(), at, style = Stroke(1.dp.toPx()))
+/** Two arrows over the hill at rest: it moves up and down. */
+private fun DrawScope.drawPull(dunes: Dunes, selected: Int, colors: JindongColors, baseline: Float) {
+  val hill = dunes.hills.getOrNull(selected) ?: return
+  val x = dunes.fractionAt((hill.startMs + hill.endMs) / 2f) * size.width
+  val crest = size.height * (baseline - hill.strength * SWING - WEIGHT / 2f)
+  val arm = 6.dp.toPx()
+  val y = max(crest - 32.dp.toPx(), 14.dp.toPx())
+  for (up in floatArrayOf(1f, -1f)) {
+    val tip = Offset(x, y - up * 11.dp.toPx())
+    val foot = tip.y + up * arm
+    drawLine(colors.wave, Offset(x - arm, foot), tip, 2.5.dp.toPx(), StrokeCap.Round)
+    drawLine(colors.wave, Offset(x + arm, foot), tip, 2.5.dp.toPx(), StrokeCap.Round)
   }
 }
 
@@ -283,25 +343,23 @@ private class FlyingGrains(val count: Int, seed: Int) {
   val points = FloatArray(count * 2)
 
   /** [swing] is the height of a full hill. A full vibration throws the quickest grains about as high. */
-  fun place(width: Float, swing: Float, dunes: Dunes, motion: SandMotion, top: FloatArray) {
+  inline fun place(width: Float, swing: Float, motion: SandMotion, ground: (sample: Int) -> Float) {
     for (i in 0 until count) {
       val sample = (home[i] * (SAMPLES - 1)).toInt()
       val seconds = motion.ago[sample]
-      val speed = 5.4f * dunes.force[sample] * push[i]
+      val speed = 5.4f * motion.force[sample] * push[i]
       val isInTheAir = seconds < 2f * speed / GRAVITY
       points[i * 2] = if (isInTheAir) home[i] * width + side[i] * seconds * swing * 0.5f else 0f
-      points[i * 2 + 1] = if (isInTheAir) top[sample] - (speed - GRAVITY / 2f * seconds) * seconds * swing else HIDDEN
+      points[i * 2 + 1] = if (isInTheAir) ground(sample) - (speed - GRAVITY / 2f * seconds) * seconds * swing else HIDDEN
     }
-  }
-
-  private companion object {
-    /** In hills per second squared, like the speed. */
-    const val GRAVITY = 14f
   }
 }
 
 /** Where the layers lie, from the upper edge at -1 to the lower edge at 1. */
 private val STRATA = floatArrayOf(-0.45f, 0.05f, 0.5f)
+
+/** In hills per second squared. */
+private const val GRAVITY = 14f
 
 /** Far above the screen, for grains that are not in the picture. */
 private const val HIDDEN = -10_000f

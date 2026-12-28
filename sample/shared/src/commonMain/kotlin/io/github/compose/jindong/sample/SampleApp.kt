@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import io.github.compose.jindong.JindongProvider
 import io.github.compose.jindong.sample.components.HapticSettings
 import io.github.compose.jindong.sample.nav.AppRoot
@@ -28,14 +29,18 @@ import io.github.compose.jindong.sample.nav.AppRoot
 /**
  * Sample entry point. [JindongProvider] is outside the navigation so that the haptic executor
  * survives a screen change.
+ *
+ * @param onFirstWave receives the place of the wave in the window if the app opens on its first pattern, so
+ * that a splash screen can lead into it
  */
 @Composable
-fun SampleApp() {
+fun SampleApp(onFirstWave: (Rect) -> Unit = {}) {
   var hapticsEnabled by rememberSaveable { mutableStateOf(true) }
   var intensityScale by rememberSaveable { mutableFloatStateOf(1f) }
 
   JindongProvider(enabled = hapticsEnabled, intensityScale = intensityScale) {
     AppRoot(
+      onFirstWave = onFirstWave,
       hapticSettings = {
         HapticSettings(
           enabled = hapticsEnabled,

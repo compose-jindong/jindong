@@ -52,7 +52,7 @@ import io.github.compose.jindong.sample.theme.JindongTheme
 
 /** What this phone can do, and what it does instead of the rest. A row plays its pattern. */
 @Composable
-fun PhoneScreen(onOpenModules: () -> Unit, modifier: Modifier = Modifier) {
+fun PhoneScreen(onOpenExamples: () -> Unit, modifier: Modifier = Modifier) {
   val colors = JindongTheme.colors
   val capabilities = rememberHapticCapabilities()
   val feel = rememberFeel()
@@ -67,11 +67,11 @@ fun PhoneScreen(onOpenModules: () -> Unit, modifier: Modifier = Modifier) {
       )
     }
     Row(
-      Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onOpenModules),
+      Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onOpenExamples),
       Arrangement.SpaceBetween,
       Alignment.CenterVertically,
     ) {
-      Text("More examples: timing, repeat, animation", Modifier.weight(1f), style = JindongTheme.typography.heading, color = colors.codeCall)
+      Text("More examples: slider, spring, remix", Modifier.weight(1f), style = JindongTheme.typography.heading, color = colors.codeCall)
       Icon(JindongIcons.ChevronLeft, contentDescription = null, Modifier.size(20.dp).rotate(180f), colors.codeCall)
     }
     recipes.forEach { recipe ->

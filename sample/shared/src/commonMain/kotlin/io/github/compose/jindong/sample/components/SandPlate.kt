@@ -183,15 +183,6 @@ fun SandPlate(
   }
 }
 
-/** The settled figure of [mode] as a small picture. */
-@Composable
-fun SandFigure(mode: PlateMode, color: Color, modifier: Modifier = Modifier, grains: Int = 420) {
-  val sand = remember(mode, grains) { Sand(grains, seed = 3).apply { settle(mode) } }
-  val scaled = remember(sand) { FloatArray(sand.positions.size) }
-  val paint = remember { Paint() }
-  Canvas(modifier) { drawSand(sand, scaled, paint, color, 1.6.dp) }
-}
-
 private fun DrawScope.drawSand(sand: Sand, scaled: FloatArray, paint: Paint, color: Color, grain: Dp) {
   for (i in scaled.indices step 2) {
     scaled[i] = sand.positions[i] * size.width

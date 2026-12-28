@@ -32,33 +32,6 @@ fun Score.codeLines(): List<CodeLine> = buildList {
   add(line(0, text("}")))
 }
 
-/** The same code as [codeLines], ready to paste. */
-fun Score.code(): String = codeLines().joinToString("\n") { line ->
-  "    ".repeat(line.indent) + line.pieces.joinToString("") { it.text }
-}
-
-/** The code with everything that a project needs to run it. */
-fun Score.snippet(): String {
-  val calls = codeLines().flatMap { it.pieces }.filter { it.isCall }.map { it.text }.toSet()
-  val imports = calls.mapNotNull {
-    when (it) {
-      "Jindong" -> "io.github.compose.jindong.Jindong"
-      "hapticCurve" -> "io.github.compose.jindong.core.dsl.hapticCurve"
-      "Custom" -> "io.github.compose.jindong.core.model.HapticIntensity"
-      "point" -> null
-      else -> "io.github.compose.jindong.dsl.$it"
-    }
-  } + "io.github.compose.jindong.core.ms"
-  val lines = listOf(
-    "// Gradle: implementation(\"io.github.compose-jindong:jindong-compose:<version>\")",
-    imports.sorted().joinToString("\n") { "import $it" },
-    "",
-    "// Call this in a composable. It plays each time `key` changes.",
-  )
-  val stop = if (steps.any { it is Step.Forever }) listOf("// It rings until this leaves the composition.") else emptyList()
-  return (lines + stop + code()).joinToString("\n")
-}
-
 private fun MutableList<CodeLine>.addStep(step: Step, path: StepPath, indent: Int) {
   fun number(kind: KnobKind, value: Number) = CodePiece(print(kind, value.toFloat()), Knob(path, kind))
   when (step) {

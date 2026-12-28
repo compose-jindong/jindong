@@ -50,12 +50,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.compose.jindong.sample.components.JindongIcons
 import io.github.compose.jindong.sample.editor.PatternScreen
+import io.github.compose.jindong.sample.examples.ExamplesScreen
 import io.github.compose.jindong.sample.live.LiveScreen
 import io.github.compose.jindong.sample.phone.PhoneScreen
 import io.github.compose.jindong.sample.sand.groundSpecks
@@ -74,23 +76,23 @@ enum class Place(val label: String, val icon: ImageVector) {
  * leaves the app from there. The theme follows the system.
  */
 @Composable
-fun AppRoot(hapticSettings: @Composable () -> Unit) {
+fun AppRoot(hapticSettings: @Composable () -> Unit, onFirstWave: (Rect) -> Unit) {
   var place by rememberSaveable { mutableStateOf(Place.Patterns) }
-  var showsModules by rememberSaveable { mutableStateOf(false) }
+  var showsExamples by rememberSaveable { mutableStateOf(false) }
   val saved = rememberSaveableStateHolder()
   PlatformBackHandler(enabled = place != Place.Patterns) { place = Place.Patterns }
-  PlatformBackHandler(enabled = showsModules) { showsModules = false }
+  PlatformBackHandler(enabled = showsExamples) { showsExamples = false }
 
   JindongTheme(darkTheme = isSystemInDarkTheme()) {
-    if (showsModules) {
-      Modules(onClose = { showsModules = false })
+    if (showsExamples) {
+      ExamplesScreen(onClose = { showsExamples = false })
       return@JindongTheme
     }
     AnimatedContent(place, transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(90)) }) { current ->
       saved.SaveableStateProvider(current) {
         val navigation = @Composable { modifier: Modifier -> Places(current, { place = it }, modifier) }
         when (current) {
-          Place.Patterns -> PatternScreen(navigation)
+          Place.Patterns -> PatternScreen(navigation, onFirstWave)
 
           Place.Live -> TwoGrounds(below = { navigation(Modifier.padding(top = 24.dp)) }) { LiveScreen() }
 
@@ -99,7 +101,7 @@ fun AppRoot(hapticSettings: @Composable () -> Unit) {
               hapticSettings()
               navigation(Modifier)
             },
-          ) { PhoneScreen(onOpenModules = { showsModules = true }) }
+          ) { PhoneScreen(onOpenExamples = { showsExamples = true }) }
         }
       }
     }

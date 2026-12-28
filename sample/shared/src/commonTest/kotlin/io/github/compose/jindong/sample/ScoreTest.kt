@@ -17,18 +17,19 @@ package io.github.compose.jindong.sample
 
 import androidx.compose.runtime.saveable.SaverScope
 import io.github.compose.jindong.sample.editor.PatternEditor
+import io.github.compose.jindong.sample.examples.Change
+import io.github.compose.jindong.sample.examples.notch
+import io.github.compose.jindong.sample.examples.with
 import io.github.compose.jindong.sample.pattern.Knob
 import io.github.compose.jindong.sample.pattern.KnobKind
 import io.github.compose.jindong.sample.pattern.Score
 import io.github.compose.jindong.sample.pattern.Step
-import io.github.compose.jindong.sample.pattern.code
 import io.github.compose.jindong.sample.pattern.codeLines
 import io.github.compose.jindong.sample.pattern.get
 import io.github.compose.jindong.sample.pattern.hits
 import io.github.compose.jindong.sample.pattern.knobs
 import io.github.compose.jindong.sample.pattern.recipes
 import io.github.compose.jindong.sample.pattern.snap
-import io.github.compose.jindong.sample.pattern.snippet
 import io.github.compose.jindong.sample.pattern.toPattern
 import io.github.compose.jindong.sample.pattern.with
 import io.github.compose.jindong.sample.sand.Dunes
@@ -81,14 +82,6 @@ class ScoreTest {
     val changed = score.with(knob, 0.5f)
     assertEquals(0.5f, changed[knob])
     assertEquals(score.code().replace("0.75f", "0.5f"), changed.code())
-  }
-
-  @Test
-  fun theCopiedCodeImportsWhatItCalls() = recipes.forEach { recipe ->
-    val snippet = recipe.score.snippet()
-    recipe.score.codeLines().flatMap { it.pieces }.filter { it.isCall && it.text !in setOf("Custom", "point") }.forEach {
-      assertTrue(Regex("import io\\.github\\.compose\\.jindong\\.[a-z.]*${it.text}\n") in snippet, "${recipe.name}: ${it.text}")
-    }
   }
 
   @Test
@@ -164,6 +157,38 @@ class ScoreTest {
     motion.advance(dunes, pattern.durationMs.toFloat(), isPlaying = false, seconds = 0.4f)
     motion.advance(dunes, pattern.durationMs.toFloat(), isPlaying = false, seconds = 0.05f)
     dunes.force.forEachIndexed { i, force -> assertTrue(force == 0f || motion.ago[i] != SandMotion.AT_REST, "sample $i") }
+  }
+
+  @Test
+  fun aStruckHillThrowsItsSandAndComesToRest() {
+    val dunes = Dunes(recipes.first().score.toPattern())
+    val motion = SandMotion()
+    motion.strike(dunes, dunes.hills[1])
+    dunes.force.indices.forEach { i ->
+      val isStruck = dunes.timeOf(i) in dunes.hills[1].startMs..dunes.hills[1].endMs
+      assertEquals(isStruck, motion.ago[i] == 0f, "sample $i")
+    }
+    repeat(70) { motion.settle(FRAME_MS / 1000f) }
+    assertTrue(!motion.isMoving)
+  }
+
+  @Test
+  fun eachNotchOfTheSliderCountsOnce() {
+    assertEquals((0..10).toList(), (0..10).map { notch(it / 10f) })
+    assertEquals(5, notch(0.55f))
+  }
+
+  @Test
+  fun aRemixAppliesEveryChange() {
+    val original = recipes.first().score.toPattern()
+    assertEquals(original, original.with(emptyList()))
+    val twice = original.with(listOf(Change.Slower, Change.Twice))
+    assertEquals(original.events.size * 2, twice.events.size)
+    assertEquals((original.durationMs * 1.5f).toLong() * 2, twice.durationMs)
+  }
+
+  private fun Score.code(): String = codeLines().joinToString("\n") { line ->
+    "    ".repeat(line.indent) + line.pieces.joinToString("") { it.text }
   }
 
   private companion object {
