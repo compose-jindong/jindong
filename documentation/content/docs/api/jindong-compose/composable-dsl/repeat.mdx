@@ -1,6 +1,6 @@
 ---
 title: Repeat
-description: Plays a block again and again
+description: Repeats a block
 ---
 
 ```kotlin feel
@@ -31,9 +31,9 @@ fun JindongScope.Repeat(
 
 ## Keep a gap at the end
 
-The next round starts as soon as the block ends. Without the `Delay` above, the three haptics would feel like one long buzz.
+The next repeat starts as soon as the block ends, so without the `Delay` in the example above, the three haptics would feel like one long buzz.
 
-The gap also counts after the last round. A haptic that you write after `Repeat` starts 50 ms after the third one.
+The gap also comes after the last repeat. If you add a haptic after the `Repeat` above, it starts 50 ms after the third one ends.
 
 ## Repeat inside Repeat
 
@@ -49,4 +49,4 @@ Jindong(calls) {
 }
 ```
 
-The block is read once, so every round is the same. To change something from round to round, use [RepeatWithIndex](/docs/api/jindong-compose/composable-dsl/repeat-with-index).
+The block is read only once, so every repeat is the same. To change something each time, use [RepeatWithIndex](/docs/api/jindong-compose/composable-dsl/repeat-with-index).

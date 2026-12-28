@@ -1,9 +1,9 @@
 ---
 title: Clip
-description: Places a pattern that you built before
+description: Places a pattern you built earlier
 ---
 
-Build a pattern once, keep it, and place it wherever you need it.
+Build a pattern once, and you can place it wherever you need it.
 
 ```kotlin
 import io.github.compose.jindong.core.dsl.buildHapticPattern
@@ -38,23 +38,23 @@ fun JindongScope.Clip(pattern: HapticPattern)
 |---|---|
 | `pattern` | The pattern to place. `HapticPattern.Empty` places nothing. |
 
-What comes next starts when the last vibration of the pattern ends. A `delay` at the end of the pattern does not count, so write the gap after `Clip`, as above.
+The line after `Clip` starts as soon as the last haptic of the pattern ends. A `delay` at the end of the pattern doesn't count, so write the pause after `Clip`, as in the example above.
 
 ## Play when the pattern changes
 
-Pass the pattern as a key too:
+If it should play when you switch to a different pattern, pass the pattern as a key too:
 
 ```kotlin
 Jindong(pattern) { Clip(pattern) }
 ```
 
-Do not leave out `Clip`. `Jindong(pattern) { }` only watches the pattern and plays an empty block.
+You still need `Clip`. `Jindong(pattern) { }` only watches the pattern for changes. Its block is empty, so nothing plays.
 
-Keep the pattern in a top-level value or in `remember`. Two patterns from two `buildHapticPattern` calls are never equal, even if they contain the same haptics. A pattern that you build again in each recomposition plays each time.
+Keep the pattern in a top-level value or in `remember`. Each `buildHapticPattern` call creates a different pattern, even if the contents are the same, so a pattern rebuilt on every recomposition plays every time.
 
 ## Shape it first
 
-[Transforms](/docs/api/jindong-core/pattern-transforms) make a new pattern from an old one:
+You can also reshape a pattern with [transforms](/docs/api/jindong-core/pattern-transforms) and place the result:
 
 ```kotlin
 Jindong(presses, playOnInitialComposition = false) {

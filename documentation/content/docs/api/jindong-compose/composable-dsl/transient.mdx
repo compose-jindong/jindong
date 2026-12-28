@@ -1,13 +1,13 @@
 ---
 title: Transient and Continuous
-description: A crisp tap, and a vibration with a shape
+description: A crisp tap, and a vibration that changes strength
 ---
 
 <Callout>
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-`Transient` is one short hit, like a click. `Continuous` is a vibration with a length, like [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic), that can also change while it plays.
+`Transient` plays one short click. `Continuous` vibrates for a set time, like [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic), and can also change strength while it plays.
 
 ```kotlin
 import io.github.compose.jindong.core.dsl.hapticCurve
@@ -58,18 +58,18 @@ fun JindongScope.Continuous(
 
 ## A Transient takes no time
 
-The next line starts at the same moment. Put a `Delay` between two hits, as in the example above.
+The line after a `Transient` therefore starts at the same moment. To tap twice, put a `Delay` in between, as in the example above.
 
 ## Curves
 
 `hapticCurve { }` draws straight lines between its points.
 
 - The first point is at 0 ms. The last one is at the end of the vibration.
-- Each point is later than the one before it.
+- Write the points in time order. Two points can't share the same time.
 - Values go from 0 to 1. A strength of 0 is silent.
 
 ## On the phone
 
-iPhones play the sharpness and the curves. Android phones differ. Many cannot play sharpness at all, and Jindong plays the curve in small steps where the phone has no smooth curves. To see what a phone will do, call `rememberHapticPlaybackDiagnostics(pattern)`.
+iPhones play sharpness and curves as written, but Android phones vary. Many can't reproduce sharpness, and on phones that can't play smooth curves, Jindong splits the curve into small steps. To see how a phone will play a pattern, call `rememberHapticPlaybackDiagnostics(pattern)`.
 
 Without Compose, write `transient` and `continuous` in `buildHapticPattern { }`.

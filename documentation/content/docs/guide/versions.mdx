@@ -3,21 +3,21 @@ title: Versions
 description: What the current release has, and what is not released yet
 ---
 
-The [install code](/docs/guide/getting-started) always has the latest stable version. The changelog of each release is on [GitHub](https://github.com/compose-jindong/jindong/releases).
+The [install code](/docs/guide/getting-started) always has the latest stable version. To see what changed in each release, read the [changelog on GitHub](https://github.com/compose-jindong/jindong/releases).
 
 ## Needs a version later than 1.2.0
 
-These are in the source code, but 1.2.0 does not have them:
+These features are in the source code but not in 1.2.0:
 
 - [`JindongProvider(usage = …)`](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) tells Android what the haptics are for.
 - [`HapticManager.setUsage(…)`](/docs/api/jindong-core/core-api#haptic-usage-android) does the same without Compose.
 
 ## What changes in 2.0
 
-2.0 is an alpha now. [Try 2.0](/docs/guide/alpha-2) shows how to install it and what is new, and [Move from 1.x](/docs/guide/migration-2) has every change. The most important ones:
+2.0 is in alpha. [Try 2.0](/docs/guide/alpha-2) covers installation and new features, and [Move from 1.x](/docs/guide/migration-2) lists every change. These three matter most:
 
-- `Jindong` stays silent when it enters the screen. If you write [`playOnInitialComposition`](/docs/guide/reactive-contract) now, your code keeps its meaning.
-- Android haptics count as `Touch` when you do not set a usage.
-- `IosHapticParameters` keeps only `sharpness`. The other values already have no effect.
+- `Jindong` stays silent when it enters the screen. If you set [`playOnInitialComposition`](/docs/guide/reactive-contract) now, your code behaves the same after you move to 2.0.
+- On Android, haptics play as `Touch` if you don't set a usage.
+- `IosHapticParameters` keeps only `sharpness`. The other values have no effect today either.
 
-The final 2.0 is unreleased, and alphas can still change.
+The stable 2.0 is not out yet, and the alpha can still change.

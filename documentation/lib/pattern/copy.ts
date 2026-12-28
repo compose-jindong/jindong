@@ -14,12 +14,12 @@ const en = {
   haptic: (ms: number, strength: number) => `vibration ${ms} ms at ${strength}%`,
   pause: (ms: number) => `pause ${ms} ms`,
   silent: "Nothing vibrates in this pattern.",
-  scale: "A taller wave is a stronger haptic. Each bar is one haptic, and its width is the duration.",
+  scale: "The bigger the wave, the stronger the haptic. Each bar below is one haptic, and a longer bar lasts longer.",
   slider: { ms: "Time", count: "Count", intensity: "Intensity", number: "Value" },
   touch: {
-    android: "Your phone vibrates too. A browser can only switch the motor on and off, so the strengths feel alike here. In an app they differ.",
-    ios: "iPhone browsers cannot vibrate, so this page shows the pattern instead.",
-    other: "This browser cannot vibrate the device, so this page shows the pattern instead. On an Android phone, you also feel it.",
+    android: "Your phone vibrates too. A browser can only turn the motor on and off, so every strength feels about the same here. In an app, they differ.",
+    ios: "Browsers on iPhone can't vibrate the phone, so this page shows the pattern instead.",
+    other: "This browser can't vibrate your device, so this page shows the pattern instead. Open it on an Android phone to feel it too.",
   },
   line: (line: number, text: string) => `Line ${line}: ${text}`,
   problems: {

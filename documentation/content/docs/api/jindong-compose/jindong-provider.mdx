@@ -3,7 +3,7 @@ title: JindongProvider
 description: Connects your app to the vibration motor
 ---
 
-Put `JindongProvider` around your app once. Every `Jindong` inside it uses the same connection to the motor.
+Wrap your app in `JindongProvider` once, and every `Jindong` inside shares one connection to the vibration motor.
 
 ```kotlin
 import androidx.compose.runtime.Composable
@@ -35,11 +35,11 @@ fun JindongProvider(usage: HapticUsage, content: @Composable () -> Unit)
 | `usage` | Tells Android what the haptics are for. It has no effect on iOS. Needs a version later than 1.2.0. |
 | `content` | Your app |
 
-When the provider leaves the screen, it stops the haptic and releases the motor. A second provider inside the first one opens a second connection, so one is enough.
+When `JindongProvider` leaves the screen, it stops the haptic and closes the connection to the motor. A `JindongProvider` inside another one opens a second connection, so keep just one in your app.
 
 ## Check the phone
 
-`rememberHapticCapabilities()` tells you what the phone can do. Call it inside `JindongProvider`.
+Call `rememberHapticCapabilities()` inside `JindongProvider` to find out what the phone can do.
 
 ```kotlin
 import io.github.compose.jindong.rememberHapticCapabilities
@@ -55,10 +55,10 @@ when {
 | Property | Meaning |
 |---|---|
 | `isSupported` | The device can play haptics |
-| `hasAmplitudeControl` | The motor can play different strengths. If it is `false`, every strength above 0 feels the same, so make your patterns differ in rhythm. |
+| `hasAmplitudeControl` | The motor can vary its strength. If this is `false`, every strength above 0 feels the same, so give each pattern its own rhythm. |
 | `platform` | `HapticPlatform.Android` or `HapticPlatform.Ios` |
 
-You do not have to check before you play. On a device without a motor, `Jindong` does nothing.
+On a device without a motor, `Jindong` does nothing, so you don't have to check before you play.
 
 ## Haptic usage (Android)
 
@@ -66,7 +66,7 @@ You do not have to check before you play. On a device without a motor, `Jindong`
 This part needs a version later than 1.2.0.
 </Callout>
 
-`usage` tells Android what the haptics are for. Android uses it to choose the setting that applies, and to decide whether the haptic may play in the background.
+`usage` tells Android what the haptics are for. Android uses it to decide which vibration setting applies and whether the haptic can play in the background.
 
 ```kotlin
 import io.github.compose.jindong.core.executor.HapticUsage
@@ -78,19 +78,19 @@ JindongProvider(usage = HapticUsage.Touch) {
 
 | Usage | For | Plays in the background (Android 10 and later) |
 |---|---|---|
-| `Touch` | An answer to a tap or a gesture. Follows the touch feedback setting. | No |
+| `Touch` | Responding to a tap or a gesture. Follows the touch feedback setting. | No |
 | `Media` | Music, video, games | No |
 | `Alarm` | Alarms | Yes |
 | `Notification` | Notifications | Yes |
 | `Ringtone` | Incoming calls | Yes |
 
-If you do not set it, Android looks at each pattern and decides:
+If you don't set `usage`, Android looks at each pattern and decides:
 
-- Android 13 and later: almost every Jindong pattern counts as media, even one short `Haptic`.
-- Android 11 and 12: patterns shorter than 5 seconds are touch feedback. Longer ones follow none of the touch, notification, and ringtone settings.
+- Android 13 and later: almost every pattern counts as media, even one with a single short `Haptic`.
+- Android 11 and 12: patterns shorter than 5 seconds count as touch feedback. Longer ones ignore the touch, notification, and ringtone settings.
 
-Android 12 and earlier do not know media haptics, so they can treat a short `Media` pattern as touch feedback. Phone makers can also change these rules.
+Android 12 and earlier have no separate category for media haptics, so they can treat a short `Media` pattern as touch feedback. Phone makers sometimes change these rules too.
 
-If you change `usage` while a haptic plays, the haptic stops and does not start again. Version 2.0 will use `Touch` when you do not set it.
+If you change `usage` while a haptic plays, the haptic stops and does not start again. From 2.0, `Touch` is used if you don't set `usage`.
 
 Without Compose, use [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#haptic-usage-android).

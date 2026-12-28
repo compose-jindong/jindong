@@ -4,10 +4,10 @@ description: One long vibration that follows a finger
 ---
 
 <Callout type="warn">
-Part of [2.0](/docs/guide/alpha-2), and experimental even there. Nobody has tested its feel on real Android phones yet.
+This feature is still experimental, even in [2.0](/docs/guide/alpha-2). We haven't checked how it feels on a real Android phone.
 </Callout>
 
-A pattern is fixed when it starts. `HapticPlayer` is for the other case: you change the strength while it vibrates, for example with the distance of a pull.
+The shape of a pattern is fixed when it starts to play. To change the strength while it plays, such as a vibration that grows as you pull, use `HapticPlayer`.
 
 ```kotlin
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -45,7 +45,7 @@ fun PullArea() {
 | Member | What it does |
 |---|---|
 | `start(intensity, sharpness)` | Starts the vibration, or starts it again |
-| `update(intensity, sharpness)` | Changes it. You can call this for every move of the finger. |
+| `update(intensity, sharpness)` | Changes the vibration. You can call this every time the finger moves. |
 | `stop()` | Stops it |
 | `isActive` | Tells you whether it is playing. It is not Compose state. |
 | `failure` | The reason, if the last `start` failed |
@@ -54,10 +54,10 @@ Strength and sharpness go from 0 to 1.
 
 ## When it stops by itself
 
-- 10 seconds after the last `start` or `update`. A finger that rests sends no moves, so call `update` again if it should go on.
+- 10 seconds after the last `start` or `update`. A finger that holds still sends no events, so keep calling `update` if the vibration should continue.
 - When the composable leaves the screen
 - When a pattern in the same `JindongProvider` plays
 
 ## On the phone
 
-iPhones follow each change. Android phones follow at most 20 changes a second, skip very small ones, and ignore the sharpness.
+iPhones follow every change in strength and sharpness. Android phones follow at most 20 changes a second and skip very small ones. They don't use sharpness.

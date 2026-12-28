@@ -3,35 +3,35 @@ title: Translations
 description: Translate a page, or add a language
 ---
 
-A translation is a file next to the English page, with the language in its name:
+Put a translation next to the English page, with the language in the file name:
 
 ```
 guide/quick-start.mdx      English
 guide/quick-start.ko.mdx   Korean
 ```
 
-A page without a translation shows the English text.
+Pages without a translation appear in English.
 
 ## Translate a page
 
 1. Copy `name.mdx` to `name.{lang}.mdx`.
 2. Translate the title, the description, the text, and the comments in the code. Keep names such as `Jindong` and `Haptic`.
 3. Leave links as `/docs/...`. If a link ends with a heading, such as `#play`, use the heading of the translation.
-4. If a Korean heading has a new letter, make the headline font again. See `app/fonts/README.md`.
+4. If you used a new letter in a Korean heading, rebuild the headline font as described in `app/fonts/README.md`.
 5. Run `yarn dev` and read the page at `/jindong/{lang}/docs`.
 
-Write as you would explain it to a colleague. Do not follow the English word for word. If the English page is hard to translate, it may be hard to read too, so please tell us.
+Don't translate word for word. Write as if you were explaining it to a colleague. If an English sentence is hard to translate, the original may be the problem, so please tell us.
 
 ## Add a language
 
 1. Add its code to `languages` in `documentation/lib/i18n.ts`. In the same file, add its name to `languageNames` and the labels to `uiTranslations`.
 2. Copy `content/docs/meta.json` to `meta.{lang}.json` and translate the section titles.
-3. Add the texts of the home page in `lib/home-copy.ts` and `lib/tagline.json`, the names of the recipes in `lib/recipes.ts`, and the texts of the pattern editor in `lib/pattern/copy.ts`. Each `.ts` file ends with a function that picks the language. Make it return the new one.
+3. Add the texts of the home page in `lib/home-copy.ts` and `lib/tagline.json`, the names of the recipes in `lib/recipes.ts`, and the texts of the pattern editor in `lib/pattern/copy.ts`. Each `.ts` file ends with a function that picks the language, so update that to return the new one.
 4. Translate at least [Install](/docs/guide/getting-started) and [Your first vibration](/docs/guide/quick-start).
 5. Run `yarn build`.
 
 ## When the English page changes
 
-Change the translation in the same pull request if you can. If you cannot, open an issue so that somebody else can do it.
+If you can, update the translation in the same pull request. If not, open an issue so that someone else can.
 
 The project page on GitHub is `README.{lang}.md` in the root of the repository.

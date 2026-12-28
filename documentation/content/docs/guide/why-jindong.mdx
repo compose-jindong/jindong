@@ -3,11 +3,11 @@ title: Why Jindong
 description: What changes when you write a vibration once for both phones
 ---
 
-"Two taps, the second one stronger." That is easy to say. This is the code it takes on each platform.
+"Two taps, the second one stronger." It takes one line to say, but quite a lot of code to make a phone do it.
 
 ## Without Jindong
 
-Android wants a list of times and a list of strengths:
+On Android, you pass a list of times and a list of strengths:
 
 ```kotlin
 val vibrator = context.getSystemService(Vibrator::class.java)
@@ -20,7 +20,7 @@ vibrator.vibrate(
 )
 ```
 
-iOS wants an engine and one event for each haptic:
+On iOS, you start an engine and create an event for each haptic:
 
 ```swift
 let engine = try CHHapticEngine()
@@ -37,7 +37,7 @@ let pattern = try CHHapticPattern(events: events, parameters: [])
 try engine.makePlayer(with: pattern).start(atTime: 0)
 ```
 
-Now make the pause a little longer. You change it in two languages, and you can no longer see the rhythm in either of them.
+Even to make the pause a little longer, you have to change code in two languages. And neither version makes the rhythm easy to see.
 
 ## With Jindong
 
@@ -49,16 +49,16 @@ Jindong(taps) {
 }
 ```
 
-- **You can read the rhythm.** Lines play from top to bottom, with the pauses in between.
-- **It follows your state.** You do not call "vibrate". The pattern plays when `taps` changes and stops when the screen goes away.
-- **It is ordinary Compose code.** `if`, `when`, and your own values work inside the block.
-- **It is one pattern for both phones.** Jindong converts it for Android and iOS.
+- **You can see the rhythm in the code.** Haptics and pauses are written in order, from top to bottom.
+- **It follows your state.** You never call a vibrate function. The pattern plays when `taps` changes and stops when the screen goes away.
+- **It is ordinary Compose code.** You can use `if`, `when`, and your app's values inside the block.
+- **One pattern works on both phones.** Jindong converts it for Android and iOS.
 
 ## What it does not do
 
-The times and the strengths are the same on both phones, but the motors are not. The feel gets close, not identical. Some Android motors cannot change their strength at all.
+Jindong sends the same timing and strength to both phones, but their motors differ, so a pattern won't feel exactly the same. Some Android phones can't vary the strength at all.
 
-Jindong is also more than you need for one short tap on a button. Compose has `LocalHapticFeedback` for the standard taps of the system.
+If all you need is one short tap on a button, you don't need Jindong. Compose has `LocalHapticFeedback` for the system's standard haptics.
 
 ## The name
 

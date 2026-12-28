@@ -3,7 +3,7 @@ title: Sequence
 description: Groups lines that belong together
 ---
 
-`Sequence` changes nothing in the pattern. Lines already play one after another. It shows the reader which lines belong together.
+Use `Sequence` to show people who read your code which lines belong together. Lines already play in order, so grouping them doesn't change the pattern.
 
 ```kotlin feel
 Jindong(sent) {
@@ -30,4 +30,4 @@ fun JindongScope.Sequence(content: @Composable JindongScope.() -> Unit)
 |---|---|
 | `content` | The lines of the group |
 
-To use a group in more than one place, [write your own function](/docs/api/jindong-compose/jindong-scope#write-your-own-function) instead. A name tells the reader what the pattern is for.
+To use a group in more than one place, [write your own function](/docs/api/jindong-compose/jindong-scope#write-your-own-function) instead. A name makes it clear what the pattern is for.

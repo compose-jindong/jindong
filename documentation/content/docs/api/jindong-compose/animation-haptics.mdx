@@ -7,7 +7,7 @@ description: Haptics at the moments when an animation passes a value or settles
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-`animateToWithHaptics` moves an `Animatable` and plays haptics on the way. The timing comes from the animation, so it stays right when you change the spring or the duration.
+`animateToWithHaptics` moves an `Animatable` and plays haptics at the moments you choose. The timing is worked out from the animation, so it stays in sync even if you change the spring or the duration.
 
 ```kotlin
 import androidx.compose.animation.core.Animatable
@@ -41,16 +41,16 @@ fun Knob() {
 }
 ```
 
-## Where haptics go
+## When haptics play
 
 | Function | It plays |
 |---|---|
 | `onCrossing(value) { velocity -> }` | Each time the animation passes `value` |
 | `onSettle { }` | When the animation reaches its target and ends |
 
-The blocks take the same lines as `buildHapticPattern { }`. You can call `onCrossing` for more than one value.
+In the blocks, use the same functions as in `buildHapticPattern { }`. You can call `onCrossing` once for each value you care about.
 
-`velocity` is positive while the value grows. Use it to play in one direction only:
+`velocity` is positive while the value is increasing. Check it to play in one direction only:
 
 ```kotlin
 onCrossing(45f) { velocity ->
@@ -58,9 +58,9 @@ onCrossing(45f) { velocity ->
 }
 ```
 
-An animation that stops exactly on a value does not pass it. Use `onSettle` for the end.
+If the animation stops exactly on a value, that doesn't count as passing it. To play a haptic at the end, use `onSettle`.
 
-A spring passes its target many times. Slow passes stay silent so that it does not buzz. To feel each one, set `minRelativeSpeed = 0f`.
+A spring overshoots its target several times. Slow crossings stay silent so that it doesn't feel like a constant buzz. To play a haptic on every crossing, set `minRelativeSpeed = 0f`.
 
 ## When the animation stops early
 
@@ -80,6 +80,6 @@ suspend fun Animatable<Float, AnimationVector1D>.animateToWithHaptics(
 ): AnimationResult<Float, AnimationVector1D>
 ```
 
-`rememberHapticExecutor()` gives you the connection of the [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) above it. The provider closes it, so do not call `release()`.
+`rememberHapticExecutor()` returns the connection used by the [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) above it. `JindongProvider` closes that connection, so don't call `release()` yourself.
 
-The animation must end within 60 seconds. For an animation without an `Animatable`, `TargetBasedAnimation.toHapticPattern { }` gives you the pattern to play yourself.
+The animation has to end within 60 seconds. If it doesn't use an `Animatable`, build the pattern with `TargetBasedAnimation.toHapticPattern { }` and play it yourself.

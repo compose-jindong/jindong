@@ -28,7 +28,7 @@ fun JindongScope.Haptic(
 
 ## Haptics without a gap
 
-Two haptics in a row have no pause between them. With different strengths, you feel a step.
+Two haptics in a row play without a pause. If their strengths differ, you feel a step.
 
 ```kotlin feel
 Jindong(taps) {
@@ -42,5 +42,5 @@ For two separate taps, put a [Delay](/docs/api/jindong-compose/composable-dsl/de
 ## How long is good
 
 - 20 to 50 ms feels like a tap.
-- 100 ms and more feels like a buzz.
-- Some motors need a moment to start, so a haptic of a few milliseconds can be too short to feel. Try it on the phones that you support.
+- 100 ms or more feels like a buzz.
+- Some motors take a moment to start, so a haptic of a few milliseconds may be too short to feel. Try it on the phones you support.

@@ -7,7 +7,7 @@ description: Starts several haptics at the same moment
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-Every line directly inside `Parallel` starts together. Use [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) for a part that has its own order.
+Every line directly inside `Parallel` starts together. Group any part that should play in order with [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence).
 
 ```kotlin
 Jindong(opened) {
@@ -39,4 +39,4 @@ fun JindongScope.Parallel(content: @Composable JindongScope.() -> Unit)
 
 `Parallel` takes as long as its longest part. A `Delay` directly inside it does not move the other parts.
 
-Android phones play one strength at a time, so the strongest haptic wins where two overlap.
+Android phones can play only one strength at a time, so where two haptics overlap, you feel the stronger one.

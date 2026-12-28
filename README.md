@@ -13,7 +13,7 @@
 
 **Write it. Feel it.** One haptic pattern that brings Android and iOS closer.
 
-Jindong is a declarative haptics library for Kotlin Multiplatform. You write a vibration as Compose code, and it plays when your state changes. The wave above is what that code compiles to: height is strength, width is time.
+Jindong is a declarative haptics library for Kotlin Multiplatform. Write a vibration as Compose code, and it plays when your state changes. The wave above is drawn from the code next to it: height is strength, width is time.
 
 [Change the code and feel it on the site](https://compose-jindong.github.io/jindong) · [Documentation](https://compose-jindong.github.io/jindong/docs) · [한국어](README.ko.md)
 
@@ -33,7 +33,7 @@ kotlin {
 }
 ```
 
-Jindong plays on Android 8.0 (API 26) and iOS 14, or later. Neither platform needs any setup: the library brings the Android vibration permission with it.
+Jindong works on Android 8.0 (API 26), iOS 14, and later. There is nothing to set up on either platform, because the library already declares the Android vibration permission.
 
 ## Your first haptic
 
@@ -65,27 +65,27 @@ fun App() {
 }
 ```
 
-Run it on a real phone and tap the button. Simulators and emulators do not vibrate.
+Simulators and emulators don't vibrate, so run this on a real phone and tap the button.
 
-`Jindong` watches `taps`, as `LaunchedEffect` does. Without `playOnInitialComposition = false`, it also plays once when the screen opens.
+Like `LaunchedEffect`, `Jindong` watches `taps` and plays the pattern when it changes. Without `playOnInitialComposition = false`, it also plays once when the screen opens.
 
 ## What you can write
 
-| You write | The phone plays |
+| Code | What it does |
 |---|---|
-| `Haptic(50.ms, HapticIntensity.LIGHT)` | One vibration with a length and a strength |
-| `Delay(30.ms)` | A pause |
-| `Repeat(3) { }` | The same block, repeated |
-| `RepeatWithIndex(5) { index -> }` | A repeat that can grow or fade |
-| `Clip(pattern)` | A pattern that you made before |
+| `Haptic(50.ms, HapticIntensity.LIGHT)` | Vibrates once, for the time and at the strength you set |
+| `Delay(30.ms)` | Pauses for the time you set |
+| `Repeat(3) { }` | Repeats the same haptic |
+| `RepeatWithIndex(5) { index -> }` | Repeats, and can get stronger or softer each time |
+| `Clip(pattern)` | Plays a pattern you built earlier |
 
-You can also [slow a pattern down, soften it, or play it backward](https://compose-jindong.github.io/jindong/docs/api/jindong-core/pattern-transforms). To use Jindong without Compose, add [`jindong-core`](https://compose-jindong.github.io/jindong/docs/api/jindong-core/core-api).
+You can also [slow a pattern down, soften it, or play it backward](https://compose-jindong.github.io/jindong/docs/api/jindong-core/pattern-transforms). To use Jindong without Compose, add only [`jindong-core`](https://compose-jindong.github.io/jindong/docs/api/jindong-core/core-api).
 
-Phones have different motors. Jindong keeps the time and the strength of a pattern the same on Android and iOS, but the feel is close, not identical. Some Android motors have only one strength.
+Jindong sends the same timing and strength to Android and iOS, but every phone has a different motor, so a pattern won't feel exactly the same on all of them. Some Android phones can't vary the strength at all.
 
 ## 2.0 alpha
 
-2.0 adds short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You can [try the alpha](https://compose-jindong.github.io/jindong/docs/guide/alpha-2) now. It can still change, so keep 1.x in an app that you ship.
+2.0 adds short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You can [try the alpha](https://compose-jindong.github.io/jindong/docs/guide/alpha-2) now. It can still change, so stay on 1.x for apps you ship.
 
 ## Learn more
 

@@ -3,7 +3,7 @@ title: Jindong
 description: Plays a pattern when a key changes
 ---
 
-`Jindong` watches its keys, as `LaunchedEffect` does. When a key changes, it reads the block once and plays the pattern.
+Like `LaunchedEffect`, `Jindong` watches its keys. When one changes, it reads the block once and plays the pattern.
 
 ```kotlin feel
 Jindong(taps) {
@@ -35,12 +35,12 @@ fun Jindong(
 | Parameter | What it does |
 |---|---|
 | `keys` | The values to watch. The pattern plays when one of them changes. |
-| `playOnInitialComposition` | `false`: stay silent when the composable enters the screen. Without it, the pattern also plays then. |
+| `playOnInitialComposition` | If `false`, nothing plays when the composable enters the screen. If you leave it out, the pattern plays then too. |
 | `content` | The pattern. The functions that you can use here are in [JindongScope](/docs/api/jindong-compose/jindong-scope). |
 
 ## Keep it silent on entry
 
-Most haptics respond to something the user did. They should not play when the screen opens.
+Most haptics respond to something the user did. To keep them from playing when the screen opens, set the option:
 
 ```kotlin
 Jindong(taps, playOnInitialComposition = false) {
@@ -48,7 +48,7 @@ Jindong(taps, playOnInitialComposition = false) {
 }
 ```
 
-If the composable leaves the screen and comes back, it stays silent again. `Jindong(Unit, playOnInitialComposition = false)` never plays, because `Unit` never changes.
+It also stays silent when the user leaves the screen and comes back. `Jindong(Unit, playOnInitialComposition = false)` never plays, because `Unit` never changes.
 
 ## More than one key
 
@@ -62,7 +62,7 @@ Jindong(sent, received, playOnInitialComposition = false) {
 
 ## Conditions
 
-You can use `if` and `when` in the block. The block is read when a key changes, so the condition belongs here and not in the key.
+You can use `if` and `when` in the block. `Jindong` reads the block when a key changes, so put conditions in the block, not in the keys.
 
 ```kotlin
 Jindong(attempts, playOnInitialComposition = false) {
@@ -77,15 +77,15 @@ Jindong(attempts, playOnInitialComposition = false) {
 }
 ```
 
-An empty block plays nothing, but it still stops the haptic that was playing.
+If the block turns out empty, nothing new plays, but the current haptic still stops.
 
 ## Good to know
 
-- `Jindong` needs a [JindongProvider](/docs/api/jindong-compose/jindong-provider) above it. Without one, the app stops with "No HapticExecutor provided".
+- `Jindong` needs a [JindongProvider](/docs/api/jindong-compose/jindong-provider) above it. Without one, the app crashes with "No HapticExecutor provided".
 - The haptic stops when the composable leaves the screen.
-- A new play stops the one before it.
-- The block does not recompose. A value that changes in the middle of a pattern does not change that pattern.
+- A new haptic stops the one before it.
+- The block does not recompose. If a value changes while a pattern plays, that pattern stays as it is.
 
 ## Next
 
-[When it plays](/docs/guide/reactive-contract) explains keys with more examples.
+[When a pattern plays](/docs/guide/reactive-contract) has more examples of choosing keys.

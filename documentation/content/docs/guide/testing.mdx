@@ -7,7 +7,7 @@ description: Check which patterns your app plays, without a phone
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-`jindong-test` writes down the patterns that your app plays instead of vibrating. It works in common tests, with any test framework.
+Instead of vibrating, `jindong-test` records the patterns your app plays. It works in common tests with any test framework.
 
 ```kotlin
 commonTest.dependencies {
@@ -17,7 +17,7 @@ commonTest.dependencies {
 
 ## Check what played
 
-Put `JindongTestProvider` around the screen. It also replaces every `JindongProvider` inside, so you do not change the app.
+Wrap the screen you are testing in `JindongTestProvider`. It also replaces every `JindongProvider` inside, so you don't have to change your app.
 
 ```kotlin
 import androidx.compose.material3.Button
@@ -63,13 +63,13 @@ class CheckoutTest {
 }
 ```
 
-`playedPatterns` has every pattern that started. `cancelledPatterns` has the ones that stopped before their end.
+`playedPatterns` holds every pattern that started, and `cancelledPatterns` holds the ones that stopped before the end.
 
-Patterns that you play with `play()` or `HapticManager` do not go through a provider, so they are not in the list.
+Patterns you play with `play()` or `HapticManager` don't go through `JindongProvider`, so they aren't recorded.
 
 ## Check what stopped
 
-By default, each pattern ends at once in a test. To let it take its time on the test clock, write:
+In a test, a pattern ends as soon as it starts. To make it last its full length on the test clock, write:
 
 ```kotlin
 val haptics = RecordingHapticExecutor(finishesImmediately = false)
@@ -82,4 +82,4 @@ val noMotor = RecordingHapticExecutor(isSupported = false)
 val oneStrength = RecordingHapticExecutor(hasAmplitudeControl = false)
 ```
 
-`rememberHapticCapabilities()` then reports these values. A test cannot tell you how a pattern feels, so try it on a phone too.
+`rememberHapticCapabilities()` now returns the values you set. A test can't tell you how a haptic feels, so try it on a phone too.

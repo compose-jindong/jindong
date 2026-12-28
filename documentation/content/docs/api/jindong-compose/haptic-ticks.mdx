@@ -7,7 +7,7 @@ description: One tick each time a value passes a step
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-Give it a value and the size of a step. It ticks on sliders, dials, and pickers without a key of your own.
+Pass the value of a slider, dial, or picker and the size of a step, and it ticks at every step. You don't need to work out a key yourself.
 
 ```kotlin
 import androidx.compose.material3.Slider
@@ -24,7 +24,7 @@ fun VolumeSlider() {
 }
 ```
 
-To change the tick, write your own pattern in the block:
+To change how the tick feels, write a pattern in the block:
 
 ```kotlin
 HapticTicks(value = { angle }, step = 15f) {
@@ -47,7 +47,7 @@ fun HapticTicks(
 
 | Parameter | What it does |
 |---|---|
-| `value` | Reads the value from Compose state. Your screen does not recompose for it. |
+| `value` | Reads the value from Compose state. This read doesn't make your screen recompose. |
 | `step` | The distance between two ticks. It must be greater than 0. |
 | `content` | The pattern of one tick |
 

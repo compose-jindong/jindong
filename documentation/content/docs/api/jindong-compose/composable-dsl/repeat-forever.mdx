@@ -7,7 +7,7 @@ description: Repeats a pattern until it is stopped
 Part of [2.0](/docs/guide/alpha-2), which is an alpha.
 </Callout>
 
-Use it for something without a known end, such as an incoming call.
+Use it when you don't know when the haptic will end, as with an incoming call.
 
 ```kotlin
 if (ringing) {
@@ -22,7 +22,7 @@ if (ringing) {
 
 When `ringing` becomes `false`, `Jindong` leaves the screen and the haptic stops. A new key or another pattern stops it too.
 
-The phone repeats the pattern by itself, so the rhythm does not drift.
+The phone itself repeats the pattern, so the rhythm doesn't drift.
 
 ## Signature
 
@@ -35,9 +35,9 @@ fun JindongScope.RepeatForever(content: @Composable JindongScope.() -> Unit)
 
 | Parameter | What it does |
 |---|---|
-| `content` | One round. It includes the `Delay` at its end. |
+| `content` | What to repeat, including a `Delay` at the end. |
 
-Lines before `RepeatForever` play once, as an intro.
+Lines before `RepeatForever` play only once, at the start.
 
 ## Where you can write it
 
@@ -52,4 +52,4 @@ Lines before `RepeatForever` play once, as an intro.
 
 ## When the app goes to the background
 
-The haptic can stop there, and it does not start again by itself. Change a key to start it again.
+The haptic can stop when the app goes to the background. It doesn't restart by itself when the app comes back, so change a key to play it again.
