@@ -22,8 +22,11 @@ import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_time
 import platform.posix.QOS_CLASS_UTILITY
 
-/** Long enough for patterns in quick succession to share a running engine, short enough to free it soon after. */
-internal const val ENGINE_IDLE_STOP_DELAY_MS: Long = 1_000L
+/**
+ * About as long as Core Haptics waits when it stops an idle engine by itself. A playback that has to start
+ * the engine is late, so taps a few seconds apart must find it running.
+ */
+internal const val ENGINE_IDLE_STOP_DELAY_MS: Long = 120_000L
 
 internal fun dispatchAfter(delayMs: Long, action: () -> Unit) {
   // Clamped because a pattern's length is unbounded and an overflow would run the action at once.
