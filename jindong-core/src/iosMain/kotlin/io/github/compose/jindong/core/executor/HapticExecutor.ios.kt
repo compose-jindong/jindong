@@ -87,8 +87,11 @@ internal class DefaultIosHapticExecutor(
 
   private fun play(currentEngine: IosHapticEngine, pattern: CHHapticPattern, durationMs: Long): NativePlayback? {
     val stop = currentEngine.play(pattern)
-    stopEngineWhenIdle(busyMs = if (stop == null) 0L else durationMs)
-    if (stop == null) return null
+    if (stop == null) {
+      discard(currentEngine)
+      return null
+    }
+    stopEngineWhenIdle(busyMs = durationMs)
     return NativePlayback(durationMs) {
       // A handle can outlive its engine, whose players need no stop.
       if (engine === currentEngine) {
@@ -96,6 +99,13 @@ internal class DefaultIosHapticExecutor(
         stopEngineWhenIdle()
       }
     }
+  }
+
+  // The system can stop an engine before its handler tells us. A failed playback must not keep such an engine,
+  // because every further attempt would fail on it and also put off its idle stop.
+  private fun discard(failedEngine: IosHapticEngine) {
+    if (engine === failedEngine) engine = null
+    failedEngine.dispose()
   }
 
   override fun release() = sessions.release {

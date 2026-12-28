@@ -51,7 +51,7 @@ class IosEngineIdleTest :
       fixture.engines.map { it.disposals } shouldBe listOf(1, 1)
     }
 
-    test("the engine keeps running for two minutes, so separate taps do not wait for it") {
+    test("the idle delay is two minutes") {
       ENGINE_IDLE_STOP_DELAY_MS shouldBe 120_000L
     }
 
@@ -118,13 +118,16 @@ class IosEngineIdleTest :
       fixture.executor.release()
     }
 
-    test("a playback that fails to start does not keep the engine running") {
+    test("a playback that fails to start drops its engine, so the next one starts on a new engine") {
       val fixture = IdleFixture()
       fixture.failPlay = true
       fixture.executor.executeAsync(pulse(durationMs = 20_000L)).isActive shouldBe false
-      fixture.timers.last().first shouldBe ENGINE_IDLE_STOP_DELAY_MS
-      fixture.fireTimers()
       fixture.engine.disposals shouldBe 1
+      fixture.failPlay = false
+      fixture.executor.executeAsync(pulse()).isActive shouldBe true
+      fixture.engines.map { it.plays } shouldBe listOf(0, 1)
+      fixture.fireTimers()
+      fixture.engines.map { it.disposals } shouldBe listOf(1, 1)
     }
 
     test("release after an idle stop does not stop the engine twice") {
