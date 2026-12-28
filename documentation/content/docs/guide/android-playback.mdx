@@ -42,6 +42,7 @@ Primitive selection requires support and a positive reported duration for every 
 API 30 falls back to waveform playback because primitive durations are unavailable there.
 For each hit, Jindong subtracts the previous primitive's native duration when calculating its pause.
 If native pulses would overlap, Jindong selects waveform playback without delaying the requested hit.
+It also does so if a pause is longer than 1,000 ms, because vibrator drivers refuse longer ones.
 Zero-intensity transients are omitted, rather than mapped to primitive scale zero.
 
 Sharpness uses a categorical approximation: `LOW_TICK` below 1/3, `CLICK` below 2/3, and `TICK` otherwise.
