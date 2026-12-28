@@ -328,4 +328,4 @@ private fun stopPlayers(players: List<IosHapticPlayer>, originalFailure: Throwab
   if (originalFailure == null) failure?.let { throw it }
 }
 
-actual fun createHapticExecutor(context: Any?, usage: HapticUsage): HapticExecutor = DefaultIosHapticExecutor()
+actual fun createHapticExecutor(context: Any?, androidUsage: AndroidHapticUsage): HapticExecutor = DefaultIosHapticExecutor()

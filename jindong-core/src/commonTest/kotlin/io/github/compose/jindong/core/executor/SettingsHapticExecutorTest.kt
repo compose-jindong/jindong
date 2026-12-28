@@ -267,10 +267,10 @@ class SettingsHapticExecutorTest :
 
     test("a usage change reaches the wrapped executor") {
       val delegate = object : UsageAwareExecutor, HapticExecutor by MotorHapticExecutor() {
-        override var usage = HapticUsage.Touch
+        override var usage = AndroidHapticUsage.Touch
       }
-      SettingsHapticExecutor(delegate).setUsage(HapticUsage.Alarm)
-      delegate.usage shouldBe HapticUsage.Alarm
+      SettingsHapticExecutor(delegate).setUsage(AndroidHapticUsage.Alarm)
+      delegate.usage shouldBe AndroidHapticUsage.Alarm
     }
 
     test("the scale must be a number in 0..1") {

@@ -16,7 +16,7 @@ description: 컴포지션 트리에서 햅틱 피드백을 쓸 수 있게 하는
 ```kotlin
 @Composable
 fun JindongProvider(
-    usage: HapticUsage = HapticUsage.Touch,
+    androidUsage: AndroidHapticUsage = AndroidHapticUsage.Touch,
     enabled: Boolean = true,
     intensityScale: Float = 1f,
     content: @Composable () -> Unit
@@ -27,7 +27,7 @@ fun JindongProvider(
 
 | 파라미터 | 타입 | 설명 |
 |-----------|------|-------------|
-| `usage` | `HapticUsage` | Android에서 햅틱의 용도. iOS에는 영향이 없습니다. [햅틱 용도](#햅틱-용도-android)를 참고하세요. |
+| `androidUsage` | `AndroidHapticUsage` | Android에서 햅틱의 용도. iOS에는 영향이 없습니다. [햅틱 용도](#햅틱-용도-android)를 참고하세요. |
 | `enabled` | `Boolean` | 패턴을 진동으로 재생할지 여부. 기본값: `true` |
 | `intensityScale` | `Float` | 모든 패턴의 세기에 곱하는 `0..1` 배율. `0`이면 진동하지 않음. 기본값: `1f` |
 | `content` | `@Composable () -> Unit` | executor를 제공받을 컴포저블 콘텐츠 |
@@ -47,12 +47,12 @@ Provider가 플랫폼 컨텍스트를 자동으로 가져옵니다.
 
 ### 햅틱 용도 (Android)
 
-`usage`로 햅틱의 용도를 Android에 알려 줍니다.
+`androidUsage`로 햅틱의 용도를 Android에 알려 줍니다.
 
 ```kotlin
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 
-JindongProvider(usage = HapticUsage.Touch) {
+JindongProvider(androidUsage = AndroidHapticUsage.Touch) {
     MainScreen()
 }
 ```
@@ -65,15 +65,25 @@ JindongProvider(usage = HapticUsage.Touch) {
 | `Notification` | 알림 | 됨 |
 | `Ringtone` | 전화 수신 | 됨 |
 
-기본값은 `HapticUsage.Touch`입니다. 1.x에서 달라진 점은 [2.0으로 마이그레이션](/docs/guide/migration-2#android의-터치-피드백-설정)을 참고하세요.
+기본값은 `AndroidHapticUsage.Touch`입니다. 1.x에서 달라진 점은 [2.0으로 마이그레이션](/docs/guide/migration-2#android의-터치-피드백-설정)을 참고하세요.
 
 - 백그라운드 재생 여부는 Android 10 이상을 기준으로 합니다.
 - Android 12 이하에는 미디어용 진동 분류가 없어서, 짧은 `Media` 햅틱을 터치 피드백으로 처리할 수 있습니다.
 - 규칙은 Android 버전과 제조사에 따라 다를 수 있습니다.
-- `usage`를 바꾸면 executor가 교체되어 재생 중인 햅틱이 멈춥니다. 패턴을 다시 재생하지는 않습니다.
-- iOS에는 대응하는 기능이 없어 `usage`가 영향을 주지 않습니다.
+- `androidUsage`를 바꾸면 executor가 교체되어 재생 중인 햅틱이 멈춥니다. 패턴을 다시 재생하지는 않습니다.
 
-Compose 밖에서는 [`HapticManager.setUsage`](/docs/api/jindong-core/core-api#햅틱-용도-android)를 호출하세요.
+#### iOS
+
+`androidUsage`는 iOS에서 효과가 없습니다. Core Haptics에는 [햅틱의 용도를 정하는 속성이 없고](https://developer.apple.com/documentation/corehaptics/chhapticengine), [백그라운드에 있는 앱을 iOS가 일시 중단하면 엔진도 멈춥니다](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended).
+이런 상황에는 시스템 프레임워크를 사용하세요.
+
+- 알람: iOS 26 이상에서 [AlarmKit](https://developer.apple.com/documentation/alarmkit)
+- 알림: [User Notifications](https://developer.apple.com/documentation/usernotifications)
+- VoIP 앱의 전화 수신: [CallKit](https://developer.apple.com/documentation/callkit)
+
+#### Compose 밖에서 쓰기
+
+[`HapticManager.setAndroidUsage`](/docs/api/jindong-core/core-api#햅틱-용도-android)를 호출하세요.
 
 ## 사용법
 
@@ -165,11 +175,11 @@ Provider가 `HapticExecutor`의 생명주기를 관리합니다.
 // 핵심만 간추린 코드이며 설정 처리는 뺐음
 @Composable
 fun JindongProvider(
-    usage: HapticUsage = HapticUsage.Touch,
+    androidUsage: AndroidHapticUsage = AndroidHapticUsage.Touch,
     content: @Composable () -> Unit
 ) {
     val context = platformContext()
-    val executor = remember(context, usage) { createHapticExecutor(context, usage) }
+    val executor = remember(context, androidUsage) { createHapticExecutor(context, androidUsage) }
 
     DisposableEffect(executor) {
         onDispose {
@@ -183,7 +193,7 @@ fun JindongProvider(
 }
 ```
 
-- **생성**: Provider가 컴포지션에 진입하거나 플랫폼 컨텍스트 또는 `usage`가 바뀌면 executor를 만듭니다.
+- **생성**: Provider가 컴포지션에 진입하거나 플랫폼 컨텍스트 또는 `androidUsage`가 바뀌면 executor를 만듭니다.
 - **해제**: Provider가 컴포지션에서 벗어나거나 executor가 교체되면 `executor.release()`를 호출합니다.
 
 ## 요구 사항
