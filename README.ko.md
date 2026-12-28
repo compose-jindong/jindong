@@ -17,7 +17,7 @@ Jindong은 Kotlin Multiplatform 선언형 햅틱 라이브러리입니다. 진�
 
 [사이트에서 직접 고치며 느껴 보기](https://compose-jindong.github.io/jindong/ko) · [문서](https://compose-jindong.github.io/jindong/ko/docs) · [English](README.md)
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a&filter=%21%2A-%2A)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-63289a)](LICENSE)
 
 ## 설치
