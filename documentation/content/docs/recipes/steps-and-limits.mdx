@@ -1,0 +1,81 @@
+---
+title: Steps and limits
+description: Let people feel each step of a slider, and the point where it ends
+---
+
+In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once. To keep the haptic silent until the first change, write `Jindong(step, playOnInitialComposition = false)`.
+
+## Each step of a slider
+
+One light tick for each step works like the notches of a dial. The strength can follow the value.
+
+```kotlin feel
+Jindong(step) {
+    RepeatWithIndex(5) { index ->
+        Haptic(20.ms, HapticIntensity.Custom(0.2f + index * 0.2f))
+        Delay(60.ms)
+    }
+}
+```
+
+The picture shows five steps in a row. In the app, each step plays its own tick:
+
+```kotlin
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+import kotlin.math.roundToInt
+
+@Composable
+fun StepSlider() {
+    var value by remember { mutableStateOf(0f) }
+    val step = (value * 10).roundToInt()
+
+    Jindong(step, playOnInitialComposition = false) {
+        if (step == 0 || step == 10) {
+            Haptic(50.ms, HapticIntensity.HIGH)
+        } else {
+            Haptic(20.ms, HapticIntensity.Custom(0.2f + step * 0.05f))
+        }
+    }
+
+    Slider(value = value, onValueChange = { value = it })
+}
+```
+
+The key is `step`, not `value`. The slider reports many small changes while the finger moves. `step` changes only ten times from end to end.
+
+If the finger moves fast, a new tick stops the one before it. The ticks do not pile up.
+
+## At the limit
+
+One heavier haptic tells people that they reached the end. Use it at both ends of a slider, or when a list cannot scroll on.
+
+```kotlin feel
+Jindong(atEnd) {
+    Haptic(50.ms, HapticIntensity.HIGH)
+}
+```
+
+## A rating that fills up
+
+Three stars, three ticks, and each one is stronger. `RepeatWithIndex` counts from 0.
+
+```kotlin feel
+Jindong(stars) {
+    RepeatWithIndex(3) { index ->
+        Haptic(30.ms, HapticIntensity.Custom(0.4f + index * 0.2f))
+        Delay(50.ms)
+    }
+}
+```
+
+In your app, pass the number of stars as the count: `RepeatWithIndex(stars)`.
+
+## Next
+
+- [When a pattern plays](/docs/guide/reactive-contract) explains keys.
+- [RepeatWithIndex](/docs/api/jindong-compose/composable-dsl/repeat-with-index) lists its parameters.

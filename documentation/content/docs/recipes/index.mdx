@@ -1,0 +1,28 @@
+---
+title: Recipes
+sidebarTitle: All recipes
+description: Patterns to copy, press, and change
+---
+
+Press **Feel it** under an example, or change its numbers. When it feels right, copy the code into your app.
+
+In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once. To keep the haptic silent until the first change, write `Jindong(taps, playOnInitialComposition = false)`. Without the option, a pattern also plays when the screen opens.
+
+| When | Recipe |
+|---|---|
+| Someone presses a button, a switch, or a tab | [Taps and toggles](/docs/recipes/taps-and-toggles) |
+| A payment, a form, or an upload ends | [Success and error](/docs/recipes/success-and-error) |
+| Someone moves a slider or reaches the end of a list | [Steps and limits](/docs/recipes/steps-and-limits) |
+| Something has a beat: a heart, a timer, a call | [Rhythms](/docs/recipes/rhythms) |
+
+## When you design a pattern
+
+**Keep it short.** Most answers to a touch need 20 to 100 ms. A longer haptic starts to feel like an alarm.
+
+**Give each meaning its own rhythm.** Some motors cannot change their strength. Two patterns that differ only in strength feel the same there.
+
+**Try it on real phones.** This page draws what Jindong sends to the phone. It cannot show how a motor feels, and two phones never feel exactly alike.
+
+## Feel them on your phone
+
+The [sample app](https://github.com/compose-jindong/jindong/tree/main/sample) in the repository has a screen for each part of Jindong. Open the project in Android Studio or Xcode, and run it on a phone.

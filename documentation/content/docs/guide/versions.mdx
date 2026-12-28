@@ -1,0 +1,23 @@
+---
+title: Versions
+description: What the current release has, and what is not released yet
+---
+
+The [install code](/docs/guide/getting-started) always has the latest stable version. The changelog of each release is on [GitHub](https://github.com/compose-jindong/jindong/releases).
+
+## Needs a version later than 1.2.0
+
+These are in the source code, but 1.2.0 does not have them:
+
+- [`JindongProvider(usage = …)`](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) tells Android what the haptics are for.
+- [`HapticManager.setUsage(…)`](/docs/api/jindong-core/core-api#haptic-usage-android) does the same without Compose.
+
+## What changes in 2.0
+
+2.0 is unreleased. You cannot get it from Maven Central yet.
+
+- `Jindong` stays silent when it enters the screen. If you write [`playOnInitialComposition`](/docs/guide/reactive-contract) now, your code keeps its meaning.
+- Android haptics count as `Touch` when you do not set a usage.
+- `IosHapticParameters` keeps only `sharpness`. The other values already have no effect.
+
+The [`2.x` branch](https://github.com/compose-jindong/jindong/tree/2.x) shows the work so far. It can still change.

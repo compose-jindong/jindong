@@ -1,130 +1,96 @@
 ---
-title: 반응형 계약
-description: Jindong이 언제 재생하고 어떤 값을 읽는지 정하는 규칙
+title: 언제 울리는지
+description: 무엇이 패턴을 울리고, 어떤 값을 읽고, 언제 멈추는지 알아봅니다
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
+`Jindong`은 `LaunchedEffect`처럼 동작합니다. 화면에 들어올 때 울리고, 키가 바뀔 때마다 울립니다. 나머지는 아래 규칙을 따릅니다.
 
-# 반응형 계약
+## 키가 바뀌면 울립니다
 
-`Jindong`은 `LaunchedEffect`처럼 기본적으로 진입할 때 재생합니다. 키가 하나라도 바뀌면 content를 컴파일해 재생하고, 이전 재생은 취소합니다. 어떤 값을 읽고 언제 재생하는지는 세 가지 규칙으로 정해집니다.
-
-## 규칙 1: content의 값은 컴파일 시점에 고정됩니다
-
-키가 바뀌면 `Jindong`은 content 블록을 패턴으로 한 번 컴파일하고 재생합니다. 컴파일은 한 번에 패턴을 만들고 바로 해제되는 컴포지션에서 실행되므로 리컴포지션이 일어나지 않습니다. 블록이 읽는 상태 값은 그 컴파일 시점에 한 번만 읽으며, 그 뒤에 저절로 갱신되지 않습니다.
+바뀔 때 울려야 하는 값을 키에 넣습니다.
 
 ```kotlin
-var level by remember { mutableStateOf(1) }
-
-// `level`은 키가 마지막으로 바뀌었을 때 한 번 읽습니다.
-Jindong(trigger) {
-    RepeatWithIndex(level) { index ->
-        Haptic(50.ms)
-    }
+Jindong(taps, playOnInitialComposition = false) {
+    Haptic(50.ms)
 }
 ```
 
-`level`은 바뀌었지만 `trigger`가 바뀌지 않았다면, 재생되는 패턴은 `trigger`가 마지막으로 바뀌었을 때의 `level`을 유지합니다.
-
-## 규칙 2: 키가 재생을 시작합니다
-
-재생은 키가 바뀔 때 시작됩니다. 값이 바뀔 때 재생해야 한다면 그 값을 키에 넣으세요. 패턴의 모양만 정하는 값은 블록 안에서 파라미터로 사용합니다.
-
-키는 비교할 값이지 Boolean 조건이 아닙니다. `false → true`와 `true → false` 모두 재생을 시작합니다. 조건이 true로 바뀔 때만 햅틱을 울리려면, 진입 시 재생을 끄고 content 안에서 조건을 확인하세요.
+Jindong은 키가 참인지가 아니라 바뀌었는지만 봅니다. Boolean 키는 켜질 때도 꺼질 때도 울리므로 조건은 블록 안에서 확인합니다.
 
 ```kotlin
-Jindong(success, playOnInitialComposition = false) {
-    if (success) Haptic(100.ms)
+Jindong(saved, playOnInitialComposition = false) {
+    if (saved) Haptic(100.ms)
 }
 ```
 
-이 코드는 진입할 때 `success`가 이미 true여도 재생하지 않습니다. 옵션을 생략하면 초깃값이 true일 때 진입하면서 재생합니다.
+## 나머지 값은 그때 한 번만 읽습니다
 
-이 차이는 연속으로 바뀌는 입력에서 가장 중요합니다. 슬라이더 값을 키로 넘기면 드래그하는 단계마다 진동이 울립니다.
+키가 바뀌면 Jindong은 블록을 한 번 읽어 패턴을 만듭니다. 블록에서 쓰지만 키에 없는 값은 바뀌어도 진동을 울리지 않습니다. 패턴에는 읽은 순간의 값이 그대로 남습니다.
+
+| 이런 값은 | 여기에 적습니다 |
+|---|---|
+| 바뀔 때 울려야 하는 값 | 키 |
+| 다음에 울릴 모양만 정하는 값 | 블록 안 |
+| 둘 다인 값 | 키와 블록 안 모두 |
+
+슬라이더를 쓸 때 특히 중요합니다. 슬라이더 값을 그대로 키에 넣으면 조금만 움직여도 울립니다.
 
 ```kotlin
-// 드래그하는 동안 값이 바뀔 때마다 울립니다.
-Jindong(sliderValue) {
-    Haptic((sliderValue * 100).toInt().ms)
+// 손가락이 움직이는 동안 작은 변화마다 울립니다.
+Jindong(slider) {
+    Haptic(20.ms)
 }
 ```
 
-같은 값을 파라미터로 쓰면 단계마다 울리지 않고 다음 재생의 모양만 정합니다.
+더 드물게 바뀌는 값을 쓰세요. 아래는 열 단계로 나누어 단계마다 한 번 울립니다.
 
 ```kotlin
-// `commit`이 바뀔 때 sliderValue를 읽으며, 드래그 중에는 울리지 않습니다.
-Jindong(commit) {
-    Haptic((sliderValue * 100).toInt().ms)
+val step = (slider * 10).toInt()
+
+Jindong(step, playOnInitialComposition = false) {
+    Haptic(20.ms, HapticIntensity.Custom(0.2f + step * 0.08f))
 }
 ```
 
-값이 패턴의 모양도 정하고, 바뀔 때 다시 재생하게도 하려면 키로 넘기고 블록 안에서도 읽으세요.
+슬라이더 전체 코드는 [단계와 한계](/docs/recipes/steps-and-limits)에 있습니다.
+
+## 화면에 들어올 때도 울립니다
+
+`Jindong`은 컴포지션에 들어올 때도 한 번 울립니다. 화면이 열릴 때 인사처럼 울리고 싶다면 그대로 두세요.
 
 ```kotlin
-Jindong(level) {
-    RepeatWithIndex(level) { index ->
-        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.1f))
-    }
+Jindong(Unit) {
+    Haptic(100.ms)
 }
 ```
 
-<Callout type="info">
-미리 만든 패턴도 같은 규칙을 따릅니다. `Clip`은 컴파일 시점에 패턴을 고정하므로, 패턴이 바뀔 때 다시 재생하려면 `Jindong(pattern) { Clip(pattern) }`처럼 패턴을 키로 넘기세요. 자세한 내용은 [Clip](/docs/api/jindong-compose/composable-dsl/clip)을 참고하세요.
+사용자의 행동에 답하는 진동이라면 `playOnInitialComposition = false`를 적으세요. 처음 값은 비교할 기준으로만 쓰입니다.
+
+- 화면을 떠났다가 돌아오면 같은 규칙을 다시 적용합니다. 그사이 바뀐 값은 나중에 울리지 않습니다.
+- `false`를 적은 `Jindong(Unit)`은 `Unit`이 바뀔 일이 없으므로 한 번도 울리지 않습니다.
+- 이 옵션의 값만 바꾸는 것으로는 진동이 울리지 않습니다.
+
+<Callout>
+아직 나오지 않은 2.0부터는 들어올 때 울리지 않는 쪽이 기본값이 됩니다. 지금 옵션을 적어 두면 그때도 뜻이 바뀌지 않습니다.
 </Callout>
 
-## 규칙 3: 취소 후 재시작은 최선을 다하지만 보장하지는 않습니다
+## 멈출 때
 
-키가 바뀌면 진행 중인 재생을 취소한 뒤 새 재생을 시작합니다. 매니저가 상태 잠금으로 순서를 지키므로, 키가 빠르게 연달아 바뀌어도 차례대로 취소되고 마지막 재생이 남습니다.
+새로 울리면 앞의 진동이 멈춥니다. 화면을 떠나도 멈춥니다.
 
-하지만 취소가 정확한 시점에 끝난다고 보장할 수는 없습니다. Android의 `Vibrator.cancel()`과 iOS의 `CHHapticPatternPlayer.stop`은 하드웨어가 실제로 멈춘 시점을 알려주지 않습니다. 그래서 이전 재생과 새 재생이 몇 밀리초 동안 물리적으로 겹칠 수 있습니다. 키를 빠르게 바꾸는 패턴에서는 두 재생이 깔끔하게 끊긴다고 가정하지 마세요.
+모터가 정확히 언제 멈췄는지는 휴대폰이 알려 주지 않습니다. 그래서 앞 패턴의 끝과 새 패턴의 시작이 몇 밀리초쯤 겹칠 수 있습니다. 끝나는 시점도 패턴의 길이로 어림하므로 실제와 조금 다를 수 있습니다.
 
-## 재생 소유권
+## 패턴을 값으로 쓸 때
 
-기본 executor는 각자 현재 재생 세션을 소유합니다. 코루틴이 취소되거나, 키가 바뀌거나,
-컴포지션에서 벗어나면 그 세션의 네이티브 효과를 취소합니다. 새 재생을 시작하면 이전 세션을
-먼저 취소합니다. 나중에 이전 핸들을 취소해도 새 재생은 취소되지 않습니다.
-
-`JindongProvider`는 플랫폼 컨텍스트가 바뀌면 이전 executor를 해제하고, Provider가 컴포지션에서
-벗어나면 현재 executor를 해제합니다. 해제된 executor는 새 재생을 거부합니다.
-`HapticManager.release()`를 호출한 뒤에는 다시 초기화할 수 있습니다.
-
-모든 이벤트의 세기가 0인 패턴은 네이티브 효과를 시작하지 않고 마지막 이벤트가 끝날 때까지
-기다립니다. `Delay`만 있는 패턴처럼 이벤트가 없는 패턴은 바로 끝납니다. 완료 시점은 추정값이며, 하드웨어가 실제로 멈춘 시점을 측정한 것이 아닙니다.
-
-## 키 고르기
-
-| 값의 역할 | 넣는 곳 | 효과 |
-|-------|---------------|--------|
-| 바뀔 때 재생해야 함 | 키 | 바뀔 때마다 재생 |
-| 패턴의 모양을 정하고 다음 재생 때 읽음 | 블록 안의 파라미터 | 키가 바뀔 때까지 고정 |
-| 모양도 정하고 재생도 해야 함 | 키로 넘기고 블록에서도 읽음 | 바뀔 때마다 새 값으로 재생 |
-
-## 첫 재생
-
-기본적으로 `Jindong`은 진입할 때 한 번 재생합니다. `Jindong(Unit)`과 키 없이 호출한 경우를 포함해 기존 동작을 그대로 유지합니다.
-
-### 진입 시 재생 막기
-
-사용자 입력에 반응하는 피드백이라면 `playOnInitialComposition = false`를 지정하세요. 처음 키 값은 재생 없이 기준값으로만 쓰입니다.
+`Clip`은 미리 만든 패턴을 넣습니다. 규칙은 같습니다. 새 패턴으로 바뀔 때 울려야 한다면 패턴을 키에 넣습니다.
 
 ```kotlin
-Jindong(clickCount, playOnInitialComposition = false) {
-    Clip(pattern)
-}
+Jindong(pattern) { Clip(pattern) }
 ```
 
-이렇게 하면 `clickCount`가 0으로 시작할 때 진동하지 않고, 숫자가 바뀔 때 재생합니다. 이후 키가 바뀌면 현재 content를 컴파일해 한 번 재생합니다. 키가 아닌 값은 키가 바뀔 때까지 고정됩니다. 옵션만 바꾸면 컴파일도 재생도 다시 하지 않습니다.
+이런 패턴은 최상위 값이나 `remember`에 두세요. `buildHapticPattern`을 따로 부르면 내용이 같아도 서로 다른 패턴이 됩니다. 리컴포지션마다 새로 만들면 그때마다 울립니다.
 
-`Jindong`이 컴포지션에서 벗어났다가 다시 진입하면 첫 재생 정책이 다시 적용됩니다. 벗어난 동안 바뀐 값은 다시 재생하지 않습니다. 이 옵션은 임시 컴포지션 상태를 사용하므로 다음 진입까지 유지되지 않습니다.
+## 다음으로
 
-옵션이 false일 때 키가 상수이거나 없으면 재생이 시작되지 않습니다. 조건에 따라 진입하는 경우에도 선택한 정책을 따릅니다. 생략하거나 true이면 진입할 때마다 재생하고, false이면 이후 키가 바뀔 때까지 기다립니다.
-
-### 앞으로 바뀔 2.x 기본값
-
-기본값을 false로 바꾸는 작업은 호환되지 않는 변경이므로 2.x로 미뤘습니다. 이번에 추가한 옵션은 기존 함수 심볼과 진입 시 동작을 모두 유지합니다. 지금 진입 시 재생을 원하지 않는다면 false를 명시하세요.
-
-## 함께 보기
-
-- [Jindong API](/docs/api/jindong-compose/jindong)
-- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
-- [빠른 시작](/docs/guide/quick-start)
+- 매개변수는 [Jindong](/docs/api/jindong-compose/jindong)에 모두 있습니다.
+- Boolean보다 횟수가 키로 좋은 까닭은 [성공과 오류](/docs/recipes/success-and-error)에서 볼 수 있습니다.

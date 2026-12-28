@@ -1,283 +1,102 @@
 ---
-title: Quick Start
-description: Build your first haptic pattern with Jindong in minutes
+title: Your first vibration
+description: Play a haptic when someone presses a button, then make it your own
 ---
 
-# Quick Start
+You need Jindong [in your project](/docs/guide/getting-started) and a real phone.
 
-Let's build your first haptic feedback pattern with Jindong.
-
-<Callout type="info">
-This guide covers the **Compose API** (`jindong-compose` module). For non-Compose usage, see [Core API Guide](/docs/api/jindong-core/core-api).
-</Callout>
-
-## Minimal Example
+## Play it when a value changes
 
 ```kotlin
-import io.github.compose.jindong.*
-import io.github.compose.jindong.dsl.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
 
 @Composable
 fun App() {
-    var count by remember { mutableStateOf(0) }
+    var taps by remember { mutableStateOf(0) }
 
     JindongProvider {
-        // Haptic triggers when count changes
-        Jindong(count, playOnInitialComposition = false) {
+        Jindong(taps, playOnInitialComposition = false) {
             Haptic(100.ms)
         }
 
-        Button(onClick = { count++ }) {
-            Text("Tap me!")
+        Button(onClick = { taps++ }) {
+            Text("Press me")
         }
     }
 }
 ```
 
-That's it! Every time you tap the button, a 100ms haptic pulse fires.
+Press the button. `taps` changes, so the haptic plays.
 
-The explicit false option suppresses entry playback. Without it, `Jindong` plays on entry as well as on key changes, preserving existing behavior.
+- `JindongProvider` goes around your app once. It owns the connection to the motor.
+- `Jindong` watches `taps`, as `LaunchedEffect` does. The block says what to play.
+- `playOnInitialComposition = false` keeps the screen silent when it opens. Without it, Jindong also plays on entry.
 
-## Understanding the Basics
+## Write a rhythm
 
-### JindongProvider
+Lines play from top to bottom. `Delay` is a pause.
 
-Provides the haptic execution context:
-
-```kotlin
-JindongProvider {
-    // Haptics work inside this scope
+```kotlin feel
+Jindong(taps) {
+    Haptic(50.ms)
+    Delay(100.ms)
+    Haptic(50.ms)
 }
 ```
 
-### Jindong
+## Make it soft or strong
 
-The main composable for defining haptic patterns:
+There are four strengths. Without one, a haptic is `MEDIUM`.
 
-```kotlin
-Jindong(key1, key2, ...) {
-    // Haptic pattern defined here
+```kotlin feel
+Jindong(taps) {
+    Haptic(60.ms, HapticIntensity.LIGHT)
+    Delay(60.ms)
+    Haptic(60.ms, HapticIntensity.MEDIUM)
+    Delay(60.ms)
+    Haptic(60.ms, HapticIntensity.STRONG)
+    Delay(60.ms)
+    Haptic(60.ms, HapticIntensity.HIGH)
 }
 ```
 
-- Key changes cancel and restart playback, as with `LaunchedEffect`
-- Plays on entry by default; use `playOnInitialComposition = false` to wait for input
-- Executes when any key changes
-- Content block defines the pattern
+Some Android motors cannot change their strength. There, all four feel the same, so give your patterns different rhythms too.
 
-### Haptic
+## Repeat, and change as it repeats
 
-Creates a vibration:
+`Repeat` plays the same thing again. `RepeatWithIndex` also gives you the number of the round, so each round can differ.
 
-```kotlin
-Haptic(duration)
-Haptic(duration, intensity)
-```
-
-## Building Patterns
-
-### Sequential Events
-
-Events execute one after another:
-
-```kotlin
-Jindong(trigger) {
-    Haptic(100.ms)  // Starts at 0ms
-    Haptic(50.ms)   // Starts at 100ms
-    Haptic(30.ms)   // Starts at 150ms
-}
-```
-
-### Adding Delays
-
-Use `Delay` for pauses between events:
-
-```kotlin
-Jindong(trigger) {
-    Haptic(50.ms)   // 0-50ms
-    Delay(100.ms)   // 50-150ms (silence)
-    Haptic(50.ms)   // 150-200ms
-}
-```
-
-### Adjusting Intensity
-
-Control vibration strength:
-
-```kotlin
-Jindong(trigger) {
-    Haptic(100.ms, HapticIntensity.LIGHT)   // 25% intensity
-    Haptic(100.ms, HapticIntensity.MEDIUM)  // 50% intensity
-    Haptic(100.ms, HapticIntensity.STRONG)  // 75% intensity
-    Haptic(100.ms, HapticIntensity.HIGH)    // 100% intensity
-}
-```
-
-### Repetition
-
-Repeat patterns with `Repeat`:
-
-```kotlin
-Jindong(trigger) {
-    Repeat(3) {
-        Haptic(50.ms)
+```kotlin feel
+Jindong(taps) {
+    RepeatWithIndex(5) { index ->
+        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.2f))
         Delay(30.ms)
     }
-    // Equivalent to:
-    // Haptic → Delay → Haptic → Delay → Haptic → Delay
 }
 ```
 
-## Practical Examples
+## Play only when something is true
 
-### Screen Entry Feedback
-
-Use a constant key to trigger haptic when entering a screen:
+A key is a value to compare, not a condition. `Jindong(saved)` plays when `saved` becomes `true` and also when it becomes `false` again. Put the condition inside:
 
 ```kotlin
-@Composable
-fun WelcomeScreen() {
-    // Executes once when screen appears
-    Jindong(Unit) {
-        Haptic(100.ms, HapticIntensity.MEDIUM)
-    }
-
-    Text("Welcome!")
-}
-```
-
-### Button Tap Feedback
-
-```kotlin
-@Composable
-fun TapButton() {
-    var taps by remember { mutableStateOf(0) }
-
-    Jindong(taps, playOnInitialComposition = false) {
-        Haptic(50.ms, HapticIntensity.LIGHT)
-    }
-
-    Button(onClick = { taps++ }) {
-        Text("Tap")
+Jindong(saved, playOnInitialComposition = false) {
+    if (saved) {
+        Haptic(50.ms)
+        Delay(50.ms)
+        Haptic(100.ms, HapticIntensity.STRONG)
     }
 }
 ```
 
-### Success Notification
+## Next
 
-```kotlin
-@Composable
-fun SuccessHaptic(success: Boolean) {
-    Jindong(success) {
-        if (success) {
-            // Double pulse for success
-            Haptic(50.ms, HapticIntensity.MEDIUM)
-            Delay(50.ms)
-            Haptic(100.ms, HapticIntensity.STRONG)
-        }
-    }
-}
-```
-
-### Error Alert
-
-```kotlin
-@Composable
-fun ErrorHaptic(error: Boolean) {
-    Jindong(error) {
-        if (error) {
-            // Triple strong pulse for error
-            Repeat(3) {
-                Haptic(80.ms, HapticIntensity.HIGH)
-                Delay(50.ms)
-            }
-        }
-    }
-}
-```
-
-### Fade Out Effect
-
-```kotlin
-@Composable
-fun FadeOutHaptic(trigger: Int) {
-    Jindong(trigger) {
-        RepeatWithIndex(5) { index ->
-            val intensity = HapticIntensity.Custom(1.0f - (index * 0.2f))
-            Haptic(50.ms, intensity)
-            Delay(30.ms)
-        }
-    }
-}
-```
-
-### Heartbeat Pattern
-
-```kotlin
-@Composable
-fun HeartbeatHaptic(trigger: Int) {
-    Jindong(trigger) {
-        // Lub
-        Haptic(60.ms, HapticIntensity.STRONG)
-        Delay(80.ms)
-        // Dub
-        Haptic(40.ms, HapticIntensity.MEDIUM)
-        Delay(400.ms)
-        // Repeat
-        Haptic(60.ms, HapticIntensity.STRONG)
-        Delay(80.ms)
-        Haptic(40.ms, HapticIntensity.MEDIUM)
-    }
-}
-```
-
-## Common Patterns
-
-| Pattern | Key | Code |
-|---------|-----|------|
-| On screen enter | `Jindong(Unit)` | `Haptic(100.ms)` |
-| Single tap | `Jindong(count, playOnInitialComposition = false)` | `Haptic(50.ms)` |
-| Double tap | `Jindong(count, playOnInitialComposition = false)` | `Repeat(2) { Haptic(40.ms); Delay(40.ms) }` |
-| Long press | `Jindong(count, playOnInitialComposition = false)` | `Haptic(200.ms, HapticIntensity.MEDIUM)` |
-| Success | `Jindong(success)` | `if (success) { Haptic(50.ms); Delay(50.ms); Haptic(100.ms) }` |
-| Error | `Jindong(error)` | `if (error) { Repeat(3) { Haptic(80.ms); Delay(50.ms) } }` |
-
-## Tips
-
-### Key Management
-
-Choose keys carefully:
-```kotlin
-// Good: Specific trigger
-Jindong(buttonClickCount) { ... }
-
-// Avoid: Changes too often
-Jindong(System.currentTimeMillis()) { ... }
-```
-
-### Reactive Patterns
-
-When a key changes, the content block is recompiled with the current state, so a
-value the block captures must also be one of the keys for the pattern to reflect it:
-
-```kotlin
-var level by remember { mutableStateOf(1) }
-
-// `level` is captured AND a key, so the pattern grows as `level` changes
-Jindong(level) {
-    RepeatWithIndex(level) { index ->
-        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.1f))
-    }
-}
-```
-
-If a captured value is not in the keys, the pattern keeps the value from the last
-key change instead of updating. [The Reactive Contract](/docs/guide/reactive-contract)
-covers when values are read and when playback fires.
-
-## Next Steps
-
-- [Jindong API](/docs/api/jindong-compose/jindong) - Deep dive into the main API
-- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic) - All DSL primitives
-- [HapticIntensity](/docs/api/jindong-core/haptic-intensity) - Intensity options
+- Copy a [recipe](/docs/recipes) for a tap, a result, a slider, or a rhythm.
+- Read [when a pattern plays](/docs/guide/reactive-contract). It explains most cases of a haptic that plays when you do not expect it.
