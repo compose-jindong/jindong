@@ -36,5 +36,10 @@ fun compile(source: String): Compiled = try {
     problem = null,
   )
 } catch (error: CodeError) {
-  Compiled(emptyArray(), emptyArray(), Problem(error.kind, error.at, error.detail))
+  failed(error.kind, error.at, error.detail)
+} catch (error: Throwable) {
+  // The code can come from a link, so nothing that it causes may reach the page as an exception.
+  failed("library", 0, error.message.orEmpty())
 }
+
+private fun failed(kind: String, at: Int, detail: String) = Compiled(emptyArray(), emptyArray(), Problem(kind, at, detail))
