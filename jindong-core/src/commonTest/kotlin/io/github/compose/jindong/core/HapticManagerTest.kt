@@ -293,6 +293,7 @@ class HapticManagerTest :
     }
 
     test("manager preserves native failure when cleanup fails and clears the handle") {
+      playUntilCancelled()
       runTest {
         val failure = IllegalStateException("native playback failed")
         val handle = CleanupFailingHandle(isActive = false, failure = failure)
@@ -305,6 +306,7 @@ class HapticManagerTest :
     }
 
     test("manager preserves coroutine cancellation when cleanup fails and clears the handle") {
+      playUntilCancelled()
       runTest {
         val handle = CleanupFailingHandle()
         HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
@@ -327,6 +329,7 @@ class HapticManagerTest :
     }
 
     test("manager reports cleanup failure after normal completion and clears the handle") {
+      playUntilCancelled()
       runTest {
         val handle = CleanupFailingHandle(isActive = false)
         HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
@@ -370,6 +373,7 @@ class HapticManagerTest :
     }
 
     test("the intensity scale applies from the next playback") {
+      playUntilCancelled()
       val pattern = buildHapticPattern { haptic(100.ms, HapticIntensity.HIGH) }
       val handle = HapticManager.executeAsync(pattern)
       HapticManager.intensityScale = 0.5f
@@ -400,6 +404,7 @@ class HapticManagerTest :
     }
 
     test("manager cancel clears the handle even when native cancellation fails") {
+      playUntilCancelled()
       val handle = CleanupFailingHandle()
       HapticManager.initializeExecutor(executorWithFirstHandle(fakeExecutor, handle))
       HapticManager.executeAsync(HapticPattern.Empty)
