@@ -5,7 +5,7 @@ description: Initial playback, logical timelines, common transient and continuou
 
 # Migrating to 2.0
 
-This checkout uses `2.0.0-SNAPSHOT`. No release publication is part of this change.
+`2.0.0-alpha01` is a preview. The API can still change before 2.0.0, so use the latest 1.x version in production.
 2.0 requires Android API 26 (it was API 24) and compiles against API 36. It builds with Kotlin 2.4.21.
 Kotlin Multiplatform projects with iOS targets need Kotlin 2.4.0 or later, and Android-only projects need Kotlin 2.3.0 or later.
 iOS apps need a deployment target of iOS 15 or later (it was iOS 13), the Kotlin/Native 2.4 minimum.
@@ -218,5 +218,5 @@ val softerTexture = event.copy(eventType = event.eventType, sharpness = 0.2f)
 
 The original constructor still permits zero-length continuous no-ops. Existing `haptic` calls continue to require positive duration.
 The explicit continuous constructor rejects zero duration. Data-class reflection metadata is no longer present.
-Hash codes and string output now include the rich properties. Recompile consumers when migrating to the 2.0 development line.
+Hash codes and string output now include the rich properties. Recompile consumers when migrating to 2.0.
 Device execution can approximate the requested texture or shape; common values do not guarantee identical physical feedback across devices.
