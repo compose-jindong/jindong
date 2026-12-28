@@ -1,9 +1,13 @@
 import type { Tokenizer } from "@orama/orama";
 
-/** Other ways to write a word of the documentation */
+const MIGRATION = "$& migration migrate 마이그레이션";
+
+/** Other ways to write a word of the documentation, and words that readers look for but a title does not have */
 const SPELLINGS: [RegExp, string][] = [
   [/뷰\s?모델/g, "ViewModel"],
   [/퍼미션/g, "권한"],
+  [/Move from 1\.x/g, MIGRATION],
+  [/1\.x에서 옮기기/g, MIGRATION],
 ];
 
 /**
