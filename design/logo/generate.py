@@ -21,6 +21,11 @@ UP_TONES = [(0, "#FFC765"), (0.35, "#FFDC97"), (0.6, "#FFEBBB"), (1, "#FFFAEA")]
 DOWN_TONES = [(0, "#7E1C12"), (0.35, "#B93220"), (0.6, "#D4472C"), (0.85, "#F07A58"), (1, "#FFB898")]
 INK_TONES = [(0, "#12041D"), (0.4, "#2A0E3F"), (0.68, "#4B1F72"), (0.88, "#8A45AE"), (1, "#D58AC8")]
 
+# The logo on the launch screen of the sample app at night, in the dark colors of the app
+NIGHT_UP_TONES = [(0, "#0F0419"), (0.35, "#1A0829"), (0.6, "#29123C"), (1, "#45265E")]
+NIGHT_DOWN_TONES = [(0, "#4E0F0A"), (0.35, "#7A1B12"), (0.6, "#A52C1B"), (0.85, "#C8452D"), (1, "#E98263")]
+NIGHT_INK_TONES = [(0, "#D9822B"), (0.4, "#FFC765"), (0.68, "#FFDC97"), (0.88, "#FFEBBB"), (1, "#FFFAEA")]
+
 
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
@@ -244,9 +249,11 @@ def rasterize(svg, width):
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-def rounded(image):
+def rounded(image, radius=116):
     size = image.width
-    mask = rasterize(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116"/></svg>', size)
+    mask = rasterize(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="{radius}"/></svg>', size
+    )
     image = image.convert("RGBA")
     image.putalpha(mask.getchannel("A"))
     return image
@@ -328,6 +335,48 @@ def draw_sample(sample):
         save(sand(full(), box, 432, layer=layer), res / f"drawable-xxxhdpi/ic_launcher_{name}.webp", quality=80, method=6)
     icon = sand(full(), (0, 0, 512, 512), 1024).quantize(64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     save(icon, sample / "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png", optimize=True)
+    draw_launch(sample)
+
+
+def fading_edge(image, margin):
+    """Clear at the outer edge, which lies [margin] beyond the logo on each side."""
+    side = 512 + 2 * margin
+    at = (np.arange(image.width) + 0.5) / image.width * side - margin
+    beyond = np.maximum(np.abs(at - 256) - 256, 0)
+    left = np.clip((margin - 10 - np.hypot(beyond[:, None], beyond[None])) / 110, 0, 1)
+    image = image.convert("RGBA")
+    image.putalpha(Image.fromarray((255 * left * left * (3 - 2 * left)).astype("uint8")))
+    return image
+
+
+def draw_launch(sample):
+    """The logo on the launch screens, and the same picture for the start of the app."""
+    global UP_TONES, DOWN_TONES, INK_TONES
+    day = UP_TONES, DOWN_TONES, INK_TONES
+    night = NIGHT_UP_TONES, NIGHT_DOWN_TONES, NIGHT_INK_TONES
+    launch = sample / "iosApp/iosApp/Assets.xcassets/LaunchLogo.imageset"
+    images = []
+    for name, colors, android, shared in (
+        ("light", day, "drawable-xxxhdpi", "drawable"),
+        ("dark", night, "drawable-night-xxxhdpi", "drawable-dark"),
+    ):
+        UP_TONES, DOWN_TONES, INK_TONES = colors
+        logo = sand(full(), (0, 0, 512, 512), 640)
+        # Android 12 and later cut the picture to a circle.
+        save(rounded(logo, 256), sample / f"android-app/src/main/res/{android}/launch_logo.webp", quality=82, method=6)
+        for scale in (2, 3):
+            file = f"logo-{name}@{scale}x.png"
+            small = rounded(logo).resize((160 * scale, 160 * scale), Image.LANCZOS)
+            save(small.quantize(128, method=Image.Quantize.FASTOCTREE), launch / file, optimize=True)
+            entry = {"filename": file, "idiom": "universal", "scale": f"{scale}x"}
+            if name == "dark":
+                entry["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
+            images.append(entry)
+        # The picture inside the app goes on beyond the logo, so that no edge shows while it grows.
+        wide_logo = fading_edge(sand(full(), (-160, -160, 832, 832), 960), 160)
+        save(wide_logo, sample / f"shared/src/commonMain/composeResources/{shared}/logo.webp", quality=78, method=6)
+    UP_TONES, DOWN_TONES, INK_TONES = day
+    write(launch / "Contents.json", json.dumps({"images": images, "info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

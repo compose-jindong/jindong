@@ -14,11 +14,11 @@ The wave between the two grounds is a vibration that fades out. The two grounds 
 
 ```sh
 python3 design/logo/generate.py                        # README and documentation
-python3 design/logo/generate.py --sample sample        # sample app icons
+python3 design/logo/generate.py --sample sample        # sample app icons and launch screens
 python3 design/logo/generate.py --banner none out.jpg  # banner without a tagline
 ```
 
-The second command draws only the images. The sample app on the `2.x` branch has the icon setup that uses them.
+The second command draws only the images. The sample app on the `2.x` branch has the setup that uses them.
 
 The tagline comes from `documentation/lib/tagline.json`. The home page of the documentation reads the same file. After you change the tagline, run the first command again.
 
