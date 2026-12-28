@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
 import io.github.compose.jindong.Jindong
 import io.github.compose.jindong.JindongProvider
 import io.github.compose.jindong.core.dsl.buildHapticPattern
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.ms
 import io.github.compose.jindong.dsl.Haptic
@@ -70,7 +70,7 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
   var sgDur by remember { mutableIntStateOf(120) }
   var sgInt by remember { mutableFloatStateOf(0.5f) }
   var sgChip by remember { mutableStateOf("MEDIUM") }
-  var usage by remember { mutableStateOf(HapticUsage.Touch) }
+  var usage by remember { mutableStateOf(AndroidHapticUsage.Touch) }
   var playTrigger by remember { mutableIntStateOf(0) }
 
   val custom = sgChip == "CUSTOM"
@@ -190,7 +190,7 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-      HapticUsage.entries.forEach { option ->
+      AndroidHapticUsage.entries.forEach { option ->
         PresetChip(
           label = option.name,
           selected = usage == option,
@@ -207,7 +207,7 @@ fun SingleHapticScreen(modifier: Modifier = Modifier) {
   // Explicit-play: key only on playTrigger, so this stays an explicit-play screen (Reactive is the
   // auto-firing one). The block reads live sgDur/resolvedIntensity, so Play always uses the current
   // values. The timeline above is driven separately from state and stays live.
-  JindongProvider(usage = usage) {
+  JindongProvider(androidUsage = usage) {
     Jindong(playTrigger) {
       Haptic(sgDur.ms, resolvedIntensity)
     }
