@@ -6,9 +6,10 @@ description: Initial playback, logical timelines, common transient and continuou
 # Migrating to 2.0
 
 This checkout uses `2.0.0-SNAPSHOT`. No release publication is part of this change.
-The development line requires Android API 26 and compiles against API 36. It builds with Kotlin 2.4.21.
+2.0 requires Android API 26 (it was API 24) and compiles against API 36. It builds with Kotlin 2.4.21.
 Kotlin Multiplatform projects with iOS targets need Kotlin 2.4.0 or later, and Android-only projects need Kotlin 2.3.0 or later.
-iOS apps need a deployment target of iOS 15 or later, the Kotlin/Native 2.4 minimum.
+iOS apps need a deployment target of iOS 15 or later (it was iOS 13), the Kotlin/Native 2.4 minimum.
+Rebuild every library that was built against Jindong 1.x. The binary interface changed.
 
 ## Initial playback
 
@@ -109,10 +110,25 @@ Jindong(tick) {
 // Event starts: 0ms and 100ms. Logical duration: 200ms.
 ```
 
-`include`, `Clip`, `then`, `plus`, and repetition preserve the logical duration.
+In 1.x, the second `Clip` started at 50ms, because silence at the end of a pattern was dropped. This changes timing without a compile error.
+To keep the 1.x timing, remove the last `delay` from the pattern.
+
+`include`, `Clip`, `then`, `plus`, and repetition preserve the logical duration, and `play()` waits for the silence at the end.
 `reversed()` reflects across that duration, exchanging leading and trailing silence.
 `timeStretch()` scales event boundaries and the duration together. `scaleIntensity()` preserves timing.
 Playback preserves the logical duration. Native pulse length can exceed a transient's zero logical duration.
+
+## Playback failures
+
+`play()`, `execute()`, and `playHaptic()` now throw when the device cannot start or finish the playback. In 1.x, iOS stayed silent.
+This changes behavior without a compile error. Catch the exception, or use `playAsync()`, which never throws it. The handle then reports it in `failure`, which can be set after `playAsync()` returns.
+
+`Jindong` and `HapticTicks` skip a haptic that fails, so they do not throw.
+On Android, `playAsync()` and `executeAsync()` also report a rejected vibration, such as one without the `VIBRATE` permission, in `failure` instead of throwing.
+
+## Long patterns on Android
+
+Phones without vibration envelopes play at most 512 steps, which is about 250 separate pulses. A longer pattern does not play, and its [playback diagnostics](/docs/guide/android-playback) report `UNSUPPORTED`. 1.x had no limit.
 
 ## Input validation
 
