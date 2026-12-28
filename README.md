@@ -1,114 +1,102 @@
-<p align="center">
-  <img src="public/jindong-banner.jpg" alt="Jindong. Write it. Feel it." />
-</p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="public/readme-narrow-dark.svg#still">
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="public/readme-narrow-light.svg#still">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="public/readme-wide-dark.svg#still">
+  <source media="(prefers-reduced-motion: reduce)" srcset="public/readme-wide-light.svg#still">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="public/readme-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="public/readme-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="public/readme-wide-dark.svg">
+  <img src="public/readme-wide-light.svg" width="100%" alt="Four lines of pattern code and the wave they make: 100 ms at medium strength, a pause of 50 ms, then 50 ms at strong strength.">
+</picture>
 
-<p align="center">
-  <strong>Declarative Haptic Feedback Library for Compose Multiplatform</strong>
-</p>
+# Jindong
 
-<p align="center">
-  <a href="https://github.com/user/jindong/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License" /></a>
-  <a href="https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose"><img alt="Maven Central Version" src="https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=maven-central"></a>
-  <a href="https://kotlinweekly.net/"><img src="https://img.shields.io/badge/Kotlin%20Weekly-%23493%2C%20%23496-blue.svg" alt="Kotlin Weekly" /></a>
-  <a href="https://androidweekly.net/issues/issue-710"><img alt="Badge" height="20px" src="https://androidweekly.net/issues/issue-710/badge"></a>
-</p>
+**Write it. Feel it.** One haptic pattern that brings Android and iOS closer.
 
----
+Jindong is a declarative haptics library for Kotlin Multiplatform. You write a vibration as Compose code, and it plays when your state changes. The wave above is what that code compiles to: height is strength, width is time.
 
-## About
+[Change the code and feel it on the site](https://compose-jindong.github.io/jindong) · [Documentation](https://compose-jindong.github.io/jindong/docs) · [한국어](README.ko.md)
 
-Jindong provides a declarative DSL for haptic feedback in Compose Multiplatform applications(supports Android and iOS). Built on Compose Runtime, it lets you define complex haptic patterns with a simple, intuitive API.
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
+[![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-63289a)](LICENSE)
 
-**Jindong[tɕindooŋ] (진동)** is the Korean word for "vibration". We chose this name to reflect the library's core purpose, as it's a familiar term for the Korean creators of this library.
-
-```kotlin
-Jindong(trigger, playOnInitialComposition = false) {
-    Haptic(100.ms)
-    Delay(50.ms)
-    Haptic(50.ms, HapticIntensity.STRONG)
-}
-```
-
-`Jindong` plays on entry by default to preserve existing behavior. Set `playOnInitialComposition = false` to wait for the first key change, as above. `Jindong(Unit) { ... }` keeps its existing screen-entry playback.
-
-## Features
-
-- **Declarative API** - Define haptic patterns like you define UI with Compose
-- **Cross-platform based on Compose Multiplatform** - Unified APIs for Android and iOS
-- **Compose Integration** - Works naturally with Compose state and effects
-
-## Installation
-
-Add Jindong to your `build.gradle.kts`:
+## Install
 
 ```kotlin
+// build.gradle.kts
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.compose-jindong:jindong-core:<version>")
-            implementation("io.github.compose-jindong:jindong-compose:<version>")
+            implementation("io.github.compose-jindong:jindong-compose:1.2.0")
         }
     }
 }
 ```
 
-### Platform Requirements
+Jindong plays on Android 8.0 (API 26) and iOS 14, or later. Neither platform needs any setup: the library brings the Android vibration permission with it.
 
-| Platform | Minimum Version |
-|----------|-----------------|
-| Android  | API 26          |
-| iOS      | iOS 13          |
-
-### Android Setup
-
-Add the vibration permission to your `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.VIBRATE" />
-```
-
-## Quick Start
+## Your first haptic
 
 ```kotlin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
 @Composable
 fun App() {
-    var count by remember { mutableStateOf(0) }
+    var taps by remember { mutableStateOf(0) }
 
     JindongProvider {
-        Jindong(count, playOnInitialComposition = false) {
+        Jindong(taps, playOnInitialComposition = false) {
             Haptic(100.ms)
+            Delay(50.ms)
+            Haptic(50.ms, HapticIntensity.STRONG)
         }
 
-        Button(onClick = { count++ }) {
-            Text("Tap me!")
+        Button(onClick = { taps++ }) {
+            Text("Tap me")
         }
     }
 }
 ```
 
-## Documentation
+Run it on a real phone and tap the button. Simulators and emulators do not vibrate.
 
-For full documentation, visit [compose-jindong.github.io/jindong](https://compose-jindong.github.io/jindong).
+`Jindong` watches `taps`, as `LaunchedEffect` does. Without `playOnInitialComposition = false`, it also plays once when the screen opens.
 
-- [Why Jindong](https://compose-jindong.github.io/jindong/docs/guide/why-jindong) - Motivation and benefits
-- [Getting Started](https://compose-jindong.github.io/jindong/docs/guide/getting-started) - Installation and setup
-- [Quick Start](https://compose-jindong.github.io/jindong/docs/guide/quick-start) - Build your first haptic pattern
-- [API Reference](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong) - Complete API documentation
+## What you can write
+
+| You write | The phone plays |
+|---|---|
+| `Haptic(50.ms, HapticIntensity.LIGHT)` | One vibration with a length and a strength |
+| `Delay(30.ms)` | A pause |
+| `Repeat(3) { }` | The same block, repeated |
+| `RepeatWithIndex(5) { index -> }` | A repeat that can grow or fade |
+| `Clip(pattern)` | A pattern that you made before |
+
+You can also [slow a pattern down, soften it, or play it backward](https://compose-jindong.github.io/jindong/docs/api/jindong-core/pattern-transforms). To use Jindong without Compose, add [`jindong-core`](https://compose-jindong.github.io/jindong/docs/api/jindong-core/core-api).
+
+Phones have different motors. Jindong keeps the time and the strength of a pattern the same on Android and iOS, but the feel is close, not identical. Some Android motors have only one strength.
+
+## Not released yet
+
+The [`2.x` branch](https://github.com/compose-jindong/jindong/tree/2.x) has short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You cannot get these from Maven Central yet.
+
+## Learn more
+
+- [Get started](https://compose-jindong.github.io/jindong/docs/guide/getting-started)
+- [When a pattern plays](https://compose-jindong.github.io/jindong/docs/guide/reactive-contract)
+- [API reference](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong)
+
+Jindong was featured in [Kotlin Weekly](https://kotlinweekly.net/) #493 and #496, and in [Android Weekly #710](https://androidweekly.net/issues/issue-710).
+
+*Jindong* (진동, [tɕindoŋ]) is the Korean word for vibration.
 
 ## License
 
-```
-Copyright 2026 compose-jindong
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
+[Apache License 2.0](LICENSE). Copyright 2026 compose-jindong.

@@ -283,7 +283,6 @@ def wide(box, width, lang=None, top=0):
 
 
 BANNER, SOCIAL = (0, 0, 1500, 500), (0, -130, 1500, 750)
-HERO, HERO_NARROW = (0, 110, 1500, 340), (690, 110, 640, 340)
 
 
 def draw_repository():
@@ -298,8 +297,6 @@ def draw_repository():
     write(assets / "icon.svg", logo_svg(small(), 14))
     save(rasterize(logo_svg(small(), 14), 32), assets / "icon.png", optimize=True)
     save(sand(full(), icon, 180), assets / "apple-icon.png", optimize=True)
-    save(sand(banner(), HERO, 1920, seed=11), assets / "hero.webp", quality=50, method=6)
-    save(sand(banner(), HERO_NARROW, 860, seed=11), assets / "hero-narrow.webp", quality=50, method=6)
     readme = ROOT / "README.md"
     alt = f'Jindong. {tagline()["en"]["main"]}'
     readme.write_text(re.sub(r'(jindong-banner\.jpg" alt=")[^"]*', lambda m: m.group(1) + escape(alt), readme.read_text()))
