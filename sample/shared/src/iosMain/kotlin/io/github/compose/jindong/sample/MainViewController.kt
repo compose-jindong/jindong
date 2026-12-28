@@ -15,6 +15,11 @@
  */
 package io.github.compose.jindong.sample
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.window.ComposeUIViewController
 
-fun MainViewController() = ComposeUIViewController { SampleApp() }
+/** @param onFirstWave receives the left, top, width, and height of the first wave in points */
+fun MainViewController(onFirstWave: (Double, Double, Double, Double) -> Unit) = ComposeUIViewController {
+  val density = LocalDensity.current.density.toDouble()
+  SampleApp(onFirstWave = { onFirstWave(it.left / density, it.top / density, it.width / density, it.height / density) })
+}

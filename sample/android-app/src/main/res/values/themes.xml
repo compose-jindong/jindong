@@ -15,5 +15,7 @@
   ~ limitations under the License.
   -->
 <resources>
-    <style name="Theme.JindongSample" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.JindongSample" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
 </resources>

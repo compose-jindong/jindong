@@ -15,18 +15,24 @@
  */
 package io.github.compose.jindong.sample.android
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.geometry.Rect
 import io.github.compose.jindong.sample.SampleApp
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    var wave: Rect? = null
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      splashScreen.setOnExitAnimationListener { splash -> splash.turnInto(wave) }
+    }
     setContent {
-      SampleApp()
+      SampleApp(onFirstWave = { wave = it })
     }
   }
 }
