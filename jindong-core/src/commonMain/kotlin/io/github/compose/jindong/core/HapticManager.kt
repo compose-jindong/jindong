@@ -17,9 +17,9 @@ package io.github.compose.jindong.core
 
 import io.github.compose.jindong.core.dsl.HapticPatternScope
 import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 import io.github.compose.jindong.core.executor.HapticExecutor
 import io.github.compose.jindong.core.executor.HapticHandle
-import io.github.compose.jindong.core.executor.HapticUsage
 import io.github.compose.jindong.core.executor.UsageAwareExecutor
 import io.github.compose.jindong.core.executor.createHapticExecutor
 import io.github.compose.jindong.core.model.HapticPattern
@@ -90,7 +90,7 @@ object HapticManager {
   private val stateMutex = Mutex()
   private var executor: HapticExecutor? = null
   private var currentHandle: HapticHandle? = null
-  private var playbackUsage: HapticUsage? = null
+  private var playbackUsage: AndroidHapticUsage? = null
 
   /**
    * Initializes the HapticManager with the given context.
@@ -116,7 +116,7 @@ object HapticManager {
    * You can call this before or after the first haptic. It applies to haptics that start later, does
    * not interrupt one in progress, and stays set after [release]. It has no effect on iOS.
    */
-  fun setUsage(usage: HapticUsage) {
+  fun setAndroidUsage(usage: AndroidHapticUsage) {
     withStateLockBlocking {
       playbackUsage = usage
       (executor as? UsageAwareExecutor)?.usage = usage
