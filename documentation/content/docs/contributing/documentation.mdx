@@ -1,117 +1,69 @@
 ---
 title: Documentation
-description: Guide for contributing to Jindong documentation
+description: Fix or add a page on this site
 ---
 
-# Contributing to Documentation
+A small fix is welcome. Each page is one file in [`documentation/content/docs`](https://github.com/compose-jindong/jindong/tree/main/documentation/content/docs).
 
-Thank you for your interest in improving Jindong's documentation!
+## Run the site
 
-## Getting Started
+You need Node.js 20 or later and Yarn 1.
 
-### Prerequisites
-
-- Node.js 20+
-- Yarn v1 (Classic)
-
-### Local Development
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/compose-jindong/jindong.git
 cd jindong/documentation
-```
-
-2. Install dependencies:
-```bash
 yarn install
-```
-
-3. Start the development server:
-```bash
 yarn dev
 ```
 
-4. Open the URL shown in terminal (usually http://localhost:3000)
+Open `http://localhost:3000/jindong`.
 
-## Project Structure
+## Write a page
 
-```
-documentation/
-├── content/
-│   └── docs/
-│       ├── guide/           # Guide articles
-│       ├── api/             # API reference
-│       │   ├── jindong-core/
-│       │   └── jindong-compose/
-│       │       └── composable-dsl/
-│       └── contributing/    # Contribution guides
-├── app/                     # Next.js app
-├── lib/                     # Utility functions
-└── package.json
-```
-
-## Writing Documentation
-
-### File Format
-
-Documentation is written in MDX (Markdown + JSX):
+A page starts with a title and a description. The site shows the title, so the text begins with the first paragraph or a `##` heading.
 
 ```mdx
 ---
-title: Page Title
-description: Brief description for SEO
+title: Page title
+description: One line about the page
 ---
 
-# Page Title
-
-Content goes here...
+The first paragraph.
 ```
 
-### Frontmatter
+- Show the code first, then explain it.
+- Give complete code with its imports when the reader copies it into an app.
+- Write headings in sentence case.
+- Say what happens on a phone. Do not promise that two phones feel the same.
+- If something is not released yet, say which version it needs.
 
-Every documentation file requires frontmatter:
+### Show a pattern
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `title` | Yes | Page title |
-| `description` | Yes | Brief description |
-
-### Code Blocks
-
-Use fenced code blocks with language specification:
+Write `feel` after `kotlin`. The site then draws the wave under the code and adds a button to feel it.
 
 ````mdx
-```kotlin
-Jindong(trigger) {
+```kotlin feel
+Jindong(taps) {
     Haptic(100.ms)
 }
 ```
 ````
 
-### Links
+The wave comes from the pattern code of the library. The site reads only these examples, with its own small reader and not with the Kotlin compiler. If it cannot read one, the build stops. Try your code in an app too.
 
-Use relative paths for internal links:
+### Links and notes
 
-```mdx
-See [Getting Started](/docs/guide/getting-started)
-```
-
-### Callouts
-
-Use Fumadocs callouts for important information:
+Start a link to another page with `/docs`, also in a translation. The site keeps the reader in their language.
 
 ```mdx
-<Callout type="info">
-This is an informational note.
-</Callout>
+See [Install](/docs/guide/getting-started).
 
 <Callout type="warn">
-This is a warning.
+Something that the reader must not miss.
 </Callout>
 ```
 
-### Install Versions
+### Install versions
 
 Write `<version>` in the install code of `jindong-core` and `jindong-compose`. The build replaces it with the latest stable version on Maven Central. If the build cannot read the version, it fails. To build offline, set the version yourself:
 
@@ -119,68 +71,21 @@ Write `<version>` in the install code of `jindong-core` and `jindong-compose`. T
 JINDONG_VERSION=1.2.0 yarn build
 ```
 
-## Navigation
+## Add a page
 
-### Adding Pages
+1. Create the file in `guide`, `recipes`, or `api`.
+2. Add its path, such as `recipes/new-page`, to `content/docs/meta.json` and to `meta.ko.json`. The sidebar shows the pages in that order.
 
-1. Create the MDX file in the appropriate directory
-2. Update the `meta.json` file in that directory:
+The list for AI tools, `llms.txt`, takes the page from the sidebar by itself.
 
-```json
-{
-  "title": "Section Title",
-  "pages": ["existing-page", "new-page"]
-}
-```
+If you move or rename a page, links from other sites break. Keep the address.
 
-3. For an API page, also add its full path, such as `api/jindong-core/new-page`, to `content/docs/meta.json` and to each `meta.{lang}.json` next to it. The sidebar lists API pages one by one.
-
-### Section Structure
-
-- **Guide**: Conceptual and tutorial content
-- **API Reference**: Technical API documentation
-- **Contributing**: Contribution guidelines
-
-## Style Guide
-
-### Writing Style
-
-- Use clear, concise language
-- Use present tense
-- Avoid jargon unless necessary
-
-### Code Examples
-
-- Keep examples minimal and focused
-- Use realistic but simple scenarios
-- Include comments for complex logic
-- Show imports when relevant
-
-### Headings
-
-- Use sentence case for headings
-- Use H1 (`#`) only for page title
-- Use H2 (`##`) for main sections
-- Use H3 (`###`) for subsections
-
-## Building
-
-Test the production build locally:
+## Before you open a pull request
 
 ```bash
 yarn build
 ```
 
-This generates a static export in the `out/` directory.
+The site goes to `out/`. The build checks the types, the examples, and the pages of each language.
 
-## Pull Request Process
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test locally with `yarn dev` and `yarn build`
-5. Submit a pull request
-
-## Questions?
-
-If you have questions about contributing, please open an issue on GitHub.
+To translate a page, read [Translations](/docs/contributing/translations).
