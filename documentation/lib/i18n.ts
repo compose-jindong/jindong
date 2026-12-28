@@ -19,6 +19,15 @@ export function localizePath(path: string, lang: string): string {
   return path === "/" ? `/${lang}` : `/${lang}${path}`;
 }
 
+/** Tells search engines that the pages of the languages belong together. */
+export function alternates(path: string, lang: string) {
+  const address = (to: string) => `/jindong${localizePath(path, to)}`;
+  return {
+    canonical: address(lang),
+    languages: Object.fromEntries([...i18n.languages.map((to) => [to, address(to)]), ["x-default", address(i18n.defaultLanguage)]]),
+  };
+}
+
 export const languageNames: Record<string, string> = {
   en: "English",
   ko: "한국어",

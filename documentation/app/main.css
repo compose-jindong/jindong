@@ -1,190 +1,40 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+@import "./styles/tokens.css";
+@import "./styles/pattern.css";
+@import "./styles/home.css";
+@import "./styles/docs.css";
 
 @source "../node_modules/fumadocs-ui/dist/**/*.js";
 
-/* Neutral surfaces with the orange of the logo as the only accent. */
-
-:root {
-  --color-fd-primary: hsl(9 68% 45%);
-  --color-fd-primary-foreground: #fff;
-  --color-fd-ring: hsl(9 68% 45%);
-}
-
-.dark {
-  /* Dark mode - Deep void-like background */
-  --fd-background: 240 10% 3.9%;
-  --fd-foreground: 0 0% 98%;
-
-  --fd-card: 240 10% 3.9%;
-  --fd-card-foreground: 0 0% 98%;
-
-  --fd-popover: 240 10% 3.9%;
-  --fd-popover-foreground: 0 0% 98%;
-
-  --color-fd-primary: hsl(13 84% 64%);
-  --color-fd-primary-foreground: hsl(225 13% 12%);
-  --color-fd-ring: hsl(13 84% 64%);
-
-  --fd-secondary: 240 3.7% 15.9%;
-  --fd-secondary-foreground: 0 0% 98%;
-
-  --fd-muted: 240 3.7% 15.9%;
-  --fd-muted-foreground: 240 5% 64.9%;
-
-  --fd-accent: 240 3.7% 15.9%;
-  --fd-accent-foreground: 0 0% 98%;
-
-  --fd-border: 240 3.7% 15.9%;
-  --fd-input: 240 3.7% 15.9%;
-}
-
 @theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "SF Mono",
-    Menlo, Consolas, "Liberation Mono", monospace;
-
-  /* The orange ground of the logo */
-  --color-signal-50: #fdf3ef;
-  --color-signal-100: #fbe3db;
-  --color-signal-200: #f7c7b8;
-  --color-signal-300: #f5a58c;
-  --color-signal-400: #f07a58;
-  --color-signal-500: #e24e2e;
-  --color-signal-600: #c13c23;
-  --color-signal-700: #9f2f1b;
-  --color-signal-800: #7e2619;
-  --color-signal-900: #662117;
-  --color-signal-950: #370f09;
-
-  --color-border: hsl(var(--fd-border));
-  --color-background: hsl(var(--fd-background));
-  --color-foreground: hsl(var(--fd-foreground));
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-/* Enforce JetBrains Mono globally for all code elements */
-code, kbd, samp, pre {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+:root,
+.dark {
+  --color-fd-background: var(--paper);
+  --color-fd-foreground: var(--ink);
+  --color-fd-muted: var(--lavender);
+  --color-fd-muted-foreground: var(--ink-soft);
+  --color-fd-popover: var(--paper);
+  --color-fd-popover-foreground: var(--ink);
+  --color-fd-card: var(--paper);
+  --color-fd-card-foreground: var(--ink);
+  --color-fd-border: var(--line);
+  --color-fd-primary: var(--violet);
+  --color-fd-primary-foreground: var(--paper);
+  --color-fd-secondary: var(--lavender);
+  --color-fd-secondary-foreground: var(--ink);
+  --color-fd-accent: var(--lavender);
+  --color-fd-accent-foreground: var(--ink);
+  --color-fd-ring: var(--violet);
 }
 
 /* Break Korean text between words, not inside them */
 :lang(ko) {
   word-break: keep-all;
   overflow-wrap: break-word;
-}
-
-/* Background Patterns */
-.bg-grid-small-white {
-  background-size: 40px 40px;
-  background-image: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.05) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-
-.bg-grid-small-black {
-  background-size: 40px 40px;
-  background-image: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0.05) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-}
-
-.bg-dot-white {
-  background-size: 40px 40px;
-  background-image: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.1) 1px,
-    transparent 1px
-  );
-}
-
-.bg-dot-black {
-  background-size: 40px 40px;
-  background-image: radial-gradient(
-    circle,
-    rgba(0, 0, 0, 0.1) 1px,
-    transparent 1px
-  );
-}
-
-/* Utilities */
-.text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-br from-signal-600 to-signal-400 dark:from-signal-300 dark:to-signal-500;
-}
-
-/* Animations */
-@keyframes spotlight {
-  0% {
-    opacity: 0;
-    transform: translate(-72%, -62%) scale(0.5);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -40%) scale(1);
-  }
-}
-
-.animate-spotlight {
-  animation: spotlight 2s ease 0.75s 1 forwards;
-}
-
-@keyframes shine {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.animate-shine {
-  animation: shine 2s linear infinite;
-}
-
-/* --- Docs Customization --- */
-
-/* Glassy Callouts / Admonitions */
-/* Glassy Callouts / Admonitions */
-.fd-callout {
-    @apply backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 border-l-4;
-}
-.fd-callout-info { @apply border-l-signal-500; }
-.fd-callout-warn { @apply border-l-amber-500; }
-.fd-callout-error { @apply border-l-red-500; }
-.fd-callout-tip { @apply border-l-signal-500; }
-
-/* Refined typography for MDX */
-.prose blockquote {
-    @apply backdrop-blur-xl bg-white/5 dark:bg-black/5 border border-white/10 dark:border-white/5 not-italic border-l-4 border-l-signal-500/50 px-6 py-4 text-zinc-600 dark:text-zinc-300;
-}
-
-.prose :not(pre) > code {
-    @apply rounded-md border border-signal-500/20 bg-signal-50/50 px-1.5 py-0.5 font-mono text-sm text-signal-700 dark:bg-signal-900/20 dark:text-signal-300;
-}
-
-.prose pre {
-    @apply backdrop-blur-xl bg-white/5 dark:bg-black/5;
-}
-
-.prose pre code {
-    @apply bg-transparent border-none p-0 text-inherit;
-}
-
-.prose h1, .prose h2, .prose h3 {
-   @apply tracking-tight scroll-m-20;
-}
-
-.prose h1 {
-    @apply text-4xl font-extrabold lg:text-5xl bg-gradient-to-br from-zinc-900 to-zinc-600 bg-clip-text text-transparent pb-4 leading-normal dark:from-white dark:to-zinc-400;
-}
-
-.prose h2 {
-    @apply text-3xl font-bold border-b border-zinc-200 pb-2 dark:border-zinc-800 first:mt-0;
 }

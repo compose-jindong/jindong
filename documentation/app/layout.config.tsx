@@ -8,20 +8,13 @@ export const baseOptions: BaseLayoutProps = {
       <>
         <Image
           src={logo}
-          alt="Jindong"
-          width={24}
-          height={24}
+          alt=""
+          width={28}
+          height={28}
           className="rounded-md"
         />
-        <span className="font-semibold">Jindong</span>
+        <span className="site-name-small">Jindong</span>
       </>
     ),
   },
-  links: [
-    {
-      text: "GitHub",
-      url: "https://github.com/compose-jindong/jindong",
-      external: true,
-    },
-  ],
 };
