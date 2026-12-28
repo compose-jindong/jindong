@@ -30,7 +30,7 @@ fun PlaybackReport(pattern: HapticPattern) {
 
 Call it inside `JindongProvider`. For patterns you play with `play()`, use `HapticManager.diagnose(pattern)`.
 
-Both take a `HapticPattern`, not a `Jindong { }` block. Write the same pattern in [`buildHapticPattern { }`](/docs/api/jindong-core/core-api#build), or pass one of the [HapticPresets](/docs/api/jindong-core/haptic-presets).
+Both take a `HapticPattern`, not a `Jindong { }` block. Write the same pattern in [`buildHapticPattern { }`](/docs/api/jindong-core/core-api#build), or pass one of the [HapticPresets](/docs/api/jindong-core/haptic-presets). In the builder, every name starts with a small letter, as in `transient` and `repeatForever`.
 
 ## Does it play at all?
 
