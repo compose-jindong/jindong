@@ -47,12 +47,12 @@ Jindong(Unit, playOnInitialComposition = true) {
 용도는 Provider에 지정하고, Compose 밖에서는 `HapticManager`에 지정합니다.
 
 ```kotlin
-JindongProvider(usage = HapticUsage.Media) { App() }
+JindongProvider(androidUsage = AndroidHapticUsage.Media) { App() }
 
-HapticManager.setUsage(HapticUsage.Alarm)
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm)
 ```
 
-1.x에서 대부분의 패턴이 재생되던 방식에 가장 가까운 용도는 `HapticUsage.Media`입니다.
+1.x에서 대부분의 패턴이 재생되던 방식에 가장 가까운 용도는 `AndroidHapticUsage.Media`입니다.
 전체 용도는 [햅틱 용도](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)를 참고하세요. iOS에는 영향이 없습니다.
 
 ## 기기 성능

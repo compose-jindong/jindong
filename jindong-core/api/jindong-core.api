@@ -18,9 +18,9 @@ public final class io/github/compose/jindong/core/HapticManager {
 	public final fun isEnabled ()Z
 	public final fun isSupported ()Z
 	public final fun release ()V
+	public final fun setAndroidUsage (Lio/github/compose/jindong/core/executor/AndroidHapticUsage;)V
 	public final fun setEnabled (Z)V
 	public final fun setIntensityScale (F)V
-	public final fun setUsage (Lio/github/compose/jindong/core/executor/HapticUsage;)V
 }
 
 public final class io/github/compose/jindong/core/HapticManagerKt {
@@ -72,6 +72,17 @@ public final class io/github/compose/jindong/core/dsl/HapticPatternScope {
 
 public final class io/github/compose/jindong/core/dsl/HapticPatternScopeKt {
 	public static final fun buildHapticPattern (Lkotlin/jvm/functions/Function1;)Lio/github/compose/jindong/core/model/HapticPattern;
+}
+
+public final class io/github/compose/jindong/core/executor/AndroidHapticUsage : java/lang/Enum {
+	public static final field Alarm Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Media Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Notification Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Ringtone Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static final field Touch Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
+	public static fun values ()[Lio/github/compose/jindong/core/executor/AndroidHapticUsage;
 }
 
 public final class io/github/compose/jindong/core/executor/HapticApproximation {
@@ -133,8 +144,8 @@ public final class io/github/compose/jindong/core/executor/HapticExecutor$Defaul
 }
 
 public final class io/github/compose/jindong/core/executor/HapticExecutor_androidKt {
-	public static final fun createHapticExecutor (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;)Lio/github/compose/jindong/core/executor/HapticExecutor;
-	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/HapticUsage;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static final fun createHapticExecutor (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/AndroidHapticUsage;)Lio/github/compose/jindong/core/executor/HapticExecutor;
+	public static synthetic fun createHapticExecutor$default (Ljava/lang/Object;Lio/github/compose/jindong/core/executor/AndroidHapticUsage;ILjava/lang/Object;)Lio/github/compose/jindong/core/executor/HapticExecutor;
 }
 
 public abstract interface class io/github/compose/jindong/core/executor/HapticHandle {
@@ -194,17 +205,6 @@ public abstract interface class io/github/compose/jindong/core/executor/HapticPl
 public final class io/github/compose/jindong/core/executor/HapticPlayer$DefaultImpls {
 	public static fun getFailure (Lio/github/compose/jindong/core/executor/HapticPlayer;)Ljava/lang/Throwable;
 	public static synthetic fun start$default (Lio/github/compose/jindong/core/executor/HapticPlayer;FFILjava/lang/Object;)V
-}
-
-public final class io/github/compose/jindong/core/executor/HapticUsage : java/lang/Enum {
-	public static final field Alarm Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Media Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Notification Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Ringtone Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static final field Touch Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/compose/jindong/core/executor/HapticUsage;
-	public static fun values ()[Lio/github/compose/jindong/core/executor/HapticUsage;
 }
 
 public final class io/github/compose/jindong/core/model/HapticControlPoint {
