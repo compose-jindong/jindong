@@ -31,7 +31,7 @@ apiValidation {
 }
 
 group = "io.github.compose-jindong"
-version = "2.0.0-SNAPSHOT"
+version = "2.0.0-alpha01"
 
 kotlin {
     androidLibrary {

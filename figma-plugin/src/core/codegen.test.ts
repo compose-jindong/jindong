@@ -175,8 +175,8 @@ describe("hapticCode", () => {
 
 test("setup names the artifacts, permission and docs", () => {
   const c = setupCode();
-  expect(c).toContain('implementation("io.github.compose-jindong:jindong-core:2.0.0")');
-  expect(c).toContain('implementation("io.github.compose-jindong:jindong-compose:2.0.0")');
+  expect(c).toContain('implementation("io.github.compose-jindong:jindong-core:2.0.0-alpha01")');
+  expect(c).toContain('implementation("io.github.compose-jindong:jindong-compose:2.0.0-alpha01")');
   expect(c).toContain('// <uses-permission android:name="android.permission.VIBRATE" />');
   expect(c).toContain("// Docs: https://compose-jindong.github.io/jindong");
 });
