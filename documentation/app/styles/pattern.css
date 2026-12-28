@@ -151,7 +151,8 @@ input[type="range"]:focus-visible { outline: 3px solid var(--violet); outline-of
 
 .playground-stage { position: relative; height: clamp(14.5rem, 36vh, 24rem); }
 .playground-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--up); }
-.playground .ground { fill: var(--down); }
+/* Ends in the color of the section below, so that no edge shows without the sand. */
+.playground .ground { fill: url(#playground-down); }
 .playground .band { fill: var(--wave); }
 
 /* One bar for each haptic, as wide as it is long. */
