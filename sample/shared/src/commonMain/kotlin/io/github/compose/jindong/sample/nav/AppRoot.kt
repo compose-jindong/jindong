@@ -93,7 +93,8 @@ fun AppRoot(isLaunchScreenGone: Boolean, launchCorner: Float, opensWithMotion: B
       return@JindongTheme
     }
     AnimatedContent(place, transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(90)) }) { current ->
-      saved.SaveableStateProvider(current) {
+      // Not the enum: its hash is another one after the system has killed the app, and the state would be lost.
+      saved.SaveableStateProvider(current.name) {
         val navigation = @Composable { modifier: Modifier -> Places(current, { place = it }, modifier) }
         when (current) {
           Place.Patterns -> PatternScreen(navigation, onFirstWave = { firstWave = it })

@@ -44,7 +44,8 @@ fun ExamplesScreen(onClose: () -> Unit) {
   val strip = @Composable {
     NameStrip(Example.entries.map { it.name }, example.ordinal, { example = Example.entries[it] }, Modifier.padding(vertical = 10.dp))
   }
-  saved.SaveableStateProvider(example) {
+  // Not the enum: its hash is another one after the system has killed the app, and the state would be lost.
+  saved.SaveableStateProvider(example.name) {
     when (example) {
       Example.Slider -> SliderExample(close, strip)
       Example.Spring -> SpringExample(close, strip)
