@@ -27,7 +27,9 @@ jobs:
       - name: Compare with the copy in the repository
         run: |
           cp documentation/engine/build/dist/js/productionLibrary/*.mjs documentation/engine/build/dist/js/productionLibrary/*.d.mts documentation/engine/dist/
-          git diff --exit-code --stat documentation/engine/dist || {
+          # The standard library file can differ between two builds of the same code, so it is only shown.
+          git diff documentation/engine/dist/kotlin-kotlin-stdlib.mjs | cut -c1-400
+          git diff --exit-code --stat 'documentation/engine/dist/jindong-engine.*' || {
             echo "::error::Build the engine again. See documentation/engine/README.md"
             exit 1
           }
