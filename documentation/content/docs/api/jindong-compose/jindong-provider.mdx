@@ -81,11 +81,11 @@ In 2.0, `AndroidHapticUsage.Touch` becomes the default.
 #### iOS
 
 `androidUsage` has no effect on iOS. Core Haptics has [no property for the purpose of a haptic](https://developer.apple.com/documentation/corehaptics/chhapticengine), and its engine [stops when iOS suspends the app in the background](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended).
-Use the system frameworks instead:
+For these events, use the system frameworks:
 
 - Alarms: [AlarmKit](https://developer.apple.com/documentation/alarmkit), on iOS 26 or later
 - Notifications: [User Notifications](https://developer.apple.com/documentation/usernotifications)
-- Incoming calls: [CallKit](https://developer.apple.com/documentation/callkit)
+- Incoming calls of a VoIP app: [CallKit](https://developer.apple.com/documentation/callkit)
 
 #### Outside Compose
 
