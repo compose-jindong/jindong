@@ -5,7 +5,6 @@ import io.github.compose.jindong.core.dsl.buildHapticPattern
 import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.model.HapticPattern
 import io.github.compose.jindong.core.model.IosHapticParameters
-import io.github.compose.jindong.core.model.plus
 import io.github.compose.jindong.core.model.repeated
 import io.github.compose.jindong.core.model.reversed
 import io.github.compose.jindong.core.model.scaleIntensity
@@ -20,6 +19,9 @@ internal class CodeError(val kind: String, val at: Int, val detail: String) : Ex
 /** Longer patterns say nothing more on a page, and a huge repeat count would freeze the tab. */
 private const val MAX_CALLS = 500
 
+/** Deeper code would overflow the stack of the browser. */
+private const val MAX_DEPTH = 50
+
 /**
  * Reads the small part of Kotlin that haptic patterns use and calls the DSL of the library with it.
  *
@@ -28,7 +30,11 @@ private const val MAX_CALLS = 500
 internal class Interpreter(source: String) {
   private val tokens = tokenize(source)
   private var index = 0
-  private var calls = 0
+  private var calls = 0L
+  private var depth = 0
+
+  /** How often the repeats around the current statement play it. */
+  private var plays = 1L
 
   fun run(): HapticPattern {
     val names = mutableMapOf<String, Any>()
@@ -75,10 +81,10 @@ internal class Interpreter(source: String) {
 
   private fun pattern(names: Map<String, Any>): HapticPattern {
     val start = peek()
-    return guarded(start) { buildHapticPattern { block(names) } }
+    return playing(1) { guarded(start) { buildHapticPattern { block(names) } } }
   }
 
-  private fun HapticPatternScope.block(names: Map<String, Any>, parameter: ((String) -> Map<String, Any>)? = null) {
+  private fun HapticPatternScope.block(names: Map<String, Any>, parameter: ((String) -> Map<String, Any>)? = null) = nested {
     val open = peek()
     expectText("{")
     skipSeparators()
@@ -108,7 +114,7 @@ internal class Interpreter(source: String) {
       return
     }
     val name = expect(Type.NAME)
-    if (++calls > MAX_CALLS) fail("tooLong", name)
+    count(plays, name)
     when (name.text) {
       "Haptic", "haptic" -> {
         val arguments = arguments(names, "duration", "intensity")
@@ -125,13 +131,13 @@ internal class Interpreter(source: String) {
 
       "Repeat", "repeat" -> {
         val count = arguments(names, "count", "times").int("count", name)
-        checkCount(count, name)
-        guarded(name) { repeat(count) { block(names) } }
+        checkSize(plays * count, name)
+        guarded(name) { repeat(count) { playing(plays * count) { block(names) } } }
       }
 
       "RepeatWithIndex", "repeatWithIndex" -> {
         val count = arguments(names, "count").int("count", name)
-        checkCount(count, name)
+        checkSize(count.toLong(), name)
         val body = index
         if (count == 0) buildHapticPattern { block(names) { names + (it to 0.0) } }
         guarded(name) {
@@ -149,6 +155,7 @@ internal class Interpreter(source: String) {
 
       "Clip", "clip", "include" -> {
         val pattern = arguments(names, "pattern").required<HapticPattern>("pattern", "pattern", name)
+        count(plays * pattern.events.size, name)
         guarded(name) { clipPattern(pattern) }
       }
 
@@ -158,13 +165,37 @@ internal class Interpreter(source: String) {
 
   private fun HapticPatternScope.clipPattern(pattern: HapticPattern) = include(pattern)
 
-  private fun checkCount(count: Int, at: Token) {
-    if (count > MAX_CALLS) fail("tooLong", at)
+  private fun checkSize(size: Long, at: Token) {
+    if (size > MAX_CALLS) fail("tooLong", at)
+  }
+
+  private fun count(added: Long, at: Token) {
+    calls += added
+    checkSize(calls, at)
+  }
+
+  private inline fun <T> playing(times: Long, action: () -> T): T {
+    val outer = plays
+    plays = times
+    return action().also { plays = outer }
+  }
+
+  private inline fun <T> nested(action: () -> T): T {
+    if (++depth > MAX_DEPTH) fail("tooLong", peek())
+    return action().also { depth-- }
+  }
+
+  private fun join(first: HapticPattern, second: HapticPattern, at: Token): HapticPattern {
+    count(1, at)
+    checkSize(first.events.size.toLong() + second.events.size, at)
+    return first then second
   }
 
   // --- Expressions ---
 
-  private fun expression(names: Map<String, Any>): Any {
+  private fun expression(names: Map<String, Any>): Any = nested { sum(names) }
+
+  private fun sum(names: Map<String, Any>): Any {
     var left = term(names)
     while (true) {
       val operator = peek()
@@ -177,7 +208,7 @@ internal class Interpreter(source: String) {
         operator.text == "then" -> {
           next()
           val right = term(names)
-          left = (left as? HapticPattern)?.then(right as? HapticPattern ?: fail("type", operator)) ?: fail("type", operator)
+          left = join(left as? HapticPattern ?: fail("type", operator), right as? HapticPattern ?: fail("type", operator), operator)
         }
 
         else -> return left
@@ -197,7 +228,7 @@ internal class Interpreter(source: String) {
   private fun unary(names: Map<String, Any>): Any {
     if (peek().text != "-") return postfix(names)
     val operator = next()
-    return when (val value = unary(names)) {
+    return when (val value = nested { unary(names) }) {
       is Double -> -value
       is Duration -> -value
       else -> fail("type", operator)
@@ -217,7 +248,7 @@ internal class Interpreter(source: String) {
     left is Duration && right is Double && operator.text == "*" -> left * right
     left is Double && right is Duration && operator.text == "*" -> right * left
     left is Duration && right is Double && operator.text == "/" -> left / right
-    left is HapticPattern && right is HapticPattern && operator.text == "+" -> left + right
+    left is HapticPattern && right is HapticPattern && operator.text == "+" -> join(left, right, operator)
     else -> fail("type", operator)
   }
 
@@ -256,7 +287,9 @@ internal class Interpreter(source: String) {
 
     "repeated" -> {
       val times = arguments(names, "times").int("times", name)
-      checkCount(times * pattern.events.size, name)
+      count(1, name)
+      checkSize(times.toLong(), name)
+      checkSize(times.toLong() * pattern.events.size, name)
       guarded(name) { pattern.repeated(times) }
     }
 
@@ -265,7 +298,7 @@ internal class Interpreter(source: String) {
       pattern.reversed()
     }
 
-    "then" -> pattern then arguments(names, "other").required("other", "pattern", name)
+    "then" -> join(pattern, arguments(names, "other").required("other", "pattern", name), name)
 
     else -> fail("unknown", name)
   }
