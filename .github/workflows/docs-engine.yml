@@ -33,3 +33,5 @@ jobs:
             echo "::error::Build the engine again. See documentation/engine/README.md"
             exit 1
           }
+      - name: Check that no code can crash or freeze the page
+        run: node --test documentation/engine/test/limits.test.mjs
