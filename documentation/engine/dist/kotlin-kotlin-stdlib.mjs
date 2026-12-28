@@ -75,12 +75,12 @@ initMetadataForObject(Unit, 'Unit');
 initMetadataForClass(AbstractCollection, 'AbstractCollection', VOID, VOID, [Collection]);
 initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [AbstractCollection, Collection]);
 initMetadataForClass(IteratorImpl, 'IteratorImpl');
-initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, Collection, KtList]);
+initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtList, Collection]);
 initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
 initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [AbstractMap, KtMap]);
 initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtSet, Collection]);
 initMetadataForCompanion(Companion_1);
-initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, Collection, KtList]);
+initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, KtList, Collection]);
 initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [AbstractMutableMap, KtMap]);
 initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [KtSet, Collection, AbstractMutableSet]);
 initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
@@ -481,6 +481,9 @@ function coerceIn(_this__u8e3s4, minimumValue, maximumValue) {
     return maximumValue;
   return _this__u8e3s4;
 }
+function coerceAtLeast(_this__u8e3s4, minimumValue) {
+  return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
+}
 function coerceIn_0(_this__u8e3s4, range) {
   if (isInterface(range, ClosedFloatingPointRange)) {
     return coerceIn_2(_this__u8e3s4, range);
@@ -505,9 +508,6 @@ function coerceIn_2(_this__u8e3s4, range) {
   if (range.r())
     throw IllegalArgumentException_init_$Create$_0('Cannot coerce value to an empty range: ' + toString_1(range) + '.');
   return range.u(_this__u8e3s4, range.t()) && !range.u(range.t(), _this__u8e3s4) ? range.t() : range.u(range.s(), _this__u8e3s4) && !range.u(_this__u8e3s4, range.s()) ? range.s() : _this__u8e3s4;
-}
-function coerceAtLeast(_this__u8e3s4, minimumValue) {
-  return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
 }
 function map(_this__u8e3s4, transform) {
   return new TransformingSequence(_this__u8e3s4, transform);
@@ -4458,23 +4458,6 @@ function padStart(_this__u8e3s4, length, padChar) {
   padChar = padChar === VOID ? _Char___init__impl__6a9atx(32) : padChar;
   return toString_1(padStart_0(isCharSequence(_this__u8e3s4) ? _this__u8e3s4 : THROW_CCE(), length, padChar));
 }
-function isBlank(_this__u8e3s4) {
-  var tmp$ret$1;
-  $l$block: {
-    // Inline function 'kotlin.text.all' call
-    var inductionVariable = 0;
-    while (inductionVariable < charSequenceLength(_this__u8e3s4)) {
-      var element = charSequenceGet(_this__u8e3s4, inductionVariable);
-      inductionVariable = inductionVariable + 1 | 0;
-      if (!isWhitespace(element)) {
-        tmp$ret$1 = false;
-        break $l$block;
-      }
-    }
-    tmp$ret$1 = true;
-  }
-  return tmp$ret$1;
-}
 function padStart_0(_this__u8e3s4, length, padChar) {
   padChar = padChar === VOID ? _Char___init__impl__6a9atx(32) : padChar;
   if (length < 0)
@@ -4493,6 +4476,23 @@ function padStart_0(_this__u8e3s4, length, padChar) {
      while (!(i === last));
   sb.f(_this__u8e3s4);
   return sb;
+}
+function isBlank(_this__u8e3s4) {
+  var tmp$ret$1;
+  $l$block: {
+    // Inline function 'kotlin.text.all' call
+    var inductionVariable = 0;
+    while (inductionVariable < charSequenceLength(_this__u8e3s4)) {
+      var element = charSequenceGet(_this__u8e3s4, inductionVariable);
+      inductionVariable = inductionVariable + 1 | 0;
+      if (!isWhitespace(element)) {
+        tmp$ret$1 = false;
+        break $l$block;
+      }
+    }
+    tmp$ret$1 = true;
+  }
+  return tmp$ret$1;
 }
 function Destructured(match) {
   this.z7_1 = match;
@@ -5201,6 +5201,7 @@ export {
   protoOf as protoOf180f3jzyo7rfj,
   toString_1 as toString1pkumu07cwy4m,
   roundToLong as roundToLong2s902lrwaad4n,
+  coerceAtLeast as coerceAtLeast2bkz8m9ik7hep,
   coerceIn as coerceInlzh524ulyz3c,
   until as until1jbpn0z3f8lbg,
   replace as replace3le3ie7l9k8aq,
