@@ -12,8 +12,11 @@ description: 앱이 어떤 패턴을 울리는지 휴대폰 없이 확인합니�
 ```kotlin
 commonTest.dependencies {
     implementation("io.github.compose-jindong:jindong-test:<2.0 version>")
+    implementation("org.jetbrains.compose.ui:ui-test:<your Compose Multiplatform version>")
 }
 ```
+
+`ui-test`는 아래 예제에서 쓰는 Compose의 UI 테스트 라이브러리입니다. Android에서는 컴퓨터에서 실행하는 테스트에 Robolectric도 필요합니다.
 
 ## 무엇이 울렸는지 확인하기
 

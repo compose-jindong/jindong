@@ -12,8 +12,11 @@ Instead of vibrating, `jindong-test` records the patterns your app plays. It wor
 ```kotlin
 commonTest.dependencies {
     implementation("io.github.compose-jindong:jindong-test:<2.0 version>")
+    implementation("org.jetbrains.compose.ui:ui-test:<your Compose Multiplatform version>")
 }
 ```
+
+`ui-test` is the Compose library for UI tests, which the example below uses. On Android, tests that run on your computer also need Robolectric.
 
 ## Check what played
 

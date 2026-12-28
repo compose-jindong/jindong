@@ -12,11 +12,11 @@ Every line directly inside `Parallel` starts together. Group any part that shoul
 ```kotlin
 Jindong(opened) {
     Parallel {
-        Continuous(150.ms, sharpness = 0.3f)
+        Continuous(150.ms, HapticIntensity.LIGHT, sharpness = 0.3f)
         Sequence {
-            Transient(sharpness = 0.9f)
+            Transient(HapticIntensity.STRONG, sharpness = 0.9f)
             Delay(80.ms)
-            Transient(sharpness = 0.9f)
+            Transient(HapticIntensity.STRONG, sharpness = 0.9f)
         }
     }
 }
@@ -39,4 +39,4 @@ fun JindongScope.Parallel(content: @Composable JindongScope.() -> Unit)
 
 `Parallel` takes as long as its longest part. A `Delay` directly inside it does not move the other parts.
 
-Android phones can play only one strength at a time, so where two haptics overlap, you feel the stronger one.
+Android phones can play only one strength at a time, so where two haptics overlap, you feel the stronger one. That is why the clicks in the example are stronger than the rumble.

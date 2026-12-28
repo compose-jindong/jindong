@@ -29,6 +29,7 @@ fun Knob() {
     Button(
         onClick = {
             scope.launch {
+                angle.snapTo(0f)
                 angle.animateToWithHaptics(90f, executor, spring(dampingRatio = 0.4f)) {
                     onCrossing(90f) { transient() }
                     onSettle { transient(HapticIntensity.LIGHT) }

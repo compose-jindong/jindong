@@ -10,10 +10,18 @@ export function latestStable(metadata) {
   return versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
 }
 
+/** A pre-release comes before its release: 2.0.0-alpha10, 2.0.0-rc01, 2.0.0. */
+function byRelease(a, b) {
+  const [version, stage = ""] = a.split("-");
+  const [otherVersion, otherStage = ""] = b.split("-");
+  const compare = (x, y) => x.localeCompare(y, "en", { numeric: true });
+  return compare(version, otherVersion) || !stage - !otherStage || compare(stage, otherStage);
+}
+
 /** The newest 2.0 version in a maven-metadata.xml file, also if it is an alpha. */
 export function latestNext(metadata) {
   const versions = [...metadata.matchAll(/<version>(2\.[^<]+)<\/version>/g)].map((match) => match[1]);
-  return versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+  return versions.sort(byRelease).at(-1);
 }
 
 /**

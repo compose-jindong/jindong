@@ -3,7 +3,15 @@ title: Move from 1.x
 description: What changes in your code and its behavior when you move to 2.0
 ---
 
-[Install 2.0](/docs/guide/alpha-2) first. The compiler won't tell you about the changes in the first section, so you have to check those yourself.
+[Install 2.0](/docs/guide/alpha-2) first. The compiler won't tell you about the [changes without a compile error](#changes-without-a-compile-error), so you have to check those yourself.
+
+## Minimum versions
+
+| Platform | 1.x | 2.0 |
+|---|---|---|
+| Android `minSdk` | 24, but haptics played only on 26 and later | 26 |
+| iOS | 14 | 15 |
+| Kotlin | 2.3.0 | 2.4.0 with iOS, 2.3.0 for Android only |
 
 ## Changes without a compile error
 
@@ -45,11 +53,10 @@ In 1.x, reading `LocalX.current` inside `Jindong { }` gave you the default value
 
 ### A pause at the end counts toward the length
 
-`HapticPattern.durationMs` now includes the pause at the end of a pattern. That changes three things:
+`HapticPattern.durationMs` now includes the pause at the end of a pattern. That changes two things:
 
 - `Clip`, `then`, and repetition keep that pause.
 - `reversed()` moves it to the start.
-- Two patterns that differ only in that pause are no longer equal. If the pattern is a key, changing just the pause plays it.
 
 ```kotlin
 val tick = buildHapticPattern {
@@ -64,6 +71,14 @@ Jindong(taps) {
 ```
 
 In 1.x, `Clip` dropped the pause at the end of a pattern. If you added a `Delay` after `Clip` to make up for it, you now get two pauses, so remove one of them.
+
+### Identical patterns are now equal
+
+In 1.x, two patterns from separate `buildHapticPattern` calls were never equal. Now they are equal if their haptics and length match. If a pattern is a key, replacing it with an identical one no longer plays it. To play it again, add a key that changes, such as a counter:
+
+```kotlin
+Jindong(tick, taps) { Clip(tick) }
+```
 
 ### play() throws when a haptic fails
 
