@@ -1,0 +1,75 @@
+---
+title: Transient and Continuous
+description: A crisp tap, and a vibration with a shape
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+`Transient` is one short hit, like a click. `Continuous` is a vibration with a length, like [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic), that can also change while it plays.
+
+```kotlin
+import io.github.compose.jindong.core.dsl.hapticCurve
+
+val swell = hapticCurve {
+    point(0.ms, 0f)
+    point(80.ms, 0.8f)
+    point(300.ms, 0f)
+}
+
+Jindong(taps) {
+    Repeat(3) {
+        Transient(HapticIntensity.STRONG, sharpness = 0.9f)
+        Delay(80.ms)
+    }
+    Continuous(300.ms, intensityCurve = swell)
+}
+```
+
+## Signature
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.Transient(
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+)
+
+@Composable
+fun JindongScope.Continuous(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+    intensityCurve: HapticCurve? = null,
+    sharpnessCurve: HapticCurve? = null,
+)
+```
+
+| Parameter | What it does |
+|---|---|
+| `duration` | How long it vibrates. At least 1 ms. |
+| `intensity` | How strong it is |
+| `sharpness` | From 0 (dull) to 1 (crisp) |
+| `intensityCurve` | Changes the strength over time. It replaces `intensity`. |
+| `sharpnessCurve` | Changes the sharpness over time. It replaces `sharpness`. |
+
+## A Transient takes no time
+
+The next line starts at the same moment. Put a `Delay` between two hits, as in the example above.
+
+## Curves
+
+`hapticCurve { }` draws straight lines between its points.
+
+- The first point is at 0 ms. The last one is at the end of the vibration.
+- Each point is later than the one before it.
+- Values go from 0 to 1. A strength of 0 is silent.
+
+## On the phone
+
+iPhones play the sharpness and the curves. Android phones differ. Many cannot play sharpness at all, and Jindong plays the curve in small steps where the phone has no smooth curves. To see what a phone will do, call `rememberHapticPlaybackDiagnostics(pattern)`.
+
+Without Compose, write `transient` and `continuous` in `buildHapticPattern { }`.

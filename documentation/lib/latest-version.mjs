@@ -10,20 +10,30 @@ export function latestStable(metadata) {
   return versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
 }
 
+/** The newest 2.0 version in a maven-metadata.xml file, also if it is an alpha. */
+export function latestNext(metadata) {
+  const versions = [...metadata.matchAll(/<version>(2\.[^<]+)<\/version>/g)].map((match) => match[1]);
+  return versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+}
+
 /**
  * Reads the version for the install code from Maven Central. A failure stops the build, so that the
  * site keeps its last good version. To build offline, set JINDONG_VERSION.
+ * `next` is undefined until the first 2.0 version is out.
  */
-export async function latestVersion() {
-  if (process.env.JINDONG_VERSION) return process.env.JINDONG_VERSION;
+export async function latestVersions() {
+  if (process.env.JINDONG_VERSION) {
+    return { stable: process.env.JINDONG_VERSION, next: process.env.JINDONG_NEXT_VERSION };
+  }
   let cause;
   for (let attempt = 0; attempt < 4; attempt++) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
     try {
       const response = await fetch(METADATA_URL, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const version = latestStable(await response.text());
-      if (version) return version;
+      const metadata = await response.text();
+      const stable = latestStable(metadata);
+      if (stable) return { stable, next: latestNext(metadata) };
       throw new Error("no stable version in the metadata");
     } catch (error) {
       cause = error;

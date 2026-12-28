@@ -1,0 +1,85 @@
+---
+title: Testing
+description: Check which patterns your app plays, without a phone
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+`jindong-test` writes down the patterns that your app plays instead of vibrating. It works in common tests, with any test framework.
+
+```kotlin
+commonTest.dependencies {
+    implementation("io.github.compose-jindong:jindong-test:<2.0 version>")
+}
+```
+
+## Check what played
+
+Put `JindongTestProvider` around the screen. It also replaces every `JindongProvider` inside, so you do not change the app.
+
+```kotlin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.Clip
+import io.github.compose.jindong.test.JindongTestProvider
+import io.github.compose.jindong.test.RecordingHapticExecutor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+val paid = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(100.ms)
+}
+
+@Composable
+fun Checkout() {
+    var payments by remember { mutableStateOf(0) }
+    Jindong(payments) { Clip(paid) }
+    Button(onClick = { payments++ }) { Text("Pay") }
+}
+
+@OptIn(ExperimentalTestApi::class)
+class CheckoutTest {
+    @Test
+    fun payingPlaysThePattern() = runComposeUiTest {
+        val haptics = RecordingHapticExecutor()
+        setContent {
+            JindongTestProvider(haptics) { Checkout() }
+        }
+
+        onNodeWithText("Pay").performClick()
+        waitForIdle()
+
+        assertEquals(listOf(paid), haptics.playedPatterns)
+    }
+}
+```
+
+`playedPatterns` has every pattern that started. `cancelledPatterns` has the ones that stopped before their end.
+
+Patterns that you play with `play()` or `HapticManager` do not go through a provider, so they are not in the list.
+
+## Check what stopped
+
+By default, each pattern ends at once in a test. To let it take its time on the test clock, write:
+
+```kotlin
+val haptics = RecordingHapticExecutor(finishesImmediately = false)
+```
+
+## Pretend to be another phone
+
+```kotlin
+val noMotor = RecordingHapticExecutor(isSupported = false)
+val oneStrength = RecordingHapticExecutor(hasAmplitudeControl = false)
+```
+
+`rememberHapticCapabilities()` then reports these values. A test cannot tell you how a pattern feels, so try it on a phone too.

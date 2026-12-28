@@ -1,0 +1,118 @@
+---
+title: Move from 1.x
+description: What changes in your code when you go to 2.0
+---
+
+[Install 2.0](/docs/guide/alpha-2) first. The compiler does not tell you about the first four changes below, so check those by hand.
+
+## Changes without an error
+
+### Patterns no longer play on entry
+
+`Jindong` now plays only when a key changes. A pattern that should also play when the screen opens needs the option:
+
+```diff
+- Jindong(Unit) {
++ Jindong(Unit, playOnInitialComposition = true) {
+      Haptic(100.ms)
+  }
+```
+
+| In 1.x | In 2.0 |
+|---|---|
+| `Jindong(taps) { }` played on entry and on each change | It plays on each change only |
+| `Jindong(Unit) { }` played on entry | It never plays. Add `playOnInitialComposition = true`. |
+| `if (visible) Jindong(key) { }` played when it appeared | It is silent when it appears. Add the option. |
+| `playOnInitialComposition = false` | This is the default now. You can delete it. |
+
+### Android treats haptics as touch feedback
+
+In 1.x, Android 13 and later counted most patterns as media. Now they follow the **touch feedback** setting of the phone. If a person turned that setting off, they feel nothing.
+
+Choose another [usage](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) for anything that is not an answer to a touch. `Media` is closest to 1.x.
+
+```kotlin
+JindongProvider(usage = HapticUsage.Media) { App() }
+
+HapticManager.setUsage(HapticUsage.Alarm) // without Compose
+```
+
+Alarms, notifications, and calls need their own usage to play in the background.
+
+### Patterns read your CompositionLocals
+
+Inside `Jindong { }`, `LocalX.current` now gives the value from your app. In 1.x it gave the default value.
+
+### A pause at the end counts
+
+`HapticPattern.durationMs` now includes silence at the end of a pattern. This changes three things:
+
+- `Clip`, `then`, and repetition keep that pause.
+- `reversed()` moves it to the start.
+- Two patterns that differ only in that pause are not equal, so a change plays the pattern when it is a key.
+
+```kotlin
+val tick = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+}
+
+Jindong(taps) {
+    Clip(tick) // starts at 0 ms
+    Clip(tick) // starts at 100 ms. In 1.x it started at 50 ms.
+}
+```
+
+If you wrote a `Delay` after `Clip` because of this, remove one of the two pauses.
+
+## Changes with an error
+
+### Jindong needs a key
+
+```diff
+- Jindong {
++ Jindong(Unit, playOnInitialComposition = true) {
+```
+
+### Device capabilities
+
+`HapticCapabilities` is now in `io.github.compose.jindong.core.executor`. `platform` and `HapticPlatform` are gone. Ask what the phone can do instead:
+
+```diff
+- if (phone.platform == HapticPlatform.Android && !phone.hasAmplitudeControl) {
++ if (phone.isSupported && !phone.hasAmplitudeControl) {
+```
+
+### iOS sharpness
+
+Sharpness works on both platforms now, so it is a normal parameter. `IosHapticParameters(sharpness = …)` still compiles with a warning. Its other parameters, which never did anything, are gone.
+
+```diff
+- haptic(100.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
++ continuous(100.ms, HapticIntensity.STRONG, sharpness = 0.8f)
+```
+
+### Pattern objects
+
+This matters only if you create `HapticPattern` yourself. The second value is now the duration, not the element tree:
+
+```kotlin
+val pattern = HapticPattern(events, durationMs = 200L)
+val (scheduledEvents, durationMs) = pattern
+```
+
+`HapticElement`, `SequenceElement`, and the other element classes are internal. Build patterns with `buildHapticPattern`.
+
+## Values that are now rejected
+
+These throw `IllegalArgumentException` before anything plays:
+
+- a duration that is negative or infinite, or a haptic shorter than 1 ms
+- a pattern with more than 10,000 haptics after its repetitions
+- a `timeStretch` that makes a haptic shorter than 1 ms
+
+A custom strength outside 0 to 1 still moves to the nearest limit.
+
+## Libraries built on Jindong
+
+The compiled form of the API changed. A library that uses Jindong 1.x has to be built again with 2.0.

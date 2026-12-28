@@ -1,0 +1,63 @@
+---
+title: HapticPlayer
+description: 손가락을 따라 이어지는 진동
+---
+
+<Callout type="warn">
+[2.0](/docs/guide/alpha-2)에서도 실험 단계인 기능입니다. 실제 Android 휴대폰에서 어떤 느낌인지 아직 확인하지 않았습니다.
+</Callout>
+
+패턴은 시작할 때 모양이 정해집니다. 당긴 거리에 따라 세지는 진동처럼 울리는 도중에 세기를 바꾸고 싶다면 `HapticPlayer`를 씁니다.
+
+```kotlin
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import io.github.compose.jindong.core.ExperimentalJindongApi
+import io.github.compose.jindong.rememberHapticPlayer
+
+@OptIn(ExperimentalJindongApi::class)
+@Composable
+fun PullArea() {
+    val player = rememberHapticPlayer()
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(player) {
+                detectVerticalDragGestures(
+                    onDragStart = { player.start(intensity = 0.2f) },
+                    onDragEnd = { player.stop() },
+                    onDragCancel = { player.stop() },
+                ) { change, _ ->
+                    player.update(intensity = change.position.y / size.height, sharpness = 0.5f)
+                }
+            },
+    )
+}
+```
+
+## 할 수 있는 일
+
+| 멤버 | 하는 일 |
+|---|---|
+| `start(intensity, sharpness)` | 진동을 시작합니다. 이미 울리고 있으면 다시 시작합니다. |
+| `update(intensity, sharpness)` | 울리는 진동을 바꿉니다. 손가락이 움직일 때마다 불러도 됩니다. |
+| `stop()` | 멈춥니다 |
+| `isActive` | 울리는 중인지 알려 줍니다. Compose 상태는 아닙니다. |
+| `failure` | 마지막 `start`가 실패했다면 그 까닭입니다 |
+
+세기와 선명도는 0부터 1까지입니다.
+
+## 저절로 멈출 때
+
+- 마지막 `start`나 `update`에서 10초가 지났을 때. 가만히 누르고 있는 손가락은 신호를 보내지 않으므로, 계속 울리려면 `update`를 다시 부르세요.
+- 컴포저블이 화면에서 사라질 때
+- 같은 `JindongProvider`에서 다른 패턴이 울릴 때
+
+## 휴대폰에서는
+
+iPhone은 바뀔 때마다 따라갑니다. Android는 1초에 20번까지만 따라가고, 아주 작은 변화는 건너뛰며, 선명도는 쓰지 않습니다.

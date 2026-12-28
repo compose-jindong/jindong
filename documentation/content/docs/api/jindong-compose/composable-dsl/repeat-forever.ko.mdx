@@ -1,0 +1,55 @@
+---
+title: RepeatForever
+description: 멈출 때까지 패턴을 되풀이합니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+걸려 온 전화처럼 언제 끝날지 모르는 진동에 씁니다.
+
+```kotlin
+if (ringing) {
+    Jindong(Unit, playOnInitialComposition = true) {
+        RepeatForever {
+            Haptic(400.ms)
+            Delay(600.ms)
+        }
+    }
+}
+```
+
+`ringing`이 `false`가 되면 `Jindong`이 화면에서 사라지고 진동도 멈춥니다. 키가 바뀌거나 다른 패턴이 울려도 멈춥니다.
+
+되풀이는 휴대폰이 직접 하므로 박자가 밀리지 않습니다.
+
+## 시그니처
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.RepeatForever(content: @Composable JindongScope.() -> Unit)
+```
+
+| 매개변수 | 하는 일 |
+|---|---|
+| `content` | 되풀이할 한 바퀴입니다. 끝에 적은 `Delay`도 들어갑니다. |
+
+`RepeatForever` 앞에 적은 줄은 처음에 한 번만 울립니다.
+
+## 적을 수 있는 곳
+
+`Jindong { }` 바로 안의 마지막 줄에만 적을 수 있습니다. 다른 곳에 적으면 `IllegalArgumentException`이 납니다.
+
+| 이렇게는 안 됩니다 | 이렇게 하세요 |
+|---|---|
+| `RepeatForever` 다음에 줄이 있음 | 앞으로 옮깁니다 |
+| `Repeat`, `Sequence`, `Parallel` 안에 있음 | 맨 바깥으로 옮깁니다 |
+| 길이가 없는 `Transient`만 들어 있음 | `Delay`를 더합니다 |
+| 바로 앞에 `Transient`가 있음 | 사이에 1ms 이상의 `Delay`를 넣습니다 |
+
+## 앱이 백그라운드로 갈 때
+
+진동이 멈출 수 있고, 저절로 다시 시작하지 않습니다. 다시 울리려면 키를 바꾸세요.

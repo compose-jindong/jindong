@@ -1,0 +1,85 @@
+---
+title: 애니메이션 햅틱
+description: 애니메이션이 어떤 값을 지나거나 멈추는 순간에 울립니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+`animateToWithHaptics`는 `Animatable`을 움직이면서 도중에 진동을 울립니다. 울리는 시각은 애니메이션에서 계산하므로 스프링이나 시간을 바꿔도 어긋나지 않습니다.
+
+```kotlin
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.animation.animateToWithHaptics
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.rememberHapticExecutor
+import kotlinx.coroutines.launch
+
+@Composable
+fun Knob() {
+    val executor = rememberHapticExecutor()
+    val scope = rememberCoroutineScope()
+    val angle = remember { Animatable(0f) }
+
+    Button(
+        onClick = {
+            scope.launch {
+                angle.animateToWithHaptics(90f, executor, spring(dampingRatio = 0.4f)) {
+                    onCrossing(90f) { transient() }
+                    onSettle { transient(HapticIntensity.LIGHT) }
+                }
+            }
+        },
+    ) {
+        Text("돌리기")
+    }
+}
+```
+
+## 진동을 놓는 곳
+
+| 함수 | 울리는 순간 |
+|---|---|
+| `onCrossing(value) { velocity -> }` | 애니메이션이 `value`를 지날 때마다 |
+| `onSettle { }` | 목표에 닿아 애니메이션이 끝날 때 |
+
+블록에는 `buildHapticPattern { }`과 같은 줄을 적습니다. `onCrossing`은 값마다 여러 번 부를 수 있습니다.
+
+`velocity`는 값이 커지는 동안 양수입니다. 한 방향으로 지날 때만 울리려면 이렇게 씁니다.
+
+```kotlin
+onCrossing(45f) { velocity ->
+    if (velocity > 0f) transient(HapticIntensity.STRONG)
+}
+```
+
+어떤 값에 딱 멈추는 것은 지나간 것이 아닙니다. 끝나는 순간에는 `onSettle`을 쓰세요.
+
+스프링은 목표를 여러 번 지나칩니다. 계속 떨리는 느낌이 나지 않도록 느리게 지날 때는 울리지 않습니다. 모두 느끼고 싶다면 `minRelativeSpeed = 0f`를 적으세요.
+
+## 애니메이션이 중간에 멈추면
+
+코루틴을 취소하거나 같은 `Animatable`에 다른 애니메이션을 시작하면 진동도 멈춥니다.
+
+## 시그니처
+
+`jindong-compose` · `io.github.compose.jindong.animation`
+
+```kotlin
+suspend fun Animatable<Float, AnimationVector1D>.animateToWithHaptics(
+    targetValue: Float,
+    executor: HapticExecutor,
+    animationSpec: AnimationSpec<Float> = spring(),
+    initialVelocity: Float = velocity,
+    haptics: AnimationHapticsScope.() -> Unit,
+): AnimationResult<Float, AnimationVector1D>
+```
+
+`rememberHapticExecutor()`는 위쪽 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)의 연결을 돌려줍니다. 연결은 `JindongProvider`가 닫으므로 `release()`를 부르지 마세요.
+
+애니메이션은 60초 안에 끝나야 합니다. `Animatable`을 쓰지 않는 애니메이션이라면 `TargetBasedAnimation.toHapticPattern { }`으로 패턴을 만들어 직접 울리세요.

@@ -1,0 +1,85 @@
+---
+title: 테스트하기
+description: 앱이 어떤 패턴을 울리는지 휴대폰 없이 확인합니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+`jindong-test`는 진동을 울리는 대신 앱이 울린 패턴을 적어 둡니다. 공통 테스트에서 쓸 수 있고, 테스트 프레임워크를 가리지 않습니다.
+
+```kotlin
+commonTest.dependencies {
+    implementation("io.github.compose-jindong:jindong-test:<2.0 version>")
+}
+```
+
+## 무엇이 울렸는지 확인하기
+
+화면을 `JindongTestProvider`로 감쌉니다. 안에 있는 `JindongProvider`까지 모두 대신하므로 앱은 고치지 않아도 됩니다.
+
+```kotlin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.dsl.buildHapticPattern
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.Clip
+import io.github.compose.jindong.test.JindongTestProvider
+import io.github.compose.jindong.test.RecordingHapticExecutor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+val paid = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+    haptic(100.ms)
+}
+
+@Composable
+fun Checkout() {
+    var payments by remember { mutableStateOf(0) }
+    Jindong(payments) { Clip(paid) }
+    Button(onClick = { payments++ }) { Text("결제") }
+}
+
+@OptIn(ExperimentalTestApi::class)
+class CheckoutTest {
+    @Test
+    fun payingPlaysThePattern() = runComposeUiTest {
+        val haptics = RecordingHapticExecutor()
+        setContent {
+            JindongTestProvider(haptics) { Checkout() }
+        }
+
+        onNodeWithText("결제").performClick()
+        waitForIdle()
+
+        assertEquals(listOf(paid), haptics.playedPatterns)
+    }
+}
+```
+
+`playedPatterns`에는 시작한 패턴이 모두 들어 있습니다. `cancelledPatterns`에는 끝나기 전에 멈춘 패턴이 들어 있습니다.
+
+`play()`나 `HapticManager`로 울린 패턴은 `JindongProvider`를 거치지 않으므로 기록되지 않습니다.
+
+## 멈췄는지 확인하기
+
+테스트에서는 패턴이 곧바로 끝납니다. 테스트 시계에 맞춰 제 길이만큼 울리게 하려면 이렇게 적습니다.
+
+```kotlin
+val haptics = RecordingHapticExecutor(finishesImmediately = false)
+```
+
+## 다른 휴대폰인 척하기
+
+```kotlin
+val noMotor = RecordingHapticExecutor(isSupported = false)
+val oneStrength = RecordingHapticExecutor(hasAmplitudeControl = false)
+```
+
+`rememberHapticCapabilities()`가 이 값을 돌려줍니다. 어떤 느낌인지는 테스트로 알 수 없으니 휴대폰에서도 울려 보세요.

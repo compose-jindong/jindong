@@ -1,0 +1,40 @@
+---
+title: HapticPresets
+description: Ready-made patterns for common moments
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha. The patterns have not been tuned on real phones yet, so they can change.
+</Callout>
+
+Start with a preset when you do not want to design a pattern.
+
+```kotlin
+import io.github.compose.jindong.core.HapticPresets
+
+Jindong(saves) {
+    Clip(HapticPresets.Success)
+}
+```
+
+| Preset | What it plays |
+|---|---|
+| `Success` | Two quick taps, the second one stronger |
+| `Warning` | Two slow, soft buzzes |
+| `Error` | Four fast, strong taps |
+| `Selection` | One tiny tap, for moving between options |
+| `LightImpact` | One short, soft hit |
+| `HeavyImpact` | One long, strong hit |
+
+Each one is a normal pattern. You can play it without Compose or [change it](/docs/api/jindong-core/pattern-transforms):
+
+```kotlin
+HapticPresets.Error.play()
+HapticPresets.Success.scaleIntensity(0.5f).play()
+```
+
+The presets also differ in length and rhythm, so you can tell them apart on a phone with only one strength.
+
+They are patterns of Jindong. They do not copy the haptics that Android and iOS play for their own buttons.
+
+`jindong-core` · `io.github.compose.jindong.core`

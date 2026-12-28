@@ -1,0 +1,66 @@
+---
+title: HapticTicks
+description: One tick each time a value passes a step
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+Give it a value and the size of a step. It ticks on sliders, dials, and pickers without a key of your own.
+
+```kotlin
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.*
+import io.github.compose.jindong.HapticTicks
+
+@Composable
+fun VolumeSlider() {
+    var volume by remember { mutableFloatStateOf(0.5f) }
+
+    HapticTicks(value = { volume }, step = 0.1f)
+
+    Slider(value = volume, onValueChange = { volume = it })
+}
+```
+
+To change the tick, write your own pattern in the block:
+
+```kotlin
+HapticTicks(value = { angle }, step = 15f) {
+    Transient(HapticIntensity.STRONG)
+}
+```
+
+## Signature
+
+`jindong-compose` · `io.github.compose.jindong`
+
+```kotlin
+@Composable
+fun HapticTicks(
+    value: () -> Float,
+    step: Float,
+    content: @Composable JindongScope.() -> Unit = { Transient(HapticIntensity.MEDIUM, sharpness = 0.8f) },
+)
+```
+
+| Parameter | What it does |
+|---|---|
+| `value` | Reads the value from Compose state. Your screen does not recompose for it. |
+| `step` | The distance between two ticks. It must be greater than 0. |
+| `content` | The pattern of one tick |
+
+## When it ticks
+
+With `step = 0.1f`:
+
+| The value goes | You feel |
+|---|---|
+| to its first position | Nothing |
+| from 0.0 to 0.1 | One tick |
+| from 0.05 to 0.15 | One tick |
+| from 0.12 to 0.18 | Nothing |
+| from 0.0 to 0.95 in one jump | One tick |
+
+A new tick replaces the one before it, so ticks never pile up.

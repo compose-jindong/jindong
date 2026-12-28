@@ -1,0 +1,42 @@
+---
+title: Parallel
+description: Starts several haptics at the same moment
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+Every line directly inside `Parallel` starts together. Use [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) for a part that has its own order.
+
+```kotlin
+Jindong(opened) {
+    Parallel {
+        Continuous(150.ms, sharpness = 0.3f)
+        Sequence {
+            Transient(sharpness = 0.9f)
+            Delay(80.ms)
+            Transient(sharpness = 0.9f)
+        }
+    }
+}
+```
+
+A low rumble plays for 150 ms, with a click at the start and another at 80 ms.
+
+## Signature
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.Parallel(content: @Composable JindongScope.() -> Unit)
+```
+
+| Parameter | What it does |
+|---|---|
+| `content` | The haptics that start together |
+
+`Parallel` takes as long as its longest part. A `Delay` directly inside it does not move the other parts.
+
+Android phones play one strength at a time, so the strongest haptic wins where two overlap.
