@@ -111,6 +111,14 @@ This is a warning.
 </Callout>
 ```
 
+### Install Versions
+
+Write `<version>` in the install code of `jindong-core` and `jindong-compose`. The build replaces it with the latest stable version on Maven Central. If the build cannot read the version, it fails. To build offline, set the version yourself:
+
+```bash
+JINDONG_VERSION=1.2.0 yarn build
+```
+
 ## Navigation
 
 ### Adding Pages
