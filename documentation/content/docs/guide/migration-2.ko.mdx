@@ -142,9 +142,10 @@ val (scheduledEvents, durationMs) = pattern
 
 아래 값을 넣으면 울리기 전에 `IllegalArgumentException`이 납니다.
 
-- 음수이거나 무한한 시간, 1ms보다 짧은 진동
+- 음수이거나 무한한 시간
+- 0.5ms보다 짧아서 0ms로 반올림되는 `haptic`과 `Haptic`. 1.x에서는 0ms인 진동을 오류 없이 건너뛰었습니다.
 - 반복을 모두 펼쳤을 때 진동이 10,000개를 넘는 패턴
-- 진동을 1ms보다 짧게 만드는 `timeStretch`
+- 진동의 길이가 0ms로 반올림되게 만드는 `timeStretch`
 
 세기가 0부터 1까지를 벗어나면 1.x에서처럼 0과 1 가운데 가까운 값으로 맞춥니다.
 

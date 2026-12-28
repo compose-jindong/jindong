@@ -142,9 +142,10 @@ You can no longer use `HapticElement`, `SequenceElement`, and the other element 
 
 These values throw `IllegalArgumentException` before anything plays:
 
-- a duration that is negative or infinite, or a haptic shorter than 1 ms
+- a duration that is negative or infinite
+- a `haptic` or `Haptic` shorter than 0.5 ms, which rounds to 0 ms. In 1.x, a haptic of 0 ms was skipped without an error.
 - a pattern with more than 10,000 haptics after its repetitions
-- a `timeStretch` that makes a haptic shorter than 1 ms
+- a `timeStretch` that makes a haptic round to 0 ms
 
 As in 1.x, a strength below 0 becomes 0, and one above 1 becomes 1.
 
