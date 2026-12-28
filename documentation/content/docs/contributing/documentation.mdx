@@ -71,6 +71,14 @@ Write `<version>` in the install code of `jindong-core` and `jindong-compose`. T
 JINDONG_VERSION=1.2.0 yarn build
 ```
 
+### When 2.0.0 is released
+
+The build then writes `2.0.0` into every install code, also on the pages that describe 1.x. So change these in the same release:
+
+- Rewrite the 1.x pages for 2.0, starting with [Install](/docs/guide/getting-started), or give their install code a fixed 1.x version.
+- Remove every sentence that calls 2.0 an alpha. Search for "alpha" and "알파" in `content/docs` and in both READMEs.
+- Put `2.0.0` in the install code of both READMEs before you publish the release. Otherwise the Publish workflow stops.
+
 ## Add a page
 
 1. Create the file in `guide`, `recipes`, or `api`.
