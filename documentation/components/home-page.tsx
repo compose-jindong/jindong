@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import logo from "@/app/assets/icon.svg";
 import { CopyLine } from "@/components/copy-line";
+import { DemoVideo } from "@/components/demo-video";
 import { SandBand, SandPage } from "@/components/pattern/ground";
 import { LikeDemo } from "@/components/pattern/like-demo";
 import { Playground } from "@/components/pattern/playground";
@@ -62,6 +63,14 @@ export function HomePage({ lang }: { lang: string }) {
         </section>
 
         <SandBand grounds={DOWN_UP} strength={0.8} />
+
+        <section className="home-demo" data-ground="up">
+          <div className="home-text">
+            <h2>{t.demoTitle}</h2>
+            <p>{t.demoBody}</p>
+          </div>
+          <DemoVideo alt={t.demoAlt} play={t.demoPlay} pause={t.demoPause} note={t.demoNote} />
+        </section>
 
         <section className="home-phones" data-ground="up">
           <div className="home-text">

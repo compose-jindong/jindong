@@ -52,6 +52,20 @@
 .copy-line code { flex: 1; min-width: 0; padding: 1.125rem 1.25rem; font: 600 1rem/1.6 var(--font-mono); overflow-wrap: anywhere; color: var(--code-ink); }
 .copy-line button { flex: none; min-width: 5rem; padding: 0 1.25rem; border: 0; background: none; font: 700 1rem var(--font-body); color: var(--code-value); cursor: pointer; }
 
+.home .home-demo { padding-block: 0 5.5rem; }
+.home-demo .home-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+.home-demo .home-text p { margin: 0.35rem 0 0; }
+.demo-video { margin: 2rem 0 0; }
+.demo-video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #fef5e2; }
+.demo-video-frame :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demo-video-frame video { opacity: 0; }
+.demo-video-frame video[data-shown] { opacity: 1; }
+.demo-video figcaption { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 0.5rem; line-height: 1.6; color: var(--ink-soft); }
+.demo-video figcaption p { margin: 0; }
+.demo-video code { font: 500 0.9375em var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+.demo-video button { flex: none; min-height: 2.75rem; padding: 0; border: 0; background: none; font: 700 1rem var(--font-body); color: var(--violet); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer; }
+.demo-video button:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+
 .home .home-phones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; padding-block: 0; }
 .home-phones .home-text { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
 .home-phones .home-text p { margin: 0.35rem 0 0; }
@@ -97,8 +111,8 @@
   .site-header, .home main > section:not(.playground), .site-footer { padding-inline: 1.75rem; }
   .home .home-install, .home .home-state { grid-template-columns: minmax(0, 1fr); }
   .home .home-phones { gap: 2.5rem; }
-  .home-phones .home-text { display: block; }
-  .home-phones .home-text p { margin-top: 1.25rem; }
+  :is(.home-phones, .home-demo) .home-text { display: block; }
+  :is(.home-phones, .home-demo) .home-text p { margin-top: 1.25rem; }
 }
 @media (max-width: 767px) {
   .site-header, .home main > section:not(.playground), .site-footer { padding-inline: 1.25rem; }
@@ -110,6 +124,9 @@
   .home .home-install { padding-top: 1rem; }
   .home .home-phones, .home .home-state { grid-template-columns: minmax(0, 1fr); }
   .home .home-state { padding-top: 4rem; }
+  .home .home-demo { padding-bottom: 4rem; }
+  .demo-video-frame { aspect-ratio: 4 / 5; }
+  .demo-video figcaption { display: block; }
   .home-recipes li a { grid-template-columns: 6rem minmax(0, 1fr); gap: 0 1rem; }
   .home-recipe-wave { grid-row: span 2; }
   .home-recipes li strong { align-self: end; font-size: 1.1875rem; }
