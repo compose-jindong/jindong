@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 fun RealtimePlate(
   player: HapticPlayer,
   modifier: Modifier = Modifier,
-  onChange: (intensity: Float, sharpness: Float) -> Unit = { _, _ -> },
 ) {
   val colors = JindongTheme.colors
   var mode by remember { mutableStateOf(plateModes.first()) }
@@ -89,12 +88,10 @@ fun RealtimePlate(
         mode = plateModes[(sharpness * plateModes.size).toInt().coerceAtMost(plateModes.lastIndex)]
         level = maxOf(0.05f, intensity)
         if (isStart) player.start(intensity, sharpness) else player.update(intensity, sharpness)
-        onChange(intensity, sharpness)
       },
       onRelease = {
         player.stop()
         level = 0f
-        onChange(0f, 0f)
       },
     )
   }

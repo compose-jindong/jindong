@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
@@ -52,6 +53,7 @@ import io.github.compose.jindong.sample.sand.Dunes
 import io.github.compose.jindong.sample.sand.Strikes
 import io.github.compose.jindong.sample.theme.JindongTheme
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // Places of the hill, as parts of the width. Both leave room for a wide swing.
@@ -61,8 +63,11 @@ private const val RIGHT = 0.7f
 private const val SPAN_MS = 1000f
 private const val WIDTH_MS = 150
 
-private const val CODE = """
-place.animateToWithHaptics(target, executor) {
+private fun code(damping: Float) = """
+place.animateToWithHaptics(
+  target, executor,
+  spring(dampingRatio = ${formatFixed(damping, 2)}f, stiffness = 200f),
+) {
   onCrossing(target) {
     transient(HapticIntensity.STRONG)
   }
@@ -70,6 +75,9 @@ place.animateToWithHaptics(target, executor) {
     transient(HapticIntensity.LIGHT)
   }
 }"""
+
+/** The library leaves out a crossing that is slower than this part of the quickest one. So does the sand. */
+private const val SLOWEST_CROSSING = 0.1f
 
 /** A heap of sand on a spring. The motion itself times the vibrations. */
 @Composable
@@ -82,12 +90,23 @@ fun SpringExample(close: @Composable () -> Unit, strip: @Composable () -> Unit) 
 
   LaunchedEffect(place) {
     var last = place.value
+    var line = place.targetValue
+    var quickest = 0f
     snapshotFlow { place.value }.collect { now ->
-      val line = place.targetValue
-      if ((last < line) != (now < line) && last != line) strikes.hit(0)
+      if (line != place.targetValue) {
+        line = place.targetValue
+        quickest = 0f
+      }
+      val speed = abs(place.velocity)
+      if ((last < line) != (now < line) && last != line) {
+        quickest = maxOf(quickest, speed)
+        if (speed >= quickest * SLOWEST_CROSSING) strikes.hit(0)
+      }
       last = now
     }
   }
+  // Without animations the value jumps to the target, and the library plays nothing.
+  val moves = scope.coroutineContext[MotionDurationScale]?.scaleFactor != 0f
   val push = {
     val target = if (place.targetValue == LEFT) RIGHT else LEFT
     scope.launch {
@@ -104,7 +123,7 @@ fun SpringExample(close: @Composable () -> Unit, strip: @Composable () -> Unit) 
     writing = { modifier, isShort ->
       WritingColumn(modifier) {
         Headline("Spring", "You feel it pass the line, and come to rest", isShort, close)
-        CodeText(CODE, Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp))
+        CodeText(code(1f - bounce), Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp))
       }
     },
     wave = { modifier, baseline ->
@@ -126,7 +145,7 @@ fun SpringExample(close: @Composable () -> Unit, strip: @Composable () -> Unit) 
       val slider = @Composable { modifier: Modifier ->
         TaperSlider("Bounce", formatFixed(bounce, 2), bounce, { bounce = it }, modifier, range = 0f..0.9f)
       }
-      val button = @Composable { modifier: Modifier -> FeelButton("Push it", "Push again while it swings", push, modifier) }
+      val button = @Composable { modifier: Modifier -> FeelButton("Push it", if (moves) "Push again while it swings" else "Animations are off, so nothing swings", push, modifier) }
       if (isWide) {
         Row(verticalAlignment = Alignment.CenterVertically) {
           slider(Modifier.weight(0.42f))

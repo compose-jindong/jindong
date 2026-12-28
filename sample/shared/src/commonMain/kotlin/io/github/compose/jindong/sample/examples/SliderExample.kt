@@ -85,7 +85,8 @@ fun SliderExample(close: @Composable () -> Unit, strip: @Composable () -> Unit) 
           onChange = { new ->
             val from = notch(volume)
             val to = notch(new)
-            for (crossed in minOf(from, to) until maxOf(from, to)) strikes.hit(crossed)
+            // Several notches at once play one tick, so only the last hill shakes.
+            if (from != to) strikes.hit(if (to > from) to - 1 else to)
             volume = new
           },
         )
