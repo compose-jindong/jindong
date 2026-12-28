@@ -27,7 +27,7 @@ Jindong is a declarative haptics library for Kotlin Multiplatform. Write a vibra
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.compose-jindong:jindong-compose:1.2.0")
+            implementation("io.github.compose-jindong:jindong-compose:1.3.0")
         }
     }
 }

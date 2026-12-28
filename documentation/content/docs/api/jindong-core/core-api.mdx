@@ -95,7 +95,7 @@ haptic(50.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
 | `cancel()` | Stops the haptic |
 | `release()` | Stops the haptic and closes the connection to the motor. It reconnects the next time you play. On Android, outside the main process, call `initialize` again first. |
 | `initialize(context)` | Sets it up by hand. See below. |
-| `setUsage(usage)` | Tells Android what the haptics are for. Needs a version later than 1.2.0. |
+| `setAndroidUsage(usage)` | Tells Android what the haptics are for. Needs 1.3.0 or later. |
 
 `JindongProvider` has its own connection, separate from `HapticManager`, so `HapticManager.cancel()` doesn't stop a pattern from `Jindong { }`.
 
@@ -115,14 +115,14 @@ class MyApplication : Application() {
 ### Haptic usage (Android)
 
 <Callout type="info">
-`setUsage` needs a version later than 1.2.0.
+`setAndroidUsage` needs 1.3.0 or later.
 </Callout>
 
 ```kotlin
 import io.github.compose.jindong.core.HapticManager
-import io.github.compose.jindong.core.executor.HapticUsage
+import io.github.compose.jindong.core.executor.AndroidHapticUsage
 
-HapticManager.setUsage(HapticUsage.Alarm)
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm)
 ```
 
 You can call this at any time. It applies to haptics that start afterward and stays set even after `release()`. [JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) explains the choices.
