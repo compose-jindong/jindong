@@ -1,9 +1,9 @@
 ---
 title: Your first vibration
-description: Play a haptic when someone presses a button, then make it your own
+description: Make a haptic that plays when you press a button, then adjust it until it feels right
 ---
 
-You need Jindong [in your project](/docs/guide/getting-started) and a real phone.
+Before you start, [add Jindong to your project](/docs/guide/getting-started) and have a real phone ready.
 
 ## Play it when a value changes
 
@@ -33,15 +33,15 @@ fun App() {
 }
 ```
 
-Press the button. `taps` changes, so the haptic plays.
+When you press the button, `taps` changes and the haptic plays.
 
-- `JindongProvider` goes around your app once. It owns the connection to the motor.
-- `Jindong` watches `taps`, as `LaunchedEffect` does. The block says what to play.
-- `playOnInitialComposition = false` keeps the screen silent when it opens. Without it, Jindong also plays on entry.
+- `JindongProvider` connects your app to the vibration motor. Wrap the whole app in it once.
+- Like `LaunchedEffect`, `Jindong` watches `taps`. When it changes, `Jindong` plays the pattern in the block.
+- With `playOnInitialComposition = false`, nothing plays when the screen opens. Without it, the pattern also plays once when the screen opens.
 
 ## Write a rhythm
 
-Lines play from top to bottom. `Delay` is a pause.
+The haptics in the block play in order, from top to bottom. To pause between them, add a `Delay`.
 
 ```kotlin feel
 Jindong(taps) {
@@ -53,7 +53,7 @@ Jindong(taps) {
 
 ## Make it soft or strong
 
-There are four strengths. Without one, a haptic is `MEDIUM`.
+There are four strengths. If you don't set one, the haptic plays at `MEDIUM`.
 
 ```kotlin feel
 Jindong(taps) {
@@ -67,11 +67,11 @@ Jindong(taps) {
 }
 ```
 
-Some Android motors cannot change their strength. There, all four feel the same, so give your patterns different rhythms too.
+Some Android phones can't vary the strength of their motor. On those phones all four levels feel the same, so give each pattern its own rhythm too.
 
 ## Repeat, and change as it repeats
 
-`Repeat` plays the same thing again. `RepeatWithIndex` also gives you the number of the round, so each round can differ.
+Use `Repeat` to play the same haptic several times. To change it each time, use `RepeatWithIndex`, which tells you which repeat you are on.
 
 ```kotlin feel
 Jindong(taps) {
@@ -84,7 +84,7 @@ Jindong(taps) {
 
 ## Play only when something is true
 
-A key is a value to compare, not a condition. `Jindong(saved)` plays when `saved` becomes `true` and also when it becomes `false` again. Put the condition inside:
+`Jindong` checks only whether a key changed, not whether it is true. So `Jindong(saved)` plays when `saved` becomes `true` and again when it goes back to `false`. To play only when it becomes `true`, put the condition inside the block:
 
 ```kotlin
 Jindong(saved, playOnInitialComposition = false) {
@@ -98,5 +98,5 @@ Jindong(saved, playOnInitialComposition = false) {
 
 ## Next
 
-- Copy a [recipe](/docs/recipes) for a tap, a result, a slider, or a rhythm.
-- Read [when a pattern plays](/docs/guide/reactive-contract). It explains most cases of a haptic that plays when you do not expect it.
+- The [recipes](/docs/recipes) have patterns to copy for taps, results, sliders, and rhythms.
+- If a haptic plays when you don't expect it, read [when a pattern plays](/docs/guide/reactive-contract). The reason is usually there.

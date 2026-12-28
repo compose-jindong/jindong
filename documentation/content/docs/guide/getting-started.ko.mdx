@@ -17,9 +17,9 @@ kotlin {
 }
 ```
 
-Android 전용 앱이라면 같은 줄을 `dependencies` 블록에 넣습니다.
+Android 전용 앱이라면 같은 줄을 `dependencies` 블록에 넣으세요.
 
-`jindong-compose`를 넣으면 `jindong-core`도 함께 들어옵니다. `jindong-core`는 따로 적지 않아도 됩니다. Compose를 쓰지 않는 프로젝트에는 `jindong-core`만 넣습니다.
+`jindong-core`는 `jindong-compose`와 함께 들어오므로 따로 적지 않아도 됩니다. Compose를 쓰지 않는 프로젝트라면 `jindong-core`만 넣으세요.
 
 ```kotlin
 implementation("io.github.compose-jindong:jindong-core:<version>")
@@ -33,19 +33,19 @@ implementation("io.github.compose-jindong:jindong-core:<version>")
 | iOS | 14 이상 |
 | Kotlin | 2.3.0 이상 |
 
-Jindong 1.2.0은 Kotlin 2.3.0과 Compose Runtime 1.10.0으로 만들었습니다. 이보다 낮은 Kotlin 컴파일러는 iOS용 라이브러리를 읽지 못합니다.
+Jindong 1.2.0은 Kotlin 2.3.0과 Compose Runtime 1.10.0으로 만들었습니다. 프로젝트의 Kotlin 버전이 이보다 낮으면 컴파일러가 iOS용 라이브러리를 읽지 못합니다.
 
 <Callout type="warn">
-`minSdk`가 24나 25인 앱에도 Jindong을 추가할 수는 있지만, 그 버전에서는 진동을 울리지 못하고 앱이 멈출 수 있습니다. API 26 이상에서만 울리세요.
+`minSdk`가 24나 25인 앱에도 Jindong을 추가할 수는 있습니다. 하지만 API 24와 25인 휴대폰에서는 진동을 울리지 못하고 앱이 강제로 종료될 수 있으니 API 26 이상에서만 울리세요.
 </Callout>
 
 ## Android와 iOS 설정
 
-따로 설정할 것이 없습니다. Android에서는 매니페스트를 합칠 때 라이브러리가 `VIBRATE` 권한을 앱에 넣어 줍니다. 사용자에게 허락을 구하는 창은 뜨지 않습니다.
+따로 설정할 것이 없습니다. Android에 필요한 `VIBRATE` 권한은 라이브러리의 매니페스트에 들어 있고 빌드할 때 앱의 매니페스트에 합쳐집니다. 사용자에게 허락을 구하는 창은 뜨지 않습니다.
 
 ## 잘 되는지 확인하기
 
-아무 화면에나 넣고 실제 휴대폰에서 실행하세요. 시뮬레이터와 에뮬레이터는 진동하지 않습니다.
+아래 코드를 아무 화면에나 넣고 실행하세요. 시뮬레이터와 에뮬레이터는 진동하지 않으므로 실제 휴대폰이 필요합니다.
 
 ```kotlin
 import androidx.compose.material3.Button
@@ -73,25 +73,25 @@ fun HapticCheck() {
 }
 ```
 
-## 느낌이 없거나 앱이 멈춘다면
+## 진동이 느껴지지 않거나 앱이 강제로 종료된다면
 
 1. 실제 휴대폰에서 실행했는지 확인합니다.
-2. 휴대폰의 진동과 햅틱 설정을 봅니다. 절전 모드가 햅틱을 끄기도 합니다.
-3. 휴대폰에 진동 모터가 있는지 Jindong으로 확인합니다. [휴대폰 확인하기](/docs/api/jindong-compose/jindong-provider#휴대폰-확인하기)를 보세요.
-4. 키가 바뀌는지 확인합니다. `Jindong(presses, playOnInitialComposition = false)`는 `presses`가 그대로면 울리지 않습니다.
+2. 휴대폰 설정에서 진동과 햅틱이 켜져 있는지 확인합니다. 절전 모드에서는 햅틱이 꺼지기도 합니다.
+3. 휴대폰에 진동 모터가 있는지 확인합니다. Jindong으로 확인하는 방법은 [휴대폰 확인하기](/docs/api/jindong-compose/jindong-provider#휴대폰-확인하기)에 있습니다.
+4. 키로 넣은 값이 바뀌는지 확인합니다. `Jindong(presses, playOnInitialComposition = false)`는 `presses`가 그대로면 울리지 않습니다.
 
-"No HapticExecutor provided"라는 오류로 앱이 멈춘다면(크래시) [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 앱을 감싸세요.
+"No HapticExecutor provided"라는 오류와 함께 앱이 종료된다면(크래시) [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 앱을 감싸세요.
 
 ## 예전 `jindong` 모듈에서 옮기기
 
-하나였던 `jindong` 모듈이 둘로 나뉘었습니다. 먼저 의존성을 바꿉니다.
+하나였던 `jindong` 모듈이 `jindong-core`와 `jindong-compose`로 나뉘었습니다. 먼저 의존성을 바꿉니다.
 
 ```diff
 - implementation("io.github.compose-jindong:jindong:1.0.0")
 + implementation("io.github.compose-jindong:jindong-compose:<version>")
 ```
 
-그다음 import를 바꿉니다. `Jindong`, `JindongProvider`, `dsl.*`는 그대로입니다.
+그다음 아래 두 import를 바꿉니다. `Jindong`, `JindongProvider`, `dsl.*`의 import는 그대로 두면 됩니다.
 
 ```diff
 - import io.github.compose.jindong.ms
@@ -102,4 +102,4 @@ fun HapticCheck() {
 
 ## 다음으로
 
-[첫 진동을 울려 보세요](/docs/guide/quick-start). [레시피](/docs/recipes)를 복사해서 시작해도 좋습니다.
+이제 [첫 진동을 울려 보세요](/docs/guide/quick-start). [레시피](/docs/recipes)를 복사해서 시작해도 좋습니다.

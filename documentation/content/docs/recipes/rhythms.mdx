@@ -3,11 +3,11 @@ title: Rhythms
 description: Patterns with a beat, and how to keep them going
 ---
 
-In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once.
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once.
 
 ## A heartbeat
 
-A strong beat, a softer one, then a rest. The rest matters as much as the beats.
+One strong beat, one softer beat, then a rest. The rest matters as much as the beats.
 
 ```kotlin feel
 Jindong(beat) {
@@ -22,7 +22,7 @@ Jindong(beat) {
 
 ## A countdown
 
-Three even ticks, then a long one.
+Three even ticks, then one long one.
 
 ```kotlin feel
 Jindong(started) {
@@ -34,7 +34,7 @@ Jindong(started) {
 }
 ```
 
-If numbers on the screen change too, let each number play its own tick. The screen and the touch then stay together even if the app is busy:
+If a number on the screen changes too, play one tick per number. The number and the tick then stay in sync even when the app is busy:
 
 ```kotlin
 import androidx.compose.material3.Text
@@ -64,11 +64,11 @@ fun Countdown() {
 }
 ```
 
-This one should play on entry, for the first "3". So it does not set `playOnInitialComposition`.
+The first "3" should play too, so this code leaves out `playOnInitialComposition`.
 
 ## An incoming call
 
-A long buzz, a pause, and again.
+A long buzz and a pause, over and over.
 
 ```kotlin feel
 Jindong(Unit) {
@@ -79,11 +79,11 @@ Jindong(Unit) {
 }
 ```
 
-A pattern has an end. For a call, repeat it for longer than a call can ring, for example `Repeat(60)` for one minute. Show the composable only while the phone rings. When someone answers, it leaves the screen and the haptic stops at once.
+The pattern ends after the number of repeats you set, so repeat it for longer than a call can ring. `Repeat(60)`, for example, lasts one minute. Show this composable only while the phone is ringing. When someone answers and it leaves the screen, the haptic stops at once.
 
 ## Morse code
 
-For fun: short is 60 ms, long is 180 ms.
+Just for fun: a short signal is 60 ms, and a long one is 180 ms.
 
 ```kotlin feel
 Jindong(help) {
@@ -106,5 +106,5 @@ Jindong(help) {
 
 ## Next
 
-- Play a beat faster or slower with [`timeStretch`](/docs/api/jindong-core/pattern-transforms#timestretch).
+- Make a beat faster or slower with [`timeStretch`](/docs/api/jindong-core/pattern-transforms#timestretch).
 - [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) lists its parameters.

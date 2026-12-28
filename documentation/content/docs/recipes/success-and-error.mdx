@@ -3,11 +3,11 @@ title: Success and error
 description: Let people know how it went without looking at the screen
 ---
 
-People often look away while a payment or a login is processed. A haptic can tell them the result first. The two patterns must differ in rhythm, not only in strength, because some motors cannot change their strength.
+People often aren't looking at the screen when a payment goes through or a password turns out to be wrong. A haptic can tell them the result first. Some phones can't vary the strength, so make the two patterns differ in rhythm as well.
 
 ## Success: short, then long
 
-The second haptic is longer and stronger than the first. It feels like something falling into place.
+Make the second haptic longer and stronger than the first, and it feels like something falling into place.
 
 ```kotlin feel
 Jindong(saved) {
@@ -19,7 +19,7 @@ Jindong(saved) {
 
 ## Error: three equal knocks
 
-Three haptics with the same length and strength. They have no clear ending, so it feels like knocking on a locked door.
+Three haptics with the same length and strength have no clear ending, so they feel like knocking on a locked door.
 
 ```kotlin feel
 Jindong(failed) {
@@ -30,7 +30,7 @@ Jindong(failed) {
 }
 ```
 
-Use it only when people have to do something. For a small slip, such as an empty field, one soft haptic is enough:
+Use this one only when people have to do something again. For a small slip, such as an empty field, one soft haptic is enough:
 
 ```kotlin feel
 Jindong(emptyField) {
@@ -40,9 +40,9 @@ Jindong(emptyField) {
 
 ## Put it on a screen
 
-Put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around your app once. Then use this on the screen:
+First, wrap your app in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. Then add the code below to your screen.
 
-Count the results instead of keeping `true` or `false`. A second failure in a row then changes the value again, so it plays again.
+Count the results instead of storing `true` or `false`. That way, a second failure in a row still changes the value, and the pattern plays again.
 
 ```kotlin
 import androidx.compose.runtime.*
@@ -68,13 +68,13 @@ fun PaymentHaptics(paid: Int, failed: Int) {
 }
 ```
 
-`playOnInitialComposition = false` keeps the screen silent when it opens. Without it, both patterns start on entry, and the second one stops the first.
+With `playOnInitialComposition = false`, nothing plays when the screen opens. Without it, both patterns start as the screen appears, and the second one stops the first.
 
 <Callout type="warn">
-Do not let the haptic be the only sign. Show the result on the screen too. Some people turn haptics off, and some devices have no motor.
+Some people turn haptics off, and some devices have no motor. Don't rely on the haptic alone: show the result on the screen too.
 </Callout>
 
 ## Next
 
-- Change a pattern with [`scaleIntensity` and `timeStretch`](/docs/api/jindong-core/pattern-transforms) instead of writing it twice.
-- See [when a pattern plays](/docs/guide/reactive-contract) if yours plays too often.
+- If you need a similar pattern, adjust this one with [`scaleIntensity` and `timeStretch`](/docs/api/jindong-core/pattern-transforms) instead of writing a new one.
+- If yours plays more often than you expect, see [when a pattern plays](/docs/guide/reactive-contract).

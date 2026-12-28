@@ -3,7 +3,7 @@ title: HapticIntensity
 description: 진동의 세기
 ---
 
-세기는 네 단계입니다.
+미리 정해 둔 세기는 네 단계입니다.
 
 ```kotlin feel
 Jindong(taps) {
@@ -32,14 +32,14 @@ Jindong(taps) {
 Haptic(50.ms, HapticIntensity.Custom(0.6f))
 ```
 
-0보다 작으면 0이 되고 1보다 크면 1이 됩니다. `NaN`이나 무한대를 넣으면 `IllegalArgumentException`이 납니다. 0을 넣으면 그 시간 동안 울리지 않습니다.
+0보다 작은 수는 0으로, 1보다 큰 수는 1로 맞춥니다. `NaN`이나 무한대를 넣으면 `IllegalArgumentException`이 납니다. 세기가 0이면 그 시간 동안 울리지 않습니다.
 
-단계의 값은 `HapticIntensity.STRONG.value`처럼 읽습니다. 이 경우 0.75입니다.
+단계의 값은 `HapticIntensity.STRONG.value`처럼 읽을 수 있습니다. 이 예에서는 0.75가 나옵니다.
 
 ## 휴대폰에서는
 
-- **Android:** 0부터 255까지의 진폭으로 바뀝니다. 세기가 하나뿐인 모터도 있습니다. 그런 휴대폰에서는 0보다 큰 값이 모두 가장 세게 울립니다.
-- **iOS:** Core Haptics 이벤트의 세기가 됩니다.
+- **Android:** 0부터 255까지의 진폭으로 바꿔 전합니다. 모터의 세기를 조절하지 못하는 휴대폰에서는 0보다 큰 값이 모두 가장 세게 울립니다.
+- **iOS:** Core Haptics 이벤트의 세기로 전합니다.
 
 모터가 서로 달라서 같은 값이라도 휴대폰마다 느낌이 다릅니다. 세기를 조절할 수 있는 휴대폰인지는 [휴대폰 확인하기](/docs/api/jindong-compose/jindong-provider#휴대폰-확인하기)로 알 수 있습니다.
 

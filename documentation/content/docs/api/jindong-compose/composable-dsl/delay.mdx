@@ -1,9 +1,9 @@
 ---
 title: Delay
-description: Waits before the next haptic
+description: Pauses before the next haptic
 ---
 
-Rests make a rhythm. The first gap here is short, and the second one is long:
+The pauses shape the rhythm. This example pauses briefly first, then for longer:
 
 ```kotlin feel
 Jindong(taps) {
@@ -31,6 +31,6 @@ fun JindongScope.Delay(duration: Duration)
 ## Good to know
 
 - `Delay` starts when the haptic before it ends, not when it begins.
-- This is not `delay` from coroutines. It suspends nothing and only moves the next haptic.
-- A `Delay` at the end of a [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) block is the gap between the rounds.
-- If a gap is very short, the motor may still be moving, and two taps can feel like one.
+- This is not the coroutine `delay`. It doesn't suspend your code. It only pushes back the start of the next haptic.
+- A `Delay` at the end of a [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) block becomes the gap between repeats.
+- If a pause is too short, the motor may not have time to stop, and two haptics can feel like one.

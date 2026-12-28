@@ -1,9 +1,9 @@
 ---
 title: RepeatWithIndex
-description: Plays a block again and again, a little different each time
+description: Repeats a block, a little different each time
 ---
 
-The block gets the number of the round. The first round is 0.
+The block receives the index of the current repeat, starting at 0.
 
 ```kotlin feel
 Jindong(closed) {
@@ -29,11 +29,11 @@ fun JindongScope.RepeatWithIndex(
 | Parameter | What it does |
 |---|---|
 | `count` | How many times. With 0 or less, nothing plays. |
-| `content` | What to play in each round. `index` goes from 0 to `count - 1`. |
+| `content` | What to play each time. `index` goes from 0 to `count - 1`. |
 
 ## Change the time instead
 
-Not every motor can change its strength. A rhythm that speeds up works on all of them.
+Not every motor can vary its strength, but you can feel a rhythm speed up on any of them.
 
 ```kotlin feel
 Jindong(rolling) {
@@ -44,6 +44,6 @@ Jindong(rolling) {
 }
 ```
 
-Make sure that the time does not go below 0. A negative duration throws `IllegalArgumentException`.
+A negative duration throws `IllegalArgumentException`, so make sure that the time doesn't drop below 0.
 
-If every round is the same, [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) is enough.
+If every repeat is the same, [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) is enough.

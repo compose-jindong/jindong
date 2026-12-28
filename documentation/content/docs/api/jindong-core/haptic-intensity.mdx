@@ -3,7 +3,7 @@ title: HapticIntensity
 description: How strong a haptic is
 ---
 
-There are four levels:
+There are four preset levels:
 
 ```kotlin feel
 Jindong(taps) {
@@ -32,15 +32,15 @@ Jindong(taps) {
 Haptic(50.ms, HapticIntensity.Custom(0.6f))
 ```
 
-A number below 0 becomes 0, and a number above 1 becomes 1. `NaN` and infinity throw `IllegalArgumentException`. With 0, the phone stays silent for that time.
+A number below 0 becomes 0, and a number above 1 becomes 1. `NaN` and infinity throw `IllegalArgumentException`. At 0, nothing vibrates for that time.
 
-`HapticIntensity.STRONG.value` gives you the number of a level, 0.75.
+You can read the value of a level, as in `HapticIntensity.STRONG.value`, which is 0.75.
 
 ## What the phone does with it
 
-- **Android:** the value becomes an amplitude from 0 to 255. Some motors have only one strength. On those phones, every value above 0 is full strength.
-- **iOS:** the value becomes the intensity of a Core Haptics event.
+- **Android:** Jindong converts the value to an amplitude from 0 to 255. On phones that can't vary the strength, every value above 0 plays at full strength.
+- **iOS:** Jindong passes the value as the intensity of a Core Haptics event.
 
-The same number does not feel the same on every phone, because the motors differ. To find out whether a phone can change the strength, [check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone).
+Motors differ, so the same value feels different from phone to phone. To find out whether a phone can vary the strength, [check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone).
 
 `HapticIntensity` is `jindong-core` · `io.github.compose.jindong.core.model`.

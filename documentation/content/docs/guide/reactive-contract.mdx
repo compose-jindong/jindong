@@ -3,11 +3,11 @@ title: When a pattern plays
 description: What starts a pattern, which values it reads, and what stops it
 ---
 
-`Jindong` works like `LaunchedEffect`. It plays when it enters the screen and each time a key changes. These rules cover the rest.
+Like `LaunchedEffect`, `Jindong` plays once when it enters the screen and again each time a key changes. Here are the rules in detail.
 
 ## Keys start it
 
-If a change in a value should play the pattern, make that value a key.
+If the pattern should play when a value changes, make that value a key.
 
 ```kotlin
 Jindong(taps, playOnInitialComposition = false) {
@@ -15,7 +15,7 @@ Jindong(taps, playOnInitialComposition = false) {
 }
 ```
 
-Jindong checks whether a key changed, not whether it is true. A Boolean key plays on both changes, so check the condition inside:
+`Jindong` checks only whether a key changed, not whether it is true. A Boolean key plays when it turns on and when it turns off, so check the condition inside the block:
 
 ```kotlin
 Jindong(saved, playOnInitialComposition = false) {
@@ -25,15 +25,15 @@ Jindong(saved, playOnInitialComposition = false) {
 
 ## Everything else is read once
 
-When a key changes, Jindong reads the block once and builds the pattern. A value that you use in the block but not in the keys does not start anything. The pattern keeps the value from that moment.
+When a key changes, `Jindong` reads the block once and builds the pattern from the values at that moment. If you use a value in the block but don't pass it as a key, changing it doesn't play anything.
 
 | The value | Where it goes |
 |---|---|
-| Its change should play | In the keys |
-| It only shapes the next play | In the block |
+| Should play the pattern when it changes | In the keys |
+| Only shapes the next play | In the block |
 | Both | In the keys and in the block |
 
-This matters most for a slider. As a key, the raw value plays on every small move:
+This matters most with sliders. If you pass the raw slider value as a key, the pattern plays on every tiny move:
 
 ```kotlin
 // Plays for each tiny change while the finger moves.
@@ -42,7 +42,7 @@ Jindong(slider) {
 }
 ```
 
-Use a value that changes less often. Here it plays once for each of ten steps:
+Pass a value that changes less often. This code divides the slider into ten steps and plays once per step:
 
 ```kotlin
 val step = (slider * 10).toInt()
@@ -52,11 +52,11 @@ Jindong(step, playOnInitialComposition = false) {
 }
 ```
 
-[Steps and limits](/docs/recipes/steps-and-limits) shows the whole slider.
+[Steps and limits](/docs/recipes/steps-and-limits) has the complete slider code.
 
 ## Entering the screen plays it too
 
-By default, `Jindong` also plays once when it enters composition. That is right for a greeting:
+By default, `Jindong` also plays once when it enters composition. If you want a haptic when the screen opens, leave it that way:
 
 ```kotlin
 Jindong(Unit) {
@@ -64,33 +64,33 @@ Jindong(Unit) {
 }
 ```
 
-For anything that answers the user, set `playOnInitialComposition = false`. The first values are then only the starting point.
+For a haptic that responds to something the user did, set `playOnInitialComposition = false`. The first values are then used only for comparison.
 
-- After it leaves and enters again, the same rule applies again. Changes in between are not played later.
+- The same rule applies when the user leaves the screen and comes back. If a value changed in the meantime, the pattern does not play late.
 - With `false`, `Jindong(Unit)` never plays, because `Unit` never changes.
-- Changing this option does not play the pattern by itself.
+- Changing only this option doesn't play the pattern.
 
 <Callout>
-In 2.0, which is not released yet, silent entry becomes the default. If you write the option now, your code keeps its meaning.
+In 2.0, which isn't out yet, staying silent on entry becomes the default. If you set the option now, what happens on entry stays the same after you move to 2.0.
 </Callout>
 
 ## What stops it
 
-A new play stops the one before it. Leaving the screen stops it as well.
+A haptic stops when a new one starts or when you leave the screen.
 
-The phones do not report the exact moment when the motor is still. A few milliseconds of the old pattern can overlap the new one. Jindong estimates the end from the length of the pattern, so it can differ a little from the real end.
+Phones don't report exactly when the motor stops, so the end of the old pattern can overlap the start of the new one by a few milliseconds. Jindong also estimates when a pattern ends from its length, so the real end can be slightly different.
 
 ## A pattern as a value
 
-`Clip` places a pattern that you made earlier. The same rules apply, so put the pattern in the keys if a new pattern should play:
+The same rules apply when you place a ready-made pattern with `Clip`. If it should play when you switch to a different pattern, pass the pattern as a key:
 
 ```kotlin
 Jindong(pattern) { Clip(pattern) }
 ```
 
-Keep such a pattern in a top-level value or in `remember`. Two patterns from two `buildHapticPattern` calls are never equal, even with the same events. A pattern that is built again on every recomposition therefore plays every time.
+Keep these patterns in a top-level value or in `remember`. Each `buildHapticPattern` call creates a different pattern, even if the contents are the same, so a pattern rebuilt on every recomposition plays every time.
 
 ## Next
 
 - [Jindong](/docs/api/jindong-compose/jindong) lists every parameter.
-- [Success and error](/docs/recipes/success-and-error) shows why a counter is a better key than a Boolean.
+- [Success and error](/docs/recipes/success-and-error) explains why a counter makes a better key than a Boolean.
