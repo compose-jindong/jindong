@@ -100,8 +100,8 @@ Compose 없이 쓴다면 [`HapticManager.setAndroidUsage`](/docs/api/jindong-cor
 
 ### iOS에서는
 
-`androidUsage`는 iOS에서 효과가 없습니다. Core Haptics에는 [햅틱의 용도를 정하는 속성이 없고](https://developer.apple.com/documentation/corehaptics/chhapticengine), iOS가 [백그라운드에 있는 앱을 일시 중단하면 엔진도 멈춥니다](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended). 알람, 알림, 전화에는 시스템 프레임워크를 대신 쓰세요.
+`androidUsage`는 iOS에서 효과가 없습니다. Core Haptics에는 [햅틱의 용도를 정하는 속성이 없고](https://developer.apple.com/documentation/corehaptics/chhapticengine), iOS가 [백그라운드에 있는 앱을 일시 중단하면 엔진도 멈춥니다](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended). 알람, 알림, 전화에는 시스템 프레임워크를 쓰세요.
 
 - 알람: iOS 26 이상에서 [AlarmKit](https://developer.apple.com/documentation/alarmkit)
 - 알림: [User Notifications](https://developer.apple.com/documentation/usernotifications)
-- 걸려 온 전화: [CallKit](https://developer.apple.com/documentation/callkit)
+- VoIP 앱에 걸려 온 전화: [CallKit](https://developer.apple.com/documentation/callkit)

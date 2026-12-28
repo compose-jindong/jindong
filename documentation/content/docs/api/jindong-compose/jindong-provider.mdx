@@ -100,8 +100,8 @@ Without Compose, use [`HapticManager.setAndroidUsage`](/docs/api/jindong-core/co
 
 ### On iOS
 
-`androidUsage` has no effect on iOS. Core Haptics has [no property for the purpose of a haptic](https://developer.apple.com/documentation/corehaptics/chhapticengine), and its engine [stops when iOS suspends the app in the background](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended). For alarms, notifications, and calls, use the system frameworks instead:
+`androidUsage` has no effect on iOS. Core Haptics has [no property for the purpose of a haptic](https://developer.apple.com/documentation/corehaptics/chhapticengine), and its engine [stops when iOS suspends the app in the background](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended). For alarms, notifications, and calls, use the system frameworks:
 
 - Alarms: [AlarmKit](https://developer.apple.com/documentation/alarmkit), on iOS 26 or later
 - Notifications: [User Notifications](https://developer.apple.com/documentation/usernotifications)
-- Incoming calls: [CallKit](https://developer.apple.com/documentation/callkit)
+- Incoming calls of a VoIP app: [CallKit](https://developer.apple.com/documentation/callkit)
