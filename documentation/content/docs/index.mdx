@@ -1,30 +1,25 @@
 ---
-title: Jindong
-description: Declarative Haptic Feedback Library for Compose Multiplatform
+title: Jindong docs
+description: Write a vibration as Compose code. It plays when your state changes.
 ---
 
-# Jindong (진동)
+Jindong is a declarative haptics library for Kotlin Multiplatform. Write a pattern once, and it plays on both Android and iOS.
 
-Declarative haptic feedback library for Compose Multiplatform, built with Compose Runtime.
+The wave under an example shows how the code plays: height is strength, width is time. Press **Feel it**, or change the numbers and watch the wave follow.
 
-```kotlin
-Jindong(trigger) {
-    Haptic(100.ms)
-    Delay(50.ms)
-    Haptic(50.ms, HapticIntensity.STRONG)
-}
-```
+## Start
 
-## Get Started
+1. [Install Jindong](/docs/guide/getting-started) with one line of Gradle.
+2. [Play your first vibration](/docs/guide/quick-start) at the press of a button.
+3. [Pick a recipe](/docs/recipes) and change it until it feels right.
 
-<Cards>
-  <Card title="Why Jindong" href="/docs/guide/why-jindong">
-    Learn about the motivation and benefits.
-  </Card>
-  <Card title="Quick Start" href="/docs/guide/quick-start">
-    Get up and running in minutes.
-  </Card>
-  <Card title="API Reference" href="/docs/api/jindong-compose/jindong">
-    Explore the complete API documentation.
-  </Card>
-</Cards>
+## Find what you need
+
+| You want to | Read |
+|---|---|
+| Know when a pattern plays, or why it plays more often than you expect | [When a pattern plays](/docs/guide/reactive-contract) |
+| Make a haptic longer, softer, or repeated | [Haptic](/docs/api/jindong-compose/composable-dsl/haptic), [HapticIntensity](/docs/api/jindong-core/haptic-intensity), [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) |
+| Slow down or reverse an existing pattern | [Pattern transforms](/docs/api/jindong-core/pattern-transforms) |
+| See what is new and what is not released yet | [Versions](/docs/guide/versions) |
+| Play a haptic from a ViewModel, or without Compose | [Without Compose](/docs/api/jindong-core/core-api) |
+| Check whether the phone supports haptics and different strengths | [Check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone) |

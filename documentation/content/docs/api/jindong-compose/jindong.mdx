@@ -1,226 +1,91 @@
 ---
 title: Jindong
-description: The main composable for defining and executing haptic patterns
+description: Plays a pattern when a key changes
 ---
 
-# Jindong
+Like `LaunchedEffect`, `Jindong` watches its keys. When one changes, it reads the block once and plays the pattern.
 
-<Callout type="info">
-**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong`
-</Callout>
-
-The main composable for defining haptic patterns with trigger-based execution.
+```kotlin feel
+Jindong(taps) {
+    Haptic(50.ms)
+    Delay(50.ms)
+    Haptic(100.ms, HapticIntensity.STRONG)
+}
+```
 
 ## Signature
+
+`jindong-compose` · `io.github.compose.jindong`
 
 ```kotlin
 @Composable
 fun Jindong(
     vararg keys: Any?,
-    content: @Composable JindongScope.() -> Unit
+    content: @Composable JindongScope.() -> Unit,
 )
 
 @Composable
 fun Jindong(
     vararg keys: Any?,
     playOnInitialComposition: Boolean,
-    content: @Composable JindongScope.() -> Unit
+    content: @Composable JindongScope.() -> Unit,
 )
 ```
 
-## Parameters
+| Parameter | What it does |
+|---|---|
+| `keys` | The values to watch. The pattern plays when one of them changes. |
+| `playOnInitialComposition` | If `false`, nothing plays when the composable enters the screen. If you leave it out, the pattern plays then too. |
+| `content` | The pattern. The functions that you can use here are in [JindongScope](/docs/api/jindong-compose/jindong-scope). |
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `keys` | `vararg Any?` | Keys that trigger re-execution when changed |
-| `playOnInitialComposition` | `Boolean` | Explicit initial playback policy in the second overload. Defaults to `true` when omitted. |
-| `content` | `@Composable JindongScope.() -> Unit` | DSL block defining the haptic pattern |
+## Keep it silent on entry
 
-## Description
-
-Both overloads compile content when `Jindong` enters composition and when a key changes. Entry playback remains enabled by default for compatibility.
-
-To avoid vibrating before user input, explicitly suppress initial playback:
+Most haptics respond to something the user did. To keep them from playing when the screen opens, set the option:
 
 ```kotlin
-Jindong(trigger, playOnInitialComposition = false) {
-    Haptic(100.ms)
+Jindong(taps, playOnInitialComposition = false) {
+    Haptic(50.ms)
 }
 ```
 
-Later key changes compile the current content and play once. Changing only this option does not trigger compilation or playback. Leaving and re-entering composition resets the initial policy.
+It also stays silent when the user leaves the screen and comes back. `Jindong(Unit, playOnInitialComposition = false)` never plays, because `Unit` never changes.
 
-Key changes cancel and restart playback, as with `LaunchedEffect`. Existing calls, including `Jindong(Unit)`, retain their entry playback.
+## More than one key
 
-Keys detect changes rather than Boolean conditions. A Boolean key triggers on both `false → true` and `true → false`. Put a condition inside the content block when only one state should emit haptics.
-
-### Key-based Triggering
+The pattern plays when any of the keys changes. If two keys change in the same recomposition, it plays once.
 
 ```kotlin
-var count by remember { mutableStateOf(0) }
-
-// Skips entry playback and executes when count changes
-Jindong(count, playOnInitialComposition = false) {
-    Haptic(100.ms)
+Jindong(sent, received, playOnInitialComposition = false) {
+    Haptic(50.ms)
 }
 ```
 
-Multiple keys trigger on any change:
-```kotlin
-// Executes when either key1 OR key2 changes
-Jindong(key1, key2) {
-    Haptic(100.ms)
-}
-```
+## Conditions
 
-### Immediate Execution on Enter
-
-Use a constant key to play once when the composable enters composition:
+You can use `if` and `when` in the block. `Jindong` reads the block when a key changes, so put conditions in the block, not in the keys.
 
 ```kotlin
-@Composable
-fun WelcomeScreen() {
-    // Executes once when screen appears
-    Jindong(Unit) {
-        Haptic(100.ms, HapticIntensity.MEDIUM)
-    }
-
-    Text("Welcome!")
-}
-```
-
-This is useful for:
-- Screen entry feedback
-- Initial greeting haptics
-- One-time notifications
-
-With `playOnInitialComposition = false`, `Jindong(Unit)` and calls without keys never play because their keys never change.
-
-### Pattern Compilation
-
-The content block is compiled into a `HapticPattern` containing scheduled events. The pattern is then executed by the `HapticExecutor` provided via `LocalHapticExecutor`.
-
-### The Reactive Contract
-
-`Jindong` reads values and fires playback under three rules:
-
-1. Values read inside `content` are frozen at compile time. The block is compiled once per key change and does not recompose, so a captured state value is read once.
-2. Keys are the playback trigger. Put a value in `keys` when its change should play; keep pattern-shaping values inside the block as parameters.
-3. Cancel-and-restart is best effort. A key change cancels the in-flight playback first, but the platform stop calls report no completion, so brief physical overlap is possible.
-
-To make a value both shape the pattern and re-fire when it changes, pass it as a key and read it inside the block. For a prebuilt pattern, thread it through the keys and place it with `Clip`:
-
-```kotlin
-Jindong(pattern) { Clip(pattern) }
-```
-
-See [The Reactive Contract](/docs/guide/reactive-contract) for the full explanation.
-
-## Usage
-
-### Basic Usage
-
-```kotlin
-@Composable
-fun BasicHaptic() {
-    var trigger by remember { mutableStateOf(0) }
-
-    Jindong(trigger, playOnInitialComposition = false) {
-        Haptic(100.ms)
-    }
-
-    Button(onClick = { trigger++ }) {
-        Text("Trigger")
-    }
-}
-```
-
-### Complex Pattern
-
-```kotlin
-@Composable
-fun ComplexHaptic(trigger: Int) {
-    Jindong(trigger) {
-        Haptic(100.ms, HapticIntensity.MEDIUM)
-        Delay(50.ms)
+Jindong(attempts, playOnInitialComposition = false) {
+    if (accepted) {
+        Haptic(100.ms, HapticIntensity.STRONG)
+    } else {
         Repeat(3) {
-            Haptic(50.ms, HapticIntensity.STRONG)
-            Delay(30.ms)
+            Haptic(80.ms, HapticIntensity.HIGH)
+            Delay(50.ms)
         }
     }
 }
 ```
 
-### Conditional Content
+If the block turns out empty, nothing new plays, but the current haptic still stops.
 
-```kotlin
-@Composable
-fun ConditionalHaptic(success: Boolean, trigger: Int) {
-    Jindong(trigger, success) {
-        if (success) {
-            Haptic(100.ms, HapticIntensity.MEDIUM)
-        } else {
-            Repeat(3) {
-                Haptic(50.ms, HapticIntensity.HIGH)
-                Delay(50.ms)
-            }
-        }
-    }
-}
-```
+## Good to know
 
-### Dynamic Patterns
+- `Jindong` needs a [JindongProvider](/docs/api/jindong-compose/jindong-provider) above it. Without one, the app crashes with "No HapticExecutor provided".
+- The haptic stops when the composable leaves the screen.
+- A new haptic stops the one before it.
+- The block does not recompose. If a value changes while a pattern plays, that pattern stays as it is.
 
-```kotlin
-@Composable
-fun DynamicHaptic(intensity: Int, trigger: Int) {
-    Jindong(trigger, intensity) {
-        RepeatWithIndex(intensity) { index ->
-            val fade = HapticIntensity.Custom(1.0f - (index * 0.1f))
-            Haptic(50.ms, fade)
-            Delay(30.ms)
-        }
-    }
-}
-```
+## Next
 
-## Requirements
-
-`Jindong` must be used within a `JindongProvider`:
-
-```kotlin
-JindongProvider {
-    Jindong(trigger) {
-        // ...
-    }
-}
-```
-
-Without a provider, `LocalHapticExecutor.current` will throw an error.
-
-## Available DSL Functions
-
-Within the `JindongScope`, you can use:
-
-| Function | Description |
-|----------|-------------|
-| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | Emit a vibration |
-| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | Pause the pattern |
-| [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | Group events sequentially |
-| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | Repeat content N times |
-| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | Repeat with index access |
-| [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) | Place a prebuilt pattern on the timeline |
-
-## Notes
-
-- Keys work identically to `LaunchedEffect` keys
-- The pattern executes asynchronously
-- Content block is compiled once per key change
-- Platform-specific execution handled automatically
-
-## See Also
-
-- [The Reactive Contract](/docs/guide/reactive-contract)
-- [JindongProvider](/docs/api/jindong-compose/jindong-provider)
-- [JindongScope](/docs/api/jindong-compose/jindong-scope)
-- [Quick Start](/docs/guide/quick-start)
+[When a pattern plays](/docs/guide/reactive-contract) has more examples of choosing keys.

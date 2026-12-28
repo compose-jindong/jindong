@@ -1,0 +1,80 @@
+---
+title: Success and error
+description: Let people know how it went without looking at the screen
+---
+
+People often aren't looking at the screen when a payment goes through or a password turns out to be wrong. A haptic can tell them the result first. Some phones can't vary the strength, so make the two patterns differ in rhythm as well.
+
+## Success: short, then long
+
+Make the second haptic longer and stronger than the first, and it feels like something falling into place.
+
+```kotlin feel
+Jindong(saved) {
+    Haptic(50.ms, HapticIntensity.MEDIUM)
+    Delay(50.ms)
+    Haptic(100.ms, HapticIntensity.STRONG)
+}
+```
+
+## Error: three equal knocks
+
+Three haptics with the same length and strength have no clear ending, so they feel like knocking on a locked door.
+
+```kotlin feel
+Jindong(failed) {
+    Repeat(3) {
+        Haptic(80.ms, HapticIntensity.HIGH)
+        Delay(50.ms)
+    }
+}
+```
+
+Use this one only when people have to do something again. For a small slip, such as an empty field, one soft haptic is enough:
+
+```kotlin feel
+Jindong(emptyField) {
+    Haptic(40.ms, HapticIntensity.MEDIUM)
+}
+```
+
+## Put it on a screen
+
+First, wrap your app in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. Then add the code below to your screen.
+
+Count the results instead of storing `true` or `false`. That way, a second failure in a row still changes the value, and the pattern plays again.
+
+```kotlin
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
+@Composable
+fun PaymentHaptics(paid: Int, failed: Int) {
+    Jindong(paid, playOnInitialComposition = false) {
+        Haptic(50.ms, HapticIntensity.MEDIUM)
+        Delay(50.ms)
+        Haptic(100.ms, HapticIntensity.STRONG)
+    }
+
+    Jindong(failed, playOnInitialComposition = false) {
+        Repeat(3) {
+            Haptic(80.ms, HapticIntensity.HIGH)
+            Delay(50.ms)
+        }
+    }
+}
+```
+
+With `playOnInitialComposition = false`, nothing plays when the screen opens. Without it, both patterns start as the screen appears, and the second one stops the first.
+
+<Callout type="warn">
+Some people turn haptics off, and some devices have no motor. Don't rely on the haptic alone: show the result on the screen too.
+</Callout>
+
+## Next
+
+- If you need a similar pattern, adjust this one with [`scaleIntensity` and `timeStretch`](/docs/api/jindong-core/pattern-transforms) instead of writing a new one.
+- If yours plays more often than you expect, see [when a pattern plays](/docs/guide/reactive-contract).

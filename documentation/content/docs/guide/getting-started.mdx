@@ -1,50 +1,11 @@
 ---
-title: Getting Started
-description: Installation and setup guide for Jindong
+title: Install
+description: Add Jindong to a Kotlin Multiplatform or Android project
 ---
 
-# Getting Started
+## Add the library
 
-This guide will help you add Jindong to your Kotlin Multiplatform project.
-
-## Module Architecture
-
-Jindong is split into two modules to support different use cases:
-
-| Module | Description | Compose Required |
-|--------|-------------|------------------|
-| `jindong-compose` | Declarative DSL with Compose Runtime | Yes |
-| `jindong-core` | Core API without Compose dependency | No |
-
-### Which Module Should I Use?
-
-- **Compose Multiplatform users**: Use `jindong-compose` (recommended for most users)
-- **Non-Compose projects**: Use `jindong-core`
-- **Both**: Just add `jindong-compose` (it includes `jindong-core` transitively)
-
-```
-jindong-compose ──depends on──▶ jindong-core
-```
-
-## Requirements
-
-### Platform Requirements
-
-| Platform | Minimum Version |
-|----------|-----------------|
-| Android | API 26 |
-| iOS | iOS 13 |
-
-### Project Requirements
-
-- Kotlin 2.0+
-- Compose Multiplatform (for `jindong-compose`)
-
-## Installation
-
-### For Compose Multiplatform Projects (Recommended)
-
-Add `jindong-compose` to your `build.gradle.kts`:
+Add `jindong-compose` to `build.gradle.kts`:
 
 ```kotlin
 kotlin {
@@ -56,183 +17,89 @@ kotlin {
 }
 ```
 
-### For Non-Compose Projects
+If your app is Android only, put the same line in the `dependencies` block.
 
-If you don't use Compose Runtime, add `jindong-core`:
+`jindong-compose` already includes `jindong-core`, so you don't need to add both. If your project doesn't use Compose, add only `jindong-core`:
 
 ```kotlin
-kotlin {
-    sourceSets {
-        commonMain.dependencies {
-            implementation("io.github.compose-jindong:jindong-core:<version>")
-        }
-    }
-}
+implementation("io.github.compose-jindong:jindong-core:<version>")
 ```
 
-## Migration from Previous Version
+## What you need
+
+| Platform | Version |
+|---|---|
+| Android | 8.0 (API 26) or later |
+| iOS | 14 or later |
+| Kotlin | 2.3.0 or later |
+
+Jindong 1.3.0 is built with Kotlin 2.3.0 and Compose Runtime 1.10.0. If your project uses an older Kotlin version, the compiler can't read the iOS library.
 
 <Callout type="warn">
-**Breaking Change**: The single `jindong` module has been split into `jindong-compose` and `jindong-core`.
+You can also add Jindong to an app whose `minSdk` is 24 or 25. On phones with API 24 or 25, though, it can't play haptics and the app can crash, so play them only on API 26 or later.
 </Callout>
 
-### Dependency Update
+## Set up Android and iOS
 
-```diff
-kotlin {
-    sourceSets {
-        commonMain.dependencies {
--           implementation("io.github.compose-jindong:jindong:<version>")
-+           implementation("io.github.compose-jindong:jindong-compose:<version>")
-        }
-    }
-}
-```
+There is nothing to set up. The library's manifest declares the `VIBRATE` permission that Android needs, and the build merges it into your app. Users don't see a permission dialog.
 
-### Import Paths
+## Check that it works
 
-**Good news**: Import paths remain unchanged for Compose users.
-
-| API | Package | Changed? |
-|-----|---------|----------|
-| Compose API | `io.github.compose.jindong.*` | No change |
-| Compose DSL | `io.github.compose.jindong.dsl.*` | No change |
-| Core API | `io.github.compose.jindong.core.*` | New |
-
-## Platform Setup
-
-### Android
-
-Add the vibration permission to your `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.VIBRATE" />
-```
-
-### iOS
-
-No additional setup required. Core Haptics is available on iOS 13+.
-
-<Callout type="warn">
-Not all iOS devices support haptic feedback. Jindong gracefully handles devices without haptic capabilities.
-</Callout>
-
-## Basic Setup (Compose)
-
-### 1. Wrap with JindongProvider
-
-Wrap your app content with `JindongProvider` to enable haptic feedback:
+Put this code on any screen and run it. Simulators and emulators don't vibrate, so you need a real phone.
 
 ```kotlin
-@Composable
-fun App() {
-    JindongProvider {
-        // Your app content
-        MainScreen()
-    }
-}
-```
-
-The provider:
-- Creates a platform-specific `HapticExecutor`
-- Makes it available throughout the composition tree
-- Handles resource cleanup automatically
-
-### 2. Use Jindong
-
-Now you can use `Jindong` anywhere in your composition:
-
-```kotlin
-@Composable
-fun MainScreen() {
-    var tapCount by remember { mutableStateOf(0) }
-
-    Jindong(tapCount) {
-        Haptic(100.ms)
-    }
-
-    Button(onClick = { tapCount++ }) {
-        Text("Tap for haptic")
-    }
-}
-```
-
-## Basic Setup (Core API)
-
-For non-Compose projects, use `HapticManager` and `buildHapticPattern`:
-
-```kotlin
-import io.github.compose.jindong.core.*
-import io.github.compose.jindong.core.dsl.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.core.model.HapticIntensity
 import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
 
-// Build a pattern
-val pattern = buildHapticPattern {
-    haptic(100.ms)
-    delay(50.ms)
-    haptic(100.ms)
-}
-
-// Execute (suspend function)
-suspend fun triggerHaptic() {
-    pattern.play()
-}
-
-// Or fire-and-forget
-fun triggerHapticAsync() {
-    pattern.playAsync()
-}
-```
-
-See [Core API Guide](/docs/api/jindong-core/core-api) for more details.
-
-## Verifying Installation
-
-Create a simple test to verify everything works:
-
-```kotlin
 @Composable
-fun HapticTest() {
-    var trigger by remember { mutableStateOf(0) }
+fun HapticCheck() {
+    var presses by remember { mutableStateOf(0) }
 
     JindongProvider {
-        Jindong(trigger) {
+        Jindong(presses, playOnInitialComposition = false) {
             Haptic(100.ms, HapticIntensity.STRONG)
         }
 
-        Button(onClick = { trigger++ }) {
-            Text("Test Haptic")
+        Button(onClick = { presses++ }) {
+            Text("Press me")
         }
     }
 }
 ```
 
-Run on a physical device (haptics don't work on emulators/simulators) and tap the button. You should feel a haptic pulse.
+## If you feel nothing, or the app crashes
 
-## Troubleshooting
+1. Check that you are running on a real phone.
+2. Check that vibration and haptics are turned on in the phone's settings. Battery saver can also turn haptics off.
+3. Check that the phone has a vibration motor. [Check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone) shows how to ask Jindong.
+4. Check that the value you pass as the key changes. `Jindong(presses, playOnInitialComposition = false)` stays silent while `presses` stays the same.
 
-### No haptic on Android
+If the app crashes with "No HapticExecutor provided", wrap it in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider).
 
-- Ensure `VIBRATE` permission is declared
-- Test on a physical device
-  + Check if device has vibration hardware
+## Move from the old `jindong` module
 
-### No haptic on iOS
+The single `jindong` module was split into `jindong-core` and `jindong-compose`. Change the dependency first:
 
-- Test on a physical device
-  + Simulators don't support haptics
-- Verify iOS 13+ deployment target
-- Some older devices don't have haptic hardware
+```diff
+- implementation("io.github.compose-jindong:jindong:1.0.0")
++ implementation("io.github.compose-jindong:jindong-compose:<version>")
+```
 
-### Compilation errors
+Then change these two imports. Leave the imports of `Jindong`, `JindongProvider`, and `dsl.*` as they are.
 
-- Verify Kotlin version compatibility
-- Ensure Compose Runtime is not conflicting with other dependencies
-- Check that you're using the correct Gradle configuration
+```diff
+- import io.github.compose.jindong.ms
+- import io.github.compose.jindong.model.HapticIntensity
++ import io.github.compose.jindong.core.ms
++ import io.github.compose.jindong.core.model.HapticIntensity
+```
 
-## Next Steps
+## Next
 
-- [Quick Start](/docs/guide/quick-start) - Build your first haptic pattern
-- [API Reference](/docs/api/jindong-compose/jindong) - Explore all available APIs
-- [Composable DSL](/docs/api/jindong-compose/composable-dsl/haptic) - Learn the DSL primitives
-- [Core API Guide](/docs/api/jindong-core/core-api) - Use haptics without Compose
+Now [play your first vibration](/docs/guide/quick-start), or start by copying a [recipe](/docs/recipes).

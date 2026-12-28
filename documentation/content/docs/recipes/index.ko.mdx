@@ -1,0 +1,28 @@
+---
+title: 레시피
+sidebarTitle: 전체 보기
+description: 복사하고, 눌러 보고, 고쳐 쓰는 패턴
+---
+
+예제 아래의 **느껴 보기**를 누르거나 숫자를 고쳐 보고, 마음에 드는 코드를 앱으로 복사하세요.
+
+앱에서는 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 화면을 한 번 감싸세요. `Jindong(taps, playOnInitialComposition = false)`처럼 옵션을 적으면 값이 처음 바뀔 때까지 울리지 않습니다. 이 옵션이 없으면 화면이 열릴 때도 울립니다.
+
+| 이럴 때 | 레시피 |
+|---|---|
+| 버튼, 스위치, 탭을 누를 때 | [탭과 스위치](/docs/recipes/taps-and-toggles) |
+| 결제, 입력 확인, 업로드가 끝났을 때 | [성공과 오류](/docs/recipes/success-and-error) |
+| 슬라이더를 움직이거나 목록 끝에 닿았을 때 | [단계와 한계](/docs/recipes/steps-and-limits) |
+| 심장 박동, 타이머, 전화처럼 박자가 있을 때 | [리듬](/docs/recipes/rhythms) |
+
+## 패턴을 만들 때
+
+**짧게 울리세요.** 터치에 반응하는 진동은 대부분 20~100ms면 충분하고 이보다 길어지면 경보처럼 느껴집니다.
+
+**뜻이 다르면 리듬도 다르게 하세요.** 모터의 세기를 조절하지 못하는 휴대폰에서는 세기만 다른 두 패턴이 똑같이 느껴집니다.
+
+**실제 휴대폰에서 느껴 보세요.** 이 사이트의 그림은 Jindong이 휴대폰에 보내는 내용을 보여 줄 뿐 모터의 느낌까지 보여 주지는 못합니다. 휴대폰마다 느낌도 조금씩 다릅니다.
+
+## 휴대폰에서 느껴 보기
+
+저장소의 [샘플 앱](https://github.com/compose-jindong/jindong/tree/main/sample)에는 Jindong의 기능마다 화면이 하나씩 있습니다. Android Studio나 Xcode로 연 다음 휴대폰에서 실행해 보세요.

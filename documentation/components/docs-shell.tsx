@@ -1,22 +1,45 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { ReactNode } from "react";
 import { baseOptions } from "@/app/layout.config";
+import { DocsBar, SearchButton, SidebarPage } from "@/components/docs-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { docsCopy } from "@/lib/docs-copy";
+import { homeCopy } from "@/lib/home-copy";
 import { localizePath } from "@/lib/i18n";
 import { source } from "@/lib/source";
-import { LanguageSwitcher } from "@/components/language-switcher";
 
 export function DocsShell({ lang, children }: { lang: string; children: ReactNode }) {
+  const t = docsCopy(lang);
+  const home = localizePath("/", lang);
+  const { title } = baseOptions.nav ?? {};
+  const footer = (
+    <div className="sidebar-foot">
+      <a href="https://github.com/compose-jindong/jindong">GitHub</a>
+      <LanguageSwitcher />
+      <ThemeToggle label={homeCopy(lang).dark} />
+    </div>
+  );
   return (
-    <DocsLayout
-      tree={source.pageTree[lang]}
-      {...baseOptions}
-      nav={{ ...baseOptions.nav, url: localizePath("/", lang) }}
-      sidebar={{ footer: <LanguageSwitcher /> }}
-    >
-      <div className="relative isolate min-h-screen min-w-0">
-        <div className="absolute inset-0 -z-10 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] dark:bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] opacity-50 pointer-events-none fixed" />
+    <>
+      <a className="skip-link" href="#nd-page">{t.skip}</a>
+      <DocsLayout
+        tree={source.pageTree[lang]}
+        nav={{ title, url: home, component: <DocsBar home={home} title={title} words={{ search: t.search, menu: t.menu }} /> }}
+        searchToggle={{ enabled: false }}
+        themeSwitch={{ enabled: false }}
+        sidebar={{
+          collapsible: false,
+          // The sidebar is an <aside> unless `as` says otherwise. The option is missing in the types.
+          ...{ as: "nav" },
+          "aria-label": t.pages,
+          banner: <SearchButton label={t.search} />,
+          components: { Item: SidebarPage },
+          footer,
+        }}
+      >
         {children}
-      </div>
-    </DocsLayout>
+      </DocsLayout>
+    </>
   );
 }

@@ -1,0 +1,59 @@
+/*
+ * The site has the three pigments of the logo, and each one has one meaning:
+ *   yellow  what you write (code)
+ *   violet  the wave, the words, and the links
+ *   orange  what you feel (the button that plays, the pressed state)
+ * Everything else is plain, so that reading stays quiet. Sand appears only where a pattern is drawn.
+ */
+:root {
+  --paper: #ffffff;
+  --ink: #230a36;
+  --ink-soft: #5f4e6d;
+  --line: #ece1da;
+  --side: #fffbf1;
+  --lavender: #f6f2f9;
+  --violet: #63289a;
+
+  --up: #ffe7ae;
+  --up-pale: #fff8e6;
+  --down: #cc4127;
+  --down-deep: #a8301b;
+  --wave: #2a0e3f;
+  --on-down: #fffaea;
+
+  --code-ink: #230a36;
+  --code-soft: #75614b;
+  --code-call: #63289a;
+  --code-value: #a8301b;
+
+  --calm-up: #ffecbe;
+  --calm-down: #b53121;
+
+  --radius: 10px;
+  --font-body: var(--font-hanken), "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-headline-ko), "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+.dark {
+  --paper: #150720;
+  --ink: #f4ecf8;
+  --ink-soft: #b9a7c7;
+  --line: #35214a;
+  --side: #1a0829;
+  --lavender: #20102f;
+  --violet: #cfa3f2;
+
+  --up: #1a0829;
+  --up-pale: #20102f;
+  --down: #a52c1b;
+  --down-deep: #ff9d80;
+  --wave: #ffd382;
+  --calm-up: #1a0829;
+  --calm-down: #7a1b12;
+  --on-down: #fffaea;
+
+  --code-ink: #fdeecb;
+  --code-soft: #a793b3;
+  --code-call: #ffd382;
+  --code-value: #ff9d80;
+}

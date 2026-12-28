@@ -1,0 +1,270 @@
+/* Code that you can edit */
+/* Long lines scroll. Wrapped code would lose its indentation. */
+.code-editor-field { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--code-soft) transparent; }
+.code-editor-lines { position: relative; width: max-content; min-width: 100%; }
+
+.code-editor-lines > pre,
+.code-editor-lines > textarea {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  font: 500 1.125rem/1.7 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  background: none;
+}
+
+.code-editor-lines > pre { color: var(--code-ink); }
+.code-editor-lines > pre code { font: inherit; }
+
+.code-editor-lines > textarea {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--code-value);
+  outline: none;
+}
+
+.code-editor-lines > textarea::selection { background: color-mix(in srgb, var(--code-call) 25%, transparent); }
+.code-editor-field:focus-within { outline: 3px solid var(--violet); outline-offset: 10px; border-radius: 2px; }
+
+.code-editor mark {
+  color: inherit;
+  background: none;
+  box-shadow: inset 0 -2px var(--code-value);
+}
+
+[data-token="call"] { color: var(--code-call); font-weight: 700; }
+[data-token="number"], [data-token="level"] { color: var(--code-value); font-weight: 700; }
+[data-token="word"] { color: var(--code-call); }
+[data-token="comment"] { color: var(--code-soft); }
+
+.code-editor-foot { min-height: 3.25rem; margin-top: 0.75rem; }
+.code-problem:not(:empty) { padding-top: 0.875rem; }
+.code-problem { margin: 0; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; color: var(--code-value); }
+
+.knob { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 600; color: var(--code-ink); }
+.knob code { font: 600 0.9375rem var(--font-mono); }
+.knob span { flex: none; min-width: 8.5rem; }
+.knob input { flex: 1; min-width: 0; max-width: 20rem; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  background: none;
+  cursor: grab;
+}
+input[type="range"]:active { cursor: grabbing; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--code-call); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--code-call); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px; margin-top: -10px;
+  border: 0; border-radius: 50%; background: var(--code-value);
+}
+input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--code-value); }
+input[type="range"]:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 6px; }
+
+.feel-button {
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  font: 700 1.125rem/1 var(--font-body);
+  white-space: nowrap;
+  color: #fffaea;
+  background: #230a36;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.feel-button:hover { background: #3a1557; }
+.feel-button:active { transform: scale(0.97); }
+.feel-button:focus-visible { outline: 3px solid #fffaea; outline-offset: 3px; }
+.feel-button:disabled { opacity: 0.55; cursor: default; }
+
+/* The first screen: written above, felt below */
+.playground {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(var(--up), var(--up)) top / 100% 60% no-repeat, var(--calm-down);
+}
+
+.playground > canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.playground[data-ready] > canvas { opacity: 1; }
+.playground[data-ready] .playground-stage > svg { opacity: 0; }
+
+.playground-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 5.75rem 2.5rem 0;
+}
+
+.playground h1 {
+  margin: 0;
+  font: 800 clamp(3rem, 6.4vw, 6rem) / 0.98 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.playground h1 > span { display: block; }
+:lang(ko) .playground h1 { font-size: clamp(2.625rem, 5vw, 4.75rem); line-height: 1.12; letter-spacing: -0.045em; }
+.playground-sub { margin: 1.25rem 0 0; max-width: 28rem; font-size: 1.25rem; line-height: 1.45; font-weight: 600; color: var(--ink); text-wrap: balance; }
+.playground-what, .playground-invite { margin: 0.625rem 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
+.playground-invite { margin-top: 0; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0 0 0.75rem; }
+.presets button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 1rem var(--font-body);
+  color: var(--ink);
+  cursor: pointer;
+}
+.presets button:hover, .presets button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-color: var(--code-value); }
+.presets button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+
+/* Room for the longest example, so that the picture stays in place when the reader changes the example. */
+.playground .code-editor { min-height: 17rem; }
+.playground .code-editor-lines > :is(pre, textarea) { line-height: 1.6; }
+
+.playground-stage { position: relative; height: clamp(14.5rem, 36vh, 24rem); }
+.playground-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--up); }
+/* Ends in the color of the section below, so that no edge shows without the sand. */
+.playground .ground { fill: url(#playground-down); }
+.playground .band { fill: var(--wave); }
+
+/* One bar for each haptic, as wide as it is long. */
+.haptic-bars { position: absolute; inset: auto 0 0; height: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.haptic-bars li { position: absolute; top: 0; height: 100%; container-type: inline-size; border-top: 4px solid color-mix(in srgb, var(--on-down) 60%, transparent); font: 600 0.8125rem/1.25rem var(--font-body); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; color: var(--on-down); }
+.haptic-bars li[data-on] { border-color: var(--on-down); }
+.haptic-bars span { display: none; }
+@container (min-width: 2.75rem) { .haptic-bars span { display: inline; } }
+
+.playground-feel {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.75rem 2.5rem 4.5rem;
+  color: var(--on-down);
+}
+.sound { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.sound input { appearance: none; display: grid; place-content: center; width: 1.375rem; height: 1.375rem; margin: 0; border: 2px solid var(--on-down); border-radius: 5px; cursor: pointer; }
+.sound input:checked { background: var(--on-down); }
+.sound input:checked::after { content: ""; width: 0.4rem; height: 0.7rem; margin-top: -0.15rem; border: solid #230a36; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.sound input:focus-visible { outline: 3px solid var(--on-down); outline-offset: 3px; }
+.playground-note { margin: 0; max-width: 40rem; justify-self: end; font-size: 0.9375rem; line-height: 1.5; font-weight: 500; }
+
+@media (max-width: 1023px) {
+  .playground-write { padding-inline: 1.75rem; gap: 1.75rem; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); }
+  .playground .code-editor-lines > :is(pre, textarea) { font-size: 0.875rem; }
+  .playground-feel { padding-inline: 1.75rem; grid-template-columns: auto 1fr; }
+  .playground-note { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 767px) {
+  .playground-write { grid-template-columns: minmax(0, 1fr); padding: 4.25rem 1.25rem 0; gap: 0.75rem; }
+  .playground-stage { height: 12.5rem; }
+  .playground-feel { padding: 1rem 1.25rem 3.5rem; gap: 0.75rem 1.5rem; }
+  .playground-invite { display: none; }
+  .playground .code-editor-foot { margin-top: 0.25rem; min-height: 2.75rem; }
+  .presets { margin-bottom: 0.25rem; }
+  .playground-sub { font-size: 1.125rem; }
+  .playground-sub { margin-top: 0.75rem; }
+  .playground-what { margin-top: 0.375rem; font-size: 1rem; }
+  .playground .code-editor-lines > :is(pre, textarea) { font-size: clamp(0.8125rem, (100vw - 2.5rem) / 26, 1rem); line-height: 1.55; }
+  .playground .code-editor { min-height: 12.5rem; }
+  .presets { gap: 0 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playground > canvas { transition: none; }
+  .feel-button:active { transform: none; }
+}
+
+/* Where one ground ends and the next begins */
+.sand-band { position: relative; overflow: hidden; height: clamp(11rem, 21vw, 18.75rem); }
+.sand-band[data-above="up"] { background-color: var(--calm-up); }
+.sand-band[data-above="down"] { background-color: var(--calm-down); }
+.sand-band-flow { position: absolute; inset: 0 auto 0 -2%; width: max(128%, 52rem); }
+.sand-band-flow > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sand-band-flow > canvas { opacity: 0; }
+.sand-band[data-ready] canvas { opacity: 1; }
+.sand-band .ground { fill: var(--calm-up); }
+.sand-band[data-below="down"] .ground { fill: var(--calm-down); }
+.sand-band .band { fill: var(--wave); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sand-band-flow { animation: sand-flow linear both; animation-timeline: view(); }
+  }
+}
+@keyframes sand-flow { to { transform: translateX(-19%); } }
+
+/* A small preview under a code example */
+.feel { position: relative; margin: 1.5rem 0; border-radius: var(--radius); overflow: hidden; background: linear-gradient(var(--up-pale), var(--calm-up) calc(100% - 8rem)); }
+.feel .fd-codeblock { margin: 0; border-radius: 0; background: none; }
+.feel .fd-codeblock pre { padding-bottom: 0; }
+.feel-edit { padding: 1.125rem 1.25rem 0; }
+.feel-edit .code-editor-lines > :is(pre, textarea) { font-size: 0.9375rem; line-height: 1.65; }
+.feel-edit .code-editor-foot { min-height: 2.75rem; margin-top: 0.25rem; }
+.feel-picture { position: relative; }
+.feel > .feel-picture { height: 8rem; margin-right: 13rem; }
+.feel[data-editing] > .feel-picture { margin-right: 17rem; }
+.feel[data-editing] > .feel-picture::after { width: 17rem; }
+.feel[data-editing] > .feel-picture > canvas { width: calc(100% + 17rem); }
+/* The ground goes on under the buttons. */
+.feel > .feel-picture::after { content: ""; position: absolute; left: 100%; top: var(--rest); bottom: 0; width: 13rem; background: var(--down); }
+.feel-picture > svg, .feel-picture > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.feel-picture > canvas { z-index: 1; pointer-events: none; opacity: 0; mask-image: linear-gradient(transparent, #000 0.875rem); }
+.feel-picture[data-ready] > canvas { opacity: 1; }
+.feel-picture[data-ready] > svg { opacity: 0; }
+.feel > .feel-picture > canvas { width: calc(100% + 13rem); }
+.feel .ground { fill: var(--down); }
+.feel .band { fill: var(--wave); }
+.feel-bar { display: flex; align-items: center; gap: 0.625rem; color: var(--on-down); }
+.feel > .feel-bar { position: absolute; z-index: 2; right: 1rem; bottom: 0.75rem; flex-direction: row-reverse; }
+.feel-bar .feel-button { min-height: 2.75rem; padding: 0 1.25rem; font-size: 1rem; }
+.feel > .feel-bar .feel-button { min-height: 2.5rem; }
+.feel-bar .plain { min-height: 2.75rem; padding: 0 0.625rem; border: 0; background: none; font: 600 0.9375rem var(--font-body); white-space: nowrap; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+/* The sand is too light in places for small letters. */
+.feel-bar .plain { border-radius: 999px; background: color-mix(in srgb, var(--calm-down) 88%, transparent); }
+.feel-bar .plain:focus-visible { outline: 3px solid var(--on-down); outline-offset: 2px; }
+.feel-note { margin: 0.5rem 0 1.5rem; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-soft); }
+
+@media (max-width: 639px) {
+  .feel > .feel-picture, .feel[data-editing] > .feel-picture { margin-right: 0; height: 5.5rem; }
+  .feel > .feel-picture::after { display: none; }
+  .feel > .feel-picture > canvas, .feel[data-editing] > .feel-picture > canvas { width: 100%; height: calc(100% + 4rem); }
+  .feel > .feel-bar { position: relative; right: 0; bottom: 0; height: 4rem; padding: 0 1rem 0.75rem; flex-direction: row; background: none; }
+  .feel:not(:has([data-ready])) > .feel-bar { background: var(--down); }
+}
+
+@media (forced-colors: active) {
+  input[type="range"]::-webkit-slider-runnable-track { background: CanvasText; }
+  input[type="range"]::-moz-range-track { background: CanvasText; }
+  input[type="range"]::-webkit-slider-thumb { background: Highlight; forced-color-adjust: none; }
+  input[type="range"]::-moz-range-thumb { background: Highlight; forced-color-adjust: none; }
+}

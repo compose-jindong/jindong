@@ -1,0 +1,116 @@
+.site-name-small { font: 800 1.1875rem var(--font-display); letter-spacing: -0.025em; }
+.language-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+#nd-sidebar .language-link { font-size: 0.9375rem; color: var(--ink-soft); }
+.language-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+#nd-sidebar { background: var(--side); }
+.sidebar-page { display: flex; align-items: center; min-height: 2rem; padding: 0.25rem 0.5rem; line-height: 1.4; color: var(--ink-soft); }
+.sidebar-page:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.sidebar-page[aria-current] { font-weight: 700; color: var(--ink); box-shadow: inset 3px 0 var(--down); }
+.search-button { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font: 500 0.875rem var(--font-body); color: var(--ink-soft); cursor: pointer; }
+.search-button::after { content: "⌘K"; margin-left: auto; font-size: 0.8125rem; }
+.search-button svg { width: 1rem; height: 1rem; }
+.sidebar-foot { display: flex; align-items: center; gap: 1.25rem; font-size: 0.9375rem; font-weight: 600; color: var(--ink-soft); }
+.sidebar-foot > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.sidebar-foot > a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.sidebar-foot .icon-button { margin: 0 -0.75rem 0 auto; }
+
+#nd-toc h3 { font-weight: 700; color: var(--ink); }
+#nd-toc h3 > svg { display: none; }
+#nd-toc a { font-size: 0.875rem; line-height: 1.45; }
+.toc-room { flex: none; width: var(--fd-toc-width); }
+@media (max-width: 1279px) { .toc-room { display: none; } }
+.docs-article { max-width: 860px; }
+
+.page-links { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.page-links a { display: block; padding: 0.25rem 0; font: 700 1.125rem / 1.35 var(--font-display); color: var(--ink); }
+.page-links a > span { display: block; font: 500 0.875rem / 1.6 var(--font-body); color: var(--ink-soft); }
+.page-links a[data-next] { margin-left: auto; text-align: right; }
+.page-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#nd-page h1 { font: 800 clamp(2.25rem, 4vw, 3rem) / 1.08 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+:lang(ko) #nd-page h1 { line-height: 1.25; }
+#nd-page h1 + p { margin-bottom: 1.5rem; font-size: 1.1875rem; line-height: 1.55; }
+
+.prose { font-size: 1.0625rem; line-height: 1.72; }
+.prose > :first-child { margin-top: 0; }
+.prose > :is(p, ul, ol) { max-width: 44rem; }
+.prose h2 { margin: 3.5rem 0 1rem; font: 700 1.75rem / 1.25 var(--font-display); letter-spacing: -0.02em; }
+.prose h3 { margin: 2.25rem 0 0.75rem; font: 700 1.3125rem / 1.35 var(--font-display); letter-spacing: -0.01em; }
+.prose h4 { font: 700 1.0625rem / 1.4 var(--font-body); }
+.prose :is(h2, h3, h4) { scroll-margin-top: 5rem; }
+.prose a:not([data-card]) { font-weight: 600; color: var(--violet); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.prose a:not([data-card]):hover { text-decoration-thickness: 2px; }
+.prose :is(h2, h3, h4) a { font: inherit; color: inherit; text-decoration: none; }
+.prose li::marker { color: var(--down-deep); }
+
+/* Code is what you write, so it stands on the upper ground. */
+.fd-codeblock { position: relative; overflow: hidden; margin: 1.5rem 0; border: 0; border-radius: var(--radius); background: var(--up-pale); }
+.code-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--code-soft) transparent; }
+.fd-codeblock pre { width: max-content; min-width: 100%; padding: 1.125rem 1.25rem; font-size: 0.9375rem; line-height: 1.65; }
+.fd-codeblock pre code { font-size: inherit; line-height: inherit; font-weight: 500; }
+.fd-codeblock pre span[style*="font-weight"] { font-weight: 700; }
+.code-copy { position: absolute; top: 0.5rem; right: 0.5rem; min-height: 2.25rem; padding: 0 0.75rem; border: 0; border-radius: 6px; background: var(--up-pale); font: 600 0.8125rem var(--font-body); color: var(--code-value); cursor: pointer; }
+@media (hover: hover) {
+  .code-copy { opacity: 0; }
+  .code-box:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
+}
+.prose :not(pre) > code { padding: 0.1em 0.35em; border: 0; border-radius: 5px; background: var(--up-pale); font-size: 0.9em; font-weight: 500; color: var(--code-ink); }
+.prose :not(pre) > code { overflow-wrap: anywhere; }
+.prose a > code { color: inherit; text-decoration: inherit; }
+
+.table-scroll { overflow-x: auto; margin: 1.75rem 0; }
+.prose table { width: auto; margin: 0; border: 0; border-radius: 0; background: none; font-size: 1rem; line-height: 1.55; border-collapse: collapse; }
+.prose :is(th, td) { padding: 0.75rem 1.5rem 0.75rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; vertical-align: top; text-align: left; }
+.prose th { padding-top: 0; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--ink); }
+.prose td:last-child { min-width: 14rem; }
+.prose td:first-child > code { white-space: nowrap; }
+
+.callout { margin: 1.75rem 0; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--up-pale); }
+.callout > strong { display: block; margin-bottom: 0.25rem; color: var(--violet); }
+.callout[data-type="warn"] > strong, .callout[data-type="error"] > strong { color: var(--down-deep); }
+.dark .callout[data-type="warn"] > strong, .dark .callout[data-type="error"] > strong { color: var(--code-value); }
+.callout :is(p, ul) { margin: 0.25rem 0 0; }
+.callout > strong + * > :first-child { margin-top: 0; }
+
+/* Only the first page of the documentation has sand. The other pages stay quiet. */
+.docs-head { border-radius: var(--radius); overflow: hidden; background: var(--calm-up); }
+.docs-head-words { padding: 2rem 1.75rem 0; }
+#nd-page .docs-head h1 + p { margin: 0.75rem 0 0; color: var(--ink); }
+.docs-head .sand-band { height: 10rem; }
+
+.docs-bar { display: none; }
+#nd-docs-layout { --fd-nav-height: 0px; }
+
+.search { position: fixed; inset: 10vh auto auto 50%; width: min(40rem, calc(100vw - 1.5rem)); max-height: 75vh; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); translate: -50% 0; }
+.search[open] { display: flex; flex-direction: column; }
+.search::backdrop { background: rgb(35 10 54 / 0.45); }
+.search-top { display: flex; align-items: center; padding: 0 0.5rem 0 1.25rem; border-bottom: 1px solid var(--line); }
+.search-top input { flex: 1; min-width: 0; min-height: 3.5rem; border: 0; background: none; font: 500 1.125rem var(--font-body); color: inherit; outline: none; }
+.search-top input::placeholder { color: var(--ink-soft); opacity: 1; }
+.search-top button { min-height: 2.75rem; padding: 0 0.75rem; border: 0; background: none; font: 600 0.9375rem var(--font-body); color: var(--violet); cursor: pointer; }
+.search-results { overflow-y: auto; padding: 0.5rem; }
+.search-results [role="option"] { padding: 0.5rem 0.75rem; border-radius: 6px; overflow: hidden; font-size: 0.9375rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); cursor: pointer; }
+.search-results [data-type="page"] { font-weight: 700; color: var(--ink); }
+.search-results [role="option"]:not([data-type="page"]) { margin-left: 0.75rem; }
+.search-results [aria-selected="true"] { background: var(--up-pale); color: var(--ink); box-shadow: inset 3px 0 var(--down); }
+.search-note { margin: 0; padding: 1.25rem; color: var(--ink-soft); }
+
+.docs-article :is(a, button, [tabindex]):focus-visible, #nd-sidebar :focus-visible, #nd-toc :focus-visible, .docs-bar :focus-visible, .search button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
+.feel .code-scroll:focus-visible, .code-box .code-scroll:focus-visible { outline-offset: -4px; border-radius: var(--radius); }
+
+/* Below this width a bar stays at the top and would cover what the keyboard reaches. */
+@media (max-width: 1279px) { html:has(#nd-page) { scroll-padding-top: 7rem; } }
+
+@media (max-width: 767px) {
+  #nd-docs-layout { --fd-nav-height: 3.5rem; }
+  .docs-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; height: 3.5rem; padding-inline: 1.25rem 0.5rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .docs-bar > a { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; margin-right: auto; }
+  #nd-sidebar { background: var(--paper); }
+  #nd-sidebar .search-button { display: none; }
+  .sidebar-page { min-height: 2.75rem; font-size: 1rem; }
+  #nd-page > article { padding-inline: 1.25rem; }
+  .prose :is(th, td) { padding-right: 1rem; }
+  .prose td:last-child { min-width: 9.5rem; }
+  .prose td:first-child { min-width: 8.5rem; }
+  .prose td:first-child > code { white-space: normal; }
+}

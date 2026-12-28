@@ -1,130 +1,96 @@
 ---
-title: The Reactive Contract
-description: How Jindong decides when to play and which values it reads
+title: When a pattern plays
+description: What starts a pattern, which values it reads, and what stops it
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
+Like `LaunchedEffect`, `Jindong` plays once when it enters the screen and again each time a key changes. Here are the rules in detail.
 
-# The Reactive Contract
+## Keys start it
 
-`Jindong` plays on entry by default, as with `LaunchedEffect`. A change to any key compiles and plays its content, cancelling the previous playback. Three rules describe which values it reads and when it fires.
-
-## Rule 1: values in content are frozen at compile time
-
-When a key changes, `Jindong` compiles the content block into a pattern once and plays it. The compilation runs in a composition that produces the pattern in a single pass and is then torn down, so there is no recomposition. A state value the block reads is read once, at that compile, and does not update on its own afterward.
+If the pattern should play when a value changes, make that value a key.
 
 ```kotlin
-var level by remember { mutableStateOf(1) }
-
-// `level` is read once, when the current key last changed.
-Jindong(trigger) {
-    RepeatWithIndex(level) { index ->
-        Haptic(50.ms)
-    }
+Jindong(taps, playOnInitialComposition = false) {
+    Haptic(50.ms)
 }
 ```
 
-If `level` changes but `trigger` does not, the played pattern keeps the `level` from the last time `trigger` changed.
-
-## Rule 2: keys are the playback trigger
-
-A key change is what fires playback. Put a value in the keys exactly when its change should play. Values that only shape the pattern belong inside the block as parameters.
-
-A key is a value to compare, not a Boolean condition. Both `false → true` and `true → false` trigger playback. To emit haptics only on changes to a true condition, suppress entry playback and check the condition inside the content:
+`Jindong` checks only whether a key changed, not whether it is true. A Boolean key plays when it turns on and when it turns off, so check the condition inside the block:
 
 ```kotlin
-Jindong(success, playOnInitialComposition = false) {
-    if (success) Haptic(100.ms)
+Jindong(saved, playOnInitialComposition = false) {
+    if (saved) Haptic(100.ms)
 }
 ```
 
-This call stays silent on entry even if `success` is already true. Without the option, a true initial value plays on entry.
+## Everything else is read once
 
-The distinction matters most with continuous input. A slider value passed as a key fires a vibration on every drag step:
+When a key changes, `Jindong` reads the block once and builds the pattern from the values at that moment. If you use a value in the block but don't pass it as a key, changing it doesn't play anything.
+
+| The value | Where it goes |
+|---|---|
+| Should play the pattern when it changes | In the keys |
+| Only shapes the next play | In the block |
+| Both | In the keys and in the block |
+
+This matters most with sliders. If you pass the raw slider value as a key, the pattern plays on every tiny move:
 
 ```kotlin
-// Fires on every value change while dragging.
-Jindong(sliderValue) {
-    Haptic((sliderValue * 100).toInt().ms)
+// Plays for each tiny change while the finger moves.
+Jindong(slider) {
+    Haptic(20.ms)
 }
 ```
 
-The same value as a parameter shapes the next playback without firing on each step:
+Pass a value that changes less often. This code divides the slider into ten steps and plays once per step:
 
 ```kotlin
-// Reads sliderValue when `commit` changes; does not fire mid-drag.
-Jindong(commit) {
-    Haptic((sliderValue * 100).toInt().ms)
+val step = (slider * 10).toInt()
+
+Jindong(step, playOnInitialComposition = false) {
+    Haptic(20.ms, HapticIntensity.Custom(0.2f + step * 0.08f))
 }
 ```
 
-To make a value both shape the pattern and re-fire when it changes, pass it as a key and read it inside the block:
+[Steps and limits](/docs/recipes/steps-and-limits) has the complete slider code.
+
+## Entering the screen plays it too
+
+By default, `Jindong` also plays once when it enters composition. If you want a haptic when the screen opens, leave it that way:
 
 ```kotlin
-Jindong(level) {
-    RepeatWithIndex(level) { index ->
-        Haptic(50.ms, HapticIntensity.Custom(1f - index * 0.1f))
-    }
+Jindong(Unit) {
+    Haptic(100.ms)
 }
 ```
 
-<Callout type="info">
-Prebuilt patterns follow the same rule. `Clip` captures its pattern at compile time, so thread the pattern through the keys to re-fire on change: `Jindong(pattern) { Clip(pattern) }`. See [Clip](/docs/api/jindong-compose/composable-dsl/clip).
+For a haptic that responds to something the user did, set `playOnInitialComposition = false`. The first values are then used only for comparison.
+
+- The same rule applies when the user leaves the screen and comes back. If a value changed in the meantime, the pattern does not play late.
+- With `false`, `Jindong(Unit)` never plays, because `Unit` never changes.
+- Changing only this option doesn't play the pattern.
+
+<Callout>
+In 2.0, which isn't out yet, staying silent on entry becomes the default. If you set the option now, what happens on entry stays the same after you move to 2.0.
 </Callout>
 
-## Rule 3: cancel-and-restart is best effort
+## What stops it
 
-A key change cancels the in-flight playback before starting the new one. The manager serializes this with a state lock, so a fast sequence of key changes cancels in order and the last one wins.
+A haptic stops when a new one starts or when you leave the screen.
 
-The cancellation itself is best effort. Neither `Vibrator.cancel()` on Android nor `CHHapticPatternPlayer.stop` on iOS reports when the hardware has actually stopped, so a few milliseconds of physical overlap between the old and new playback are possible. Patterns that change keys rapidly should not assume a clean cut between them.
+Phones don't report exactly when the motor stops, so the end of the old pattern can overlap the start of the new one by a few milliseconds. Jindong also estimates when a pattern ends from its length, so the real end can be slightly different.
 
-## Playback ownership
+## A pattern as a value
 
-Each default executor owns its current playback session. Coroutine cancellation, a key change,
-or leaving composition cancels that session's native effect. Starting a replacement cancels the
-previous session first. Cancelling an old handle later does not cancel the replacement.
-
-`JindongProvider` releases its previous executor when the platform context changes and releases
-the current executor when the provider leaves composition. A released executor rejects new
-playback. `HapticManager.release()` can be followed by a new initialization.
-
-Patterns whose events all have zero intensity wait until the last event ends without starting a
-native effect. Patterns with no events, including delay-only ones, finish immediately. Completion remains an estimate; these checks do not measure physical actuator stop time.
-
-## Choosing keys
-
-| Value | Where it goes | Effect |
-|-------|---------------|--------|
-| Should fire playback when it changes | Key | Each change plays |
-| Shapes the pattern, read at the next fire | Parameter in the block | Frozen until a key changes |
-| Should both shape and fire | Key and read in the block | Each change plays with the new value |
-
-## Initial playback
-
-By default, `Jindong` plays once on entry. This preserves existing behavior, including `Jindong(Unit)` and calls without keys.
-
-### Avoiding entry playback
-
-For feedback tied to user input, set `playOnInitialComposition = false`. The initial key values then establish a baseline without playback:
+The same rules apply when you place a ready-made pattern with `Clip`. If it should play when you switch to a different pattern, pass the pattern as a key:
 
 ```kotlin
-Jindong(clickCount, playOnInitialComposition = false) {
-    Clip(pattern)
-}
+Jindong(pattern) { Clip(pattern) }
 ```
 
-This avoids vibrating when `clickCount` starts at zero and plays when the counter changes. Later key changes compile the current content and play once. Non-key values stay frozen until a key changes. Changing only the option does not compile or play again.
+Keep these patterns in a top-level value or in `remember`. Each `buildHapticPattern` call creates a different pattern, even if the contents are the same, so a pattern rebuilt on every recomposition plays every time.
 
-After `Jindong` leaves and re-enters composition, the initial policy applies again. Changes while it is absent are not replayed. The option uses temporary composition state and does not persist across entries.
+## Next
 
-With the option set to false, constant or absent keys never trigger playback. Conditional entry still uses the selected policy: omitted or true plays on each entry, while false waits for a later key change.
-
-### Future 2.x default
-
-Changing the default to false is deferred to a separate breaking change for 2.x. This addition preserves both the existing function symbols and entry behavior. Use the explicit false option now when entry playback is unwanted.
-
-## See also
-
-- [Jindong API](/docs/api/jindong-compose/jindong)
-- [Clip](/docs/api/jindong-compose/composable-dsl/clip)
-- [Quick Start](/docs/guide/quick-start)
+- [Jindong](/docs/api/jindong-compose/jindong) lists every parameter.
+- [Success and error](/docs/recipes/success-and-error) explains why a counter makes a better key than a Boolean.

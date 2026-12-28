@@ -1,0 +1,80 @@
+---
+title: 성공과 오류
+description: 화면을 보지 않아도 결과를 알 수 있게 합니다
+---
+
+결제가 끝났거나 비밀번호가 틀렸을 때 사용자가 화면을 보고 있지 않는 경우가 많습니다. 그럴 때는 진동이 결과를 먼저 알려 줄 수 있습니다. 모터의 세기를 조절하지 못하는 휴대폰도 있으니 성공과 오류는 세기뿐 아니라 리듬까지 달라야 합니다.
+
+## 성공: 짧게, 그리고 길게
+
+두 번째 진동을 더 길고 세게 하면 무언가 제자리에 들어맞는 느낌이 납니다.
+
+```kotlin feel
+Jindong(saved) {
+    Haptic(50.ms, HapticIntensity.MEDIUM)
+    Delay(50.ms)
+    Haptic(100.ms, HapticIntensity.STRONG)
+}
+```
+
+## 오류: 똑같이 세 번
+
+길이와 세기가 같은 진동을 세 번 울리면 마무리되는 느낌이 없어서 잠긴 문을 두드리는 것 같습니다.
+
+```kotlin feel
+Jindong(failed) {
+    Repeat(3) {
+        Haptic(80.ms, HapticIntensity.HIGH)
+        Delay(50.ms)
+    }
+}
+```
+
+이 패턴은 사용자가 무언가를 다시 해야 할 때만 쓰세요. 빈칸을 남긴 정도의 작은 실수라면 부드러운 진동 한 번으로 충분합니다.
+
+```kotlin feel
+Jindong(emptyField) {
+    Haptic(40.ms, HapticIntensity.MEDIUM)
+}
+```
+
+## 화면에 넣기
+
+먼저 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 앱을 한 번 감쌉니다. 화면에는 아래 코드를 넣습니다.
+
+결과는 `true`와 `false` 대신 횟수로 셉니다. 그래야 연달아 두 번 실패해도 값이 또 바뀌어서 다시 울립니다.
+
+```kotlin
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
+@Composable
+fun PaymentHaptics(paid: Int, failed: Int) {
+    Jindong(paid, playOnInitialComposition = false) {
+        Haptic(50.ms, HapticIntensity.MEDIUM)
+        Delay(50.ms)
+        Haptic(100.ms, HapticIntensity.STRONG)
+    }
+
+    Jindong(failed, playOnInitialComposition = false) {
+        Repeat(3) {
+            Haptic(80.ms, HapticIntensity.HIGH)
+            Delay(50.ms)
+        }
+    }
+}
+```
+
+`playOnInitialComposition = false`를 적으면 화면이 열릴 때는 울리지 않습니다. 적지 않으면 화면에 들어오는 순간 두 패턴이 모두 시작하고 뒤의 패턴이 앞의 패턴을 멈춥니다.
+
+<Callout type="warn">
+햅틱을 꺼 둔 사람도 있고 진동 모터가 없는 기기도 있습니다. 진동으로만 알리지 말고 화면에도 결과를 보여 주세요.
+</Callout>
+
+## 다음으로
+
+- 비슷한 패턴이 필요하면 새로 적지 말고 [`scaleIntensity`와 `timeStretch`](/docs/api/jindong-core/pattern-transforms)로 바꿔 보세요.
+- 생각보다 자주 울린다면 [언제 울리는지](/docs/guide/reactive-contract)를 확인하세요.

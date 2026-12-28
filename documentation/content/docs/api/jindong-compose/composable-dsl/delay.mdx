@@ -1,159 +1,36 @@
 ---
 title: Delay
-description: DSL function to pause the pattern without vibrating
+description: Pauses before the next haptic
 ---
 
-# Delay
+The pauses shape the rhythm. This example pauses briefly first, then for longer:
 
-<Callout type="info">
-**Module**: `jindong-compose` | **Package**: `io.github.compose.jindong.dsl`
-</Callout>
-
-Pauses the pattern for the specified duration without vibrating.
+```kotlin feel
+Jindong(taps) {
+    Haptic(50.ms)
+    Delay(50.ms)
+    Haptic(50.ms)
+    Delay(200.ms)
+    Haptic(50.ms)
+}
+```
 
 ## Signature
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
 
 ```kotlin
 @Composable
 fun JindongScope.Delay(duration: Duration)
 ```
 
-## Parameters
+| Parameter | What it does |
+|---|---|
+| `duration` | How long to wait. A negative value throws `IllegalArgumentException`. |
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `duration` | `Duration` | How long to wait before the next event |
+## Good to know
 
-## Description
-
-`Delay` adds a pause between haptic events. During the delay, no vibration occurs. This is useful for creating patterns with distinct gaps or rhythm.
-
-## Usage
-
-### Basic Usage
-
-```kotlin
-Jindong(trigger) {
-    Haptic(50.ms)
-    Delay(100.ms)  // Pause 100ms
-    Haptic(50.ms)  // Then vibrate again
-}
-```
-
-### Creating Rhythm
-
-```kotlin
-Jindong(trigger) {
-    // Short-short-long pattern
-    Haptic(30.ms)
-    Delay(30.ms)
-    Haptic(30.ms)
-    Delay(30.ms)
-    Haptic(100.ms)
-}
-```
-
-### Variable Delays
-
-```kotlin
-Jindong(trigger) {
-    Haptic(50.ms)
-    Delay(50.ms)   // Short pause
-    Haptic(50.ms)
-    Delay(200.ms)  // Long pause
-    Haptic(50.ms)
-}
-```
-
-## Timing Calculation
-
-Delays affect the start time of subsequent events:
-
-```kotlin
-Jindong(trigger) {
-    Haptic(50.ms)   // Starts at 0ms, ends at 50ms
-    Delay(100.ms)   // Adds 100ms pause (50-150ms)
-    Haptic(50.ms)   // Starts at 150ms, ends at 200ms
-}
-```
-
-## Examples
-
-### Heartbeat Pattern
-
-```kotlin
-Jindong(trigger) {
-    // Lub-dub
-    Haptic(60.ms, HapticIntensity.STRONG)
-    Delay(80.ms)
-    Haptic(40.ms, HapticIntensity.MEDIUM)
-    Delay(400.ms)  // Rest between beats
-}
-```
-
-### SOS Pattern
-
-```kotlin
-Jindong(trigger) {
-    // S: three short
-    Repeat(3) {
-        Haptic(50.ms)
-        Delay(50.ms)
-    }
-    Delay(100.ms)
-
-    // O: three long
-    Repeat(3) {
-        Haptic(150.ms)
-        Delay(50.ms)
-    }
-    Delay(100.ms)
-
-    // S: three short
-    Repeat(3) {
-        Haptic(50.ms)
-        Delay(50.ms)
-    }
-}
-```
-
-### Notification Pattern
-
-```kotlin
-Jindong(trigger) {
-    // Attention-getting sequence
-    Repeat(2) {
-        Haptic(30.ms, HapticIntensity.LIGHT)
-        Delay(30.ms)
-    }
-    Delay(100.ms)
-    Haptic(100.ms, HapticIntensity.STRONG)
-}
-```
-
-## Inside Repeat
-
-Delays work naturally inside `Repeat`:
-
-```kotlin
-Jindong(trigger) {
-    Repeat(3) {
-        Haptic(50.ms)
-        Delay(50.ms)
-    }
-    // Total time: 3 × (50ms + 50ms) = 300ms
-}
-```
-
-## Notes
-
-- `Delay` adds to the pattern's total duration
-- Negative delays are **not allowed**. It will cause crash.
-- Use delays to create distinct haptic "beats"
-- Delays inside `Repeat` are repeated with each iteration
-
-## See Also
-
-- [Haptic](/docs/api/jindong-compose/composable-dsl/haptic)
-- [Sequence](/docs/api/jindong-compose/composable-dsl/sequence)
-- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)
+- `Delay` starts when the haptic before it ends, not when it begins.
+- This is not the coroutine `delay`. It doesn't suspend your code. It only pushes back the start of the next haptic.
+- A `Delay` at the end of a [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) block becomes the gap between repeats.
+- If a pause is too short, the motor may not have time to stop, and two haptics can feel like one.

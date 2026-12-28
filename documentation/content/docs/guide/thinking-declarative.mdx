@@ -1,94 +1,60 @@
 ---
-title: Thinking in Declarative Paradigm
-description: Understanding what declarative programming really means
+title: Think in patterns
+description: Describe the vibration you want, and leave the playback to Jindong
 ---
 
-# Thinking in Declarative Paradigm
+In Compose, you don't tell a `Text` to redraw. You describe the screen for a given state, and Compose does the rest. Jindong treats haptics the same way.
 
-Before diving into Jindong's API, it helps to understand the declarative programming paradigm that shapes its design.
+## Steps, or a description
 
-## What is Declarative Programming?
+Step by step, you write out when to vibrate and when to wait:
 
-Declarative programming focuses on **what** you want to achieve, not **how** to achieve it. Instead of writing step-by-step instructions, you describe the desired outcome.
-
-### A Common Misconception
-
-Many developers think "declarative" just means "cleaner syntax" or "less boilerplate." But that misses the core insight.
-
-Consider this comparison:
-
-**Imperative approach:**
 ```kotlin
-vibrator.vibrate(100)
-Thread.sleep(50)
-vibrator.vibrate(50)
+scope.launch {
+    vibrate(100)
+    delay(150)
+    vibrate(50)
+}
 ```
 
-**Declarative approach:**
-```kotlin
-Jindong(trigger) {
+This code also has to deal with things that have nothing to do with how the haptic feels. You have to decide what happens if the user presses again halfway through, if the screen closes during `delay`, or if the thread wakes up late.
+
+With a description, you write only the pattern and the value to watch:
+
+```kotlin feel
+Jindong(taps) {
     Haptic(100.ms)
     Delay(50.ms)
     Haptic(50.ms)
 }
 ```
 
-The difference isn't just syntax—it's about **who controls execution**.
+Jindong reads this, works out the whole timeline, and hands it to the phone in one go, so the phone keeps the time instead of your coroutine. If the user presses again, the new pattern replaces the old one. If the screen closes, the haptic stops.
 
-## The Essence: Control Flow Abstraction
+## Change the question
 
-The declarative paradigm is fundamentally about **abstracting control flow**.
+| Instead of | Ask |
+|---|---|
+| When do I call vibrate? | Which value does this haptic follow? |
+| How long do I wait before the next call? | What is the rhythm? |
+| Which API does this phone have? | How strong should it feel? |
 
-In imperative code, **you** control every step:
-- When to vibrate
-- How long to wait
-- What order to execute
-- How to handle platform differences
+## The rhythm is a value
 
-In declarative code, **the framework** controls execution:
-- You describe the pattern
-- The framework decides how to execute it
-- Timing, threading, platform differences—all handled for you
+A pattern is a value too, so you can store it, change it, or join it with another before anything plays:
 
-### Why This Matters
+```kotlin feel
+val heartbeat = buildHapticPattern {
+    haptic(60.ms, HapticIntensity.STRONG)
+    delay(80.ms)
+    haptic(40.ms, HapticIntensity.MEDIUM)
+}
 
-This abstraction enables:
+heartbeat.timeStretch(2f)
+```
 
-1. **Optimization** - The framework can batch, reorder, or parallelize operations
-2. **Portability** - Same description works across different execution environments
-3. **Correctness** - Framework guarantees consistent behavior
+[Pattern transforms](/docs/api/jindong-core/pattern-transforms) shows other ways to change a pattern.
 
-The functional version still has you calling `vibrate()` directly. The declarative version describes a pattern that the framework interprets.
+## Next
 
-## The Key Insight
-
-**Declarative programming is a contract:**
-
-> Describe what, not how.
-
-This contract is powerful because:
-- You focus on **intent**, not implementation
-- The framework can evolve without changing your code
-- Platform-specific concerns stay hidden
-
-## Thinking Declaratively
-
-When using Jindong, shift your mindset:
-
-| Imperative Thinking | Declarative Thinking |
-|---------------------|----------------------|
-| "Call vibrate, then wait, then vibrate again" | "I want a tap-pause-tap pattern" |
-| "Check platform, use appropriate API" | "I want medium intensity haptic" |
-| "Loop 3 times with delay between" | "I want 3 repetitions" |
-
-## Summary
-
-Declarative programming means:
-
-1. **Describe outcomes**, not steps
-2. **Delegate control** to the framework
-3. **Trust the abstraction** to handle details
-
-This mental model, focusing on "what" rather than "how", is the foundation of effective Jindong usage.
-
-The one place the framework's control shows through is timing: `Jindong` reads its content and fires playback under a small set of rules. [The Reactive Contract](/docs/guide/reactive-contract) spells them out.
+[When a pattern plays](/docs/guide/reactive-contract) explains what starts a pattern and which values it reads.

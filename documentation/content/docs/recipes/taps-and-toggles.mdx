@@ -1,0 +1,81 @@
+---
+title: Taps and toggles
+description: Short haptics for buttons, switches, and tabs
+---
+
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. With `Jindong(taps, playOnInitialComposition = false)`, nothing plays until the value changes for the first time.
+
+## A tap
+
+One short haptic is enough for most buttons. It tells people that the press registered.
+
+```kotlin feel
+Jindong(taps) {
+    Haptic(20.ms, HapticIntensity.MEDIUM)
+}
+```
+
+Some motors take longer to start moving. If you feel nothing on a phone, try 30 or 40 ms.
+
+## Switch on, switch off
+
+Switching on builds up, and switching off is one light tap, so people can tell which one happened without looking.
+
+```kotlin feel
+Jindong(on) {
+    Haptic(20.ms, HapticIntensity.LIGHT)
+    Delay(40.ms)
+    Haptic(30.ms, HapticIntensity.STRONG)
+}
+```
+
+```kotlin feel
+Jindong(on) {
+    Haptic(30.ms, HapticIntensity.LIGHT)
+}
+```
+
+Both changes should play here, so the Boolean itself is the key:
+
+```kotlin
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
+@Composable
+fun HapticSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    Jindong(on, playOnInitialComposition = false) {
+        if (on) {
+            Haptic(20.ms, HapticIntensity.LIGHT)
+            Delay(40.ms)
+            Haptic(30.ms, HapticIntensity.STRONG)
+        } else {
+            Haptic(30.ms, HapticIntensity.LIGHT)
+        }
+    }
+
+    Switch(checked = on, onCheckedChange = onChange)
+}
+```
+
+## Long press to pick up
+
+Use a slightly longer haptic for the moment an item is picked up.
+
+```kotlin feel
+Jindong(picked) {
+    Haptic(70.ms, HapticIntensity.STRONG)
+}
+```
+
+<Callout>
+If every button vibrates, people stop noticing. Save haptics for actions that change something.
+</Callout>
+
+## Next
+
+- [Success and error](/docs/recipes/success-and-error) has patterns for the result of a tap.
+- [Haptic](/docs/api/jindong-compose/composable-dsl/haptic) lists its parameters.

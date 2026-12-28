@@ -1,30 +1,25 @@
 ---
-title: Jindong
-description: Compose Multiplatform을 위한 선언형 햅틱 피드백 라이브러리
+title: Jindong 문서
+description: 진동을 Compose 코드로 적어 두면 상태가 바뀔 때 울립니다
 ---
 
-# Jindong (진동)
+Jindong은 Kotlin Multiplatform 선언형 햅틱 라이브러리입니다. 패턴을 한 번만 적으면 Android와 iOS에서 모두 울립니다.
 
-Compose Runtime으로 만든, Compose Multiplatform용 선언형 햅틱 피드백 라이브러리입니다.
-
-```kotlin
-Jindong(trigger) {
-    Haptic(100.ms)
-    Delay(50.ms)
-    Haptic(50.ms, HapticIntensity.STRONG)
-}
-```
+예제 아래에 그려진 파동은 그 코드가 어떻게 울리는지 보여 줍니다. 높이는 세기를, 너비는 시간을 나타냅니다. **느껴 보기**를 누르거나 숫자를 고치면 파동도 따라 움직입니다.
 
 ## 시작하기
 
-<Cards>
-  <Card title="왜 Jindong인가" href="/docs/guide/why-jindong">
-    Jindong을 만든 이유와 장점을 알아봅니다.
-  </Card>
-  <Card title="빠른 시작" href="/docs/guide/quick-start">
-    몇 분 만에 첫 패턴을 만들어 봅니다.
-  </Card>
-  <Card title="API 레퍼런스" href="/docs/api/jindong-compose/jindong">
-    전체 API 문서를 살펴봅니다.
-  </Card>
-</Cards>
+1. Gradle에 한 줄을 넣어 [Jindong을 설치합니다](/docs/guide/getting-started).
+2. 버튼을 누르면 울리는 [첫 진동을 만들어 봅니다](/docs/guide/quick-start).
+3. [레시피](/docs/recipes)를 하나 골라 마음에 들 때까지 고쳐 봅니다.
+
+## 필요한 것 찾기
+
+| 이럴 때 | 읽을 문서 |
+|---|---|
+| 언제 울리는지, 왜 생각보다 자주 울리는지 알고 싶을 때 | [언제 울리는지](/docs/guide/reactive-contract) |
+| 진동을 길게, 약하게, 여러 번 울리고 싶을 때 | [Haptic](/docs/api/jindong-compose/composable-dsl/haptic), [HapticIntensity](/docs/api/jindong-core/haptic-intensity), [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) |
+| 만들어 둔 패턴을 느리게 하거나 뒤집고 싶을 때 | [패턴 변환](/docs/api/jindong-core/pattern-transforms) |
+| 아직 나오지 않은 기능이 무엇인지 알고 싶을 때 | [버전](/docs/guide/versions) |
+| ViewModel에서, 또는 Compose 없이 울리고 싶을 때 | [Compose 없이 쓰기](/docs/api/jindong-core/core-api) |
+| 휴대폰이 진동과 세기 조절을 지원하는지 알고 싶을 때 | [휴대폰 확인하기](/docs/api/jindong-compose/jindong-provider#휴대폰-확인하기) |

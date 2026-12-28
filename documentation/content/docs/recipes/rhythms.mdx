@@ -1,0 +1,110 @@
+---
+title: Rhythms
+description: Patterns with a beat, and how to keep them going
+---
+
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once.
+
+## A heartbeat
+
+One strong beat, one softer beat, then a rest. The rest matters as much as the beats.
+
+```kotlin feel
+Jindong(beat) {
+    Repeat(2) {
+        Haptic(60.ms, HapticIntensity.STRONG)
+        Delay(80.ms)
+        Haptic(40.ms, HapticIntensity.MEDIUM)
+        Delay(500.ms)
+    }
+}
+```
+
+## A countdown
+
+Three even ticks, then one long one.
+
+```kotlin feel
+Jindong(started) {
+    Repeat(3) {
+        Haptic(40.ms, HapticIntensity.MEDIUM)
+        Delay(460.ms)
+    }
+    Haptic(250.ms, HapticIntensity.HIGH)
+}
+```
+
+If a number on the screen changes too, play one tick per number. The number and the tick then stay in sync even when the app is busy:
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+import kotlinx.coroutines.delay
+
+@Composable
+fun Countdown() {
+    var left by remember { mutableStateOf(3) }
+
+    LaunchedEffect(Unit) {
+        while (left > 0) {
+            delay(1000)
+            left--
+        }
+    }
+
+    Jindong(left) {
+        if (left > 0) Haptic(40.ms) else Haptic(250.ms, HapticIntensity.HIGH)
+    }
+
+    Text(if (left > 0) "$left" else "Go")
+}
+```
+
+The first "3" should play too, so this code leaves out `playOnInitialComposition`.
+
+## An incoming call
+
+A long buzz and a pause, over and over.
+
+```kotlin feel
+Jindong(Unit) {
+    Repeat(3) {
+        Haptic(400.ms, HapticIntensity.HIGH)
+        Delay(600.ms)
+    }
+}
+```
+
+The pattern ends after the number of repeats you set, so repeat it for longer than a call can ring. `Repeat(60)`, for example, lasts one minute. Show this composable only while the phone is ringing. When someone answers and it leaves the screen, the haptic stops at once.
+
+## Morse code
+
+Just for fun: a short signal is 60 ms, and a long one is 180 ms.
+
+```kotlin feel
+Jindong(help) {
+    Repeat(3) {
+        Haptic(60.ms, HapticIntensity.STRONG)
+        Delay(60.ms)
+    }
+    Delay(120.ms)
+    Repeat(3) {
+        Haptic(180.ms, HapticIntensity.STRONG)
+        Delay(60.ms)
+    }
+    Delay(120.ms)
+    Repeat(3) {
+        Haptic(60.ms, HapticIntensity.STRONG)
+        Delay(60.ms)
+    }
+}
+```
+
+## Next
+
+- Make a beat faster or slower with [`timeStretch`](/docs/api/jindong-core/pattern-transforms#timestretch).
+- [Repeat](/docs/api/jindong-compose/composable-dsl/repeat) lists its parameters.

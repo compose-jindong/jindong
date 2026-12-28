@@ -1,178 +1,90 @@
 ---
-title: 문서
-description: Jindong 문서에 기여하는 방법
+title: 문서 고치기
+description: 이 사이트의 페이지를 고치거나 더하는 방법
 ---
 
-# 문서에 기여하기
+작은 수정도 환영합니다. 페이지 하나가 파일 하나이며 모두 [`documentation/content/docs`](https://github.com/compose-jindong/jindong/tree/main/documentation/content/docs)에 있습니다.
 
-Jindong 문서를 개선하는 데 관심을 가져 주셔서 감사합니다!
+## 사이트 띄우기
 
-## 시작하기
+Node.js 20 이상과 Yarn 1이 필요합니다.
 
-### 준비물
-
-- Node.js 20 이상
-- Yarn v1(Classic)
-
-### 로컬 개발
-
-1. 저장소를 클론합니다.
 ```bash
 git clone https://github.com/compose-jindong/jindong.git
 cd jindong/documentation
-```
-
-2. 의존성을 설치합니다.
-```bash
 yarn install
-```
-
-3. 개발 서버를 시작합니다.
-```bash
 yarn dev
 ```
 
-4. 터미널에 표시된 URL을 엽니다(보통 http://localhost:3000).
+`http://localhost:3000/jindong/ko`를 엽니다.
 
-## 프로젝트 구조
+## 페이지 쓰기
 
-```
-documentation/
-├── content/
-│   └── docs/
-│       ├── guide/           # 가이드 문서
-│       ├── api/             # API 레퍼런스
-│       │   ├── jindong-core/
-│       │   └── jindong-compose/
-│       │       └── composable-dsl/
-│       └── contributing/    # 기여 가이드
-├── app/                     # Next.js 앱
-├── lib/                     # 유틸리티 함수
-└── package.json
-```
-
-## 문서 작성하기
-
-### 파일 형식
-
-문서는 MDX(Markdown + JSX)로 작성합니다.
+파일 맨 위에 제목과 설명을 적습니다. 제목은 사이트가 보여 주므로 본문은 첫 문단이나 `##` 제목부터 적습니다.
 
 ```mdx
 ---
-title: Page Title
-description: Brief description for SEO
+title: 페이지 제목
+description: 페이지를 설명하는 한 줄
 ---
 
-# Page Title
-
-Content goes here...
+첫 문단.
 ```
 
-### Frontmatter
+- 코드를 먼저 보여 주고 설명은 그다음에 적습니다.
+- 앱에 복사해 쓸 코드는 import까지 모두 적습니다.
+- 휴대폰에서 실제로 어떻게 울리는지 적습니다. 두 휴대폰의 느낌이 똑같다고 약속하지 않습니다.
+- 아직 나오지 않은 기능이라면 필요한 버전을 적습니다.
 
-모든 문서 파일에는 frontmatter가 필요합니다.
+### 패턴 보여 주기
 
-| 필드 | 필수 | 설명 |
-|-------|----------|-------------|
-| `title` | 예 | 페이지 제목 |
-| `description` | 예 | 짧은 설명 |
-
-### 코드 블록
-
-언어를 지정한 펜스 코드 블록을 사용합니다.
+`kotlin` 뒤에 `feel`을 적으면 코드 아래에 파동과 느껴 보기 버튼이 생깁니다.
 
 ````mdx
-```kotlin
-Jindong(trigger) {
+```kotlin feel
+Jindong(taps) {
     Haptic(100.ms)
 }
 ```
 ````
 
-### 링크
+파동은 라이브러리의 패턴 코드로 계산합니다. 사이트는 `feel`을 적은 예제만 읽으며 이때 Kotlin 컴파일러가 아니라 자체 해석기를 씁니다. 읽지 못하는 예제가 있으면 빌드가 실패합니다. 사이트에서 그려지는 코드라도 앱에서 한 번 실행해 보세요.
 
-내부 링크는 상대 경로를 사용합니다.
+### 링크와 알림 상자
 
-```mdx
-See [Getting Started](/docs/guide/getting-started)
-```
-
-### Callout
-
-중요한 정보에는 Fumadocs Callout을 사용합니다.
+다른 페이지로 가는 링크는 번역 파일에서도 `/docs`로 시작합니다. 읽는 사람의 언어는 사이트가 맞춥니다.
 
 ```mdx
-<Callout type="info">
-This is an informational note.
-</Callout>
+[설치](/docs/guide/getting-started)를 보세요.
 
 <Callout type="warn">
-This is a warning.
+놓치면 안 되는 내용.
 </Callout>
 ```
 
-## 내비게이션
+### 설치 코드의 버전
 
-### 페이지 추가하기
+`jindong-core`와 `jindong-compose` 설치 코드에는 버전 자리에 `<version>`을 씁니다. 빌드할 때 Maven Central의 최신 정식 버전으로 바뀝니다. 버전을 읽지 못하면 빌드가 실패합니다. 오프라인에서 빌드하려면 버전을 직접 지정합니다.
 
-1. 알맞은 디렉터리에 MDX 파일을 만듭니다.
-2. 그 디렉터리의 `meta.json` 파일을 수정합니다.
-
-```json
-{
-  "title": "Section Title",
-  "pages": ["existing-page", "new-page"]
-}
+```bash
+JINDONG_VERSION=1.2.0 yarn build
 ```
 
-3. API 페이지라면 `api/jindong-core/new-page`처럼 전체 경로를 `content/docs/meta.json`과 같은 위치의 모든 `meta.{lang}.json`에도 추가합니다. 사이드바에는 API 페이지가 하나씩 등록되어 있습니다.
+## 페이지 더하기
 
-### 섹션 구성
+1. `guide`, `recipes`, `api` 가운데 한 곳에 파일을 만듭니다.
+2. `recipes/new-page` 같은 경로를 `content/docs/meta.json`과 `meta.ko.json`에 적습니다. 사이드바는 이 순서를 따릅니다.
 
-- **Guide**: 개념 설명과 튜토리얼
-- **API Reference**: 기술적인 API 문서
-- **Contributing**: 기여 가이드
+AI 도구가 읽는 `llms.txt`에는 사이드바에 있는 페이지가 저절로 들어갑니다.
 
-## 스타일 가이드
+페이지를 옮기거나 이름을 바꾸면 다른 사이트에 걸린 링크가 깨지니 주소는 그대로 두세요.
 
-### 문체
-
-- 명확하고 간결하게 씁니다.
-- 현재 시제를 사용합니다.
-- 꼭 필요한 경우가 아니면 전문 용어를 피합니다.
-
-### 코드 예제
-
-- 예제는 작게, 한 가지에 집중해서 작성합니다.
-- 현실적이면서도 단순한 상황을 사용합니다.
-- 복잡한 로직에는 주석을 답니다.
-- 필요하면 import를 보여줍니다.
-
-### 제목
-
-- 영어 제목은 문장처럼 첫 글자만 대문자로 씁니다.
-- H1(`#`)은 페이지 제목에만 사용합니다.
-- H2(`##`)는 주요 섹션에 사용합니다.
-- H3(`###`)은 하위 섹션에 사용합니다.
-
-## 빌드
-
-프로덕션 빌드를 로컬에서 확인합니다.
+## PR을 올리기 전에
 
 ```bash
 yarn build
 ```
 
-정적 파일이 `out/` 디렉터리에 만들어집니다.
+사이트는 `out/`에 만들어집니다. 빌드하면서 타입, 예제, 언어별 페이지를 검사합니다.
 
-## Pull Request 절차
-
-1. 저장소를 포크합니다.
-2. 기능 브랜치를 만듭니다.
-3. 변경 사항을 작성합니다.
-4. `yarn dev`와 `yarn build`로 로컬에서 테스트합니다.
-5. Pull Request를 제출합니다.
-
-## 궁금한 점이 있나요?
-
-기여에 관해 궁금한 점이 있으면 GitHub에 이슈를 열어 주세요.
+번역하려면 [번역하기](/docs/contributing/translations)를 보세요.
