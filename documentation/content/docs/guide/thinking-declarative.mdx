@@ -1,13 +1,13 @@
 ---
 title: Think in patterns
-description: Describe the vibration you want, and leave the steps to Jindong
+description: Describe the vibration you want, and leave the playback to Jindong
 ---
 
-If you know Compose, you already think this way about screens. You do not tell a `Text` to redraw. You describe the screen for a state, and Compose does the rest. Jindong does the same for haptics.
+In Compose, you don't tell a `Text` to redraw. You describe the screen for a given state, and Compose does the rest. Jindong treats haptics the same way.
 
 ## Steps, or a description
 
-Step by step, you manage the timing yourself:
+Step by step, you write out when to vibrate and when to wait:
 
 ```kotlin
 scope.launch {
@@ -17,9 +17,9 @@ scope.launch {
 }
 ```
 
-This code has to answer questions that have nothing to do with the feel. What if the user presses again in the middle? What if the screen closes during `delay`? What if the thread wakes up late?
+This code also has to deal with things that have nothing to do with how the haptic feels. You have to decide what happens if the user presses again halfway through, if the screen closes during `delay`, or if the thread wakes up late.
 
-With a description, you write down only the pattern and the value that it belongs to:
+With a description, you write only the pattern and the value to watch:
 
 ```kotlin feel
 Jindong(taps) {
@@ -29,19 +29,19 @@ Jindong(taps) {
 }
 ```
 
-Jindong reads it, works out the whole timeline, and hands it to the phone in one piece. The phone keeps the time, not your coroutine. A second press replaces the first pattern. Closing the screen stops it.
+Jindong reads this, works out the whole timeline, and hands it to the phone in one go, so the phone keeps the time instead of your coroutine. If the user presses again, the new pattern replaces the old one. If the screen closes, the haptic stops.
 
 ## Change the question
 
 | Instead of | Ask |
 |---|---|
-| When do I call vibrate? | Which value does this feeling belong to? |
+| When do I call vibrate? | Which value does this haptic follow? |
 | How long do I wait before the next call? | What is the rhythm? |
 | Which API does this phone have? | How strong should it feel? |
 
 ## The rhythm is a value
 
-Because a pattern is a description, you can keep it, change it, and combine it before anything plays:
+A pattern is a value too, so you can store it, change it, or join it with another before anything plays:
 
 ```kotlin feel
 val heartbeat = buildHapticPattern {
@@ -53,7 +53,7 @@ val heartbeat = buildHapticPattern {
 heartbeat.timeStretch(2f)
 ```
 
-[Pattern transforms](/docs/api/jindong-core/pattern-transforms) shows what else you can do with it.
+[Pattern transforms](/docs/api/jindong-core/pattern-transforms) shows other ways to change a pattern.
 
 ## Next
 

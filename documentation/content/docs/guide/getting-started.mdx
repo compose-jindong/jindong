@@ -17,9 +17,9 @@ kotlin {
 }
 ```
 
-In an app for Android only, put the same line in the `dependencies` block.
+If your app is Android only, put the same line in the `dependencies` block.
 
-`jindong-compose` already brings `jindong-core`, so you do not add both. If your project does not use Compose, add only `jindong-core`:
+`jindong-compose` already includes `jindong-core`, so you don't need to add both. If your project doesn't use Compose, add only `jindong-core`:
 
 ```kotlin
 implementation("io.github.compose-jindong:jindong-core:<version>")
@@ -33,19 +33,19 @@ implementation("io.github.compose-jindong:jindong-core:<version>")
 | iOS | 14 or later |
 | Kotlin | 2.3.0 or later |
 
-Jindong 1.2.0 is built with Kotlin 2.3.0 and Compose Runtime 1.10.0. An older Kotlin compiler cannot read the iOS library.
+Jindong 1.2.0 is built with Kotlin 2.3.0 and Compose Runtime 1.10.0. If your project uses an older Kotlin version, the compiler can't read the iOS library.
 
 <Callout type="warn">
-Gradle also accepts Jindong in an app whose `minSdk` is 24 or 25, but it cannot play there and the app can stop. Play haptics only on API 26 or later.
+You can also add Jindong to an app whose `minSdk` is 24 or 25. On phones with API 24 or 25, though, it can't play haptics and the app can crash, so play them only on API 26 or later.
 </Callout>
 
 ## Set up Android and iOS
 
-There is nothing to set up. On Android, the library adds the `VIBRATE` permission to your app when it merges the manifests. Android does not ask the user for this permission.
+There is nothing to set up. The library's manifest declares the `VIBRATE` permission that Android needs, and the build merges it into your app. Users don't see a permission dialog.
 
 ## Check that it works
 
-Put this on any screen and run it on a real phone. Simulators and emulators do not vibrate.
+Put this code on any screen and run it. Simulators and emulators don't vibrate, so you need a real phone.
 
 ```kotlin
 import androidx.compose.material3.Button
@@ -73,25 +73,25 @@ fun HapticCheck() {
 }
 ```
 
-## If you feel nothing, or the app stops
+## If you feel nothing, or the app crashes
 
-1. Make sure that you use a real phone.
-2. Look at the haptic or vibration settings of the phone. Battery saver can also turn haptics off.
-3. Ask Jindong whether the phone has a motor. See [Check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone).
-4. Make sure that the key changes. `Jindong(presses, playOnInitialComposition = false)` stays silent while `presses` stays the same.
+1. Check that you are running on a real phone.
+2. Check that vibration and haptics are turned on in the phone's settings. Battery saver can also turn haptics off.
+3. Check that the phone has a vibration motor. [Check the phone](/docs/api/jindong-compose/jindong-provider#check-the-phone) shows how to ask Jindong.
+4. Check that the value you pass as the key changes. `Jindong(presses, playOnInitialComposition = false)` stays silent while `presses` stays the same.
 
-If the app stops (crashes) with "No HapticExecutor provided", put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around your app.
+If the app crashes with "No HapticExecutor provided", wrap it in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider).
 
 ## Move from the old `jindong` module
 
-The single `jindong` module is now two modules. Change the dependency:
+The single `jindong` module was split into `jindong-core` and `jindong-compose`. Change the dependency first:
 
 ```diff
 - implementation("io.github.compose-jindong:jindong:1.0.0")
 + implementation("io.github.compose-jindong:jindong-compose:<version>")
 ```
 
-Then change these imports. `Jindong`, `JindongProvider`, and `dsl.*` stay the same.
+Then change these two imports. Leave the imports of `Jindong`, `JindongProvider`, and `dsl.*` as they are.
 
 ```diff
 - import io.github.compose.jindong.ms
@@ -102,4 +102,4 @@ Then change these imports. `Jindong`, `JindongProvider`, and `dsl.*` stay the sa
 
 ## Next
 
-[Play your first vibration](/docs/guide/quick-start), or copy a [recipe](/docs/recipes).
+Now [play your first vibration](/docs/guide/quick-start), or start by copying a [recipe](/docs/recipes).

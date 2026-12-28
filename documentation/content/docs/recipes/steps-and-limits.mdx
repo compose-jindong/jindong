@@ -3,11 +3,11 @@ title: Steps and limits
 description: Let people feel each step of a slider, and the point where it ends
 ---
 
-In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once. To keep the haptic silent until the first change, write `Jindong(step, playOnInitialComposition = false)`.
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. With `Jindong(step, playOnInitialComposition = false)`, nothing plays until the value changes for the first time.
 
 ## Each step of a slider
 
-One light tick for each step works like the notches of a dial. The strength can follow the value.
+One light tick per step feels like turning a dial notch by notch. You can also make the ticks stronger as the value goes up.
 
 ```kotlin feel
 Jindong(step) {
@@ -18,7 +18,7 @@ Jindong(step) {
 }
 ```
 
-The picture shows five steps in a row. In the app, each step plays its own tick:
+The picture shows five steps in a row, but in your app each step plays one tick when it is reached:
 
 ```kotlin
 import androidx.compose.material3.Slider
@@ -46,13 +46,13 @@ fun StepSlider() {
 }
 ```
 
-The key is `step`, not `value`. The slider reports many small changes while the finger moves. `step` changes only ten times from end to end.
+Use `step` as the key, not `value`. While the finger moves, `value` changes in tiny amounts, but `step` changes only ten times from end to end.
 
-If the finger moves fast, a new tick stops the one before it. The ticks do not pile up.
+Even if the finger moves fast, each new tick stops the one before it, so ticks never pile up.
 
 ## At the limit
 
-One heavier haptic tells people that they reached the end. Use it at both ends of a slider, or when a list cannot scroll on.
+Play one heavier haptic when people reach either end of a slider or the end of a list.
 
 ```kotlin feel
 Jindong(atEnd) {
@@ -62,7 +62,7 @@ Jindong(atEnd) {
 
 ## A rating that fills up
 
-Three stars, three ticks, and each one is stronger. `RepeatWithIndex` counts from 0.
+Three stars play three ticks, each stronger than the last. `RepeatWithIndex` counts from 0.
 
 ```kotlin feel
 Jindong(stars) {

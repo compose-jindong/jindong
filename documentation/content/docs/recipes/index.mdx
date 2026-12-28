@@ -4,9 +4,9 @@ sidebarTitle: All recipes
 description: Patterns to copy, press, and change
 ---
 
-Press **Feel it** under an example, or change its numbers. When it feels right, copy the code into your app.
+Press **Feel it** under an example, or change the numbers. When it feels right, copy the code into your app.
 
-In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once. To keep the haptic silent until the first change, write `Jindong(taps, playOnInitialComposition = false)`. Without the option, a pattern also plays when the screen opens.
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. With `Jindong(taps, playOnInitialComposition = false)`, nothing plays until the value changes for the first time. Without the option, the pattern also plays when the screen opens.
 
 | When | Recipe |
 |---|---|
@@ -17,12 +17,12 @@ In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)
 
 ## When you design a pattern
 
-**Keep it short.** Most answers to a touch need 20 to 100 ms. A longer haptic starts to feel like an alarm.
+**Keep it short.** For most touches, 20 to 100 ms is enough. Anything longer starts to feel like an alarm.
 
-**Give each meaning its own rhythm.** Some motors cannot change their strength. Two patterns that differ only in strength feel the same there.
+**Give each meaning its own rhythm.** On phones whose motor can't vary its strength, two patterns that differ only in strength feel the same.
 
-**Try it on real phones.** This page draws what Jindong sends to the phone. It cannot show how a motor feels, and two phones never feel exactly alike.
+**Try it on real phones.** The waves on this site show what Jindong sends to the phone, not how the motor feels. Every phone feels a little different.
 
 ## Feel them on your phone
 
-The [sample app](https://github.com/compose-jindong/jindong/tree/main/sample) in the repository has a screen for each part of Jindong. Open the project in Android Studio or Xcode, and run it on a phone.
+The [sample app](https://github.com/compose-jindong/jindong/tree/main/sample) in the repository has a screen for each feature of Jindong. Open the project in Android Studio or Xcode and run it on your phone.
