@@ -1,0 +1,64 @@
+---
+title: 휴대폰마다 다르게 느껴질 때
+description: 패턴이 휴대폰에서 어떻게 울릴지 확인하고 무엇을 할 수 있는지 알아봅니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+`rememberHapticPlaybackDiagnostics(pattern)`은 진동을 울리지 않고도 이 휴대폰이 패턴을 어떻게 울릴지 알려 줍니다. 다르게 느껴지는 휴대폰에서 결과를 화면에 띄워 보세요.
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import io.github.compose.jindong.core.model.HapticPattern
+import io.github.compose.jindong.rememberHapticPlaybackDiagnostics
+
+@Composable
+fun PlaybackReport(pattern: HapticPattern) {
+    val result = rememberHapticPlaybackDiagnostics(pattern)
+
+    Column {
+        Text("${result.backend}")
+        result.approximations.forEach { Text("${it.kind}: ${it.description}") }
+    }
+}
+```
+
+`JindongProvider` 안에서 부르세요. `play()`로 울리는 패턴에는 `HapticManager.diagnose(pattern)`을 씁니다.
+
+## 울리기는 하나요?
+
+`backend`는 휴대폰이 패턴을 울리는 방식입니다. 값이 다음 두 가지 가운데 하나라면 아무것도 느껴지지 않습니다.
+
+- `SILENT`: 울릴 것이 없습니다. 패턴에 0보다 센 진동이 없거나, 앱에서 햅틱을 껐거나 세기를 0으로 정했습니다.
+- `UNSUPPORTED`: 휴대폰이 이 패턴을 울릴 수 없습니다. 이유는 `unsupportedReason`에 있습니다. 햅틱을 울릴 수 없는 휴대폰이거나 [Android에서 울리기에는 너무 길거나 복잡한 패턴](/docs/guide/migration-2#아주-긴-패턴은-android에서-울리지-않습니다)입니다. 패턴 때문이라면 나누거나 단순하게 만드세요.
+
+다른 값이라면 Jindong이 패턴을 휴대폰에 넘깁니다. 그래도 느껴지지 않으면 휴대폰의 진동 설정을 확인하세요. 이 결과에는 휴대폰의 설정이 들어 있지 않습니다.
+
+## 이 휴대폰에서는 무엇이 달라지나요?
+
+`approximations`에는 적은 패턴과 실제 진동이 어떻게 다른지가 들어 있습니다.
+
+| `kind` | 이 휴대폰에서는 | 할 수 있는 일 |
+|---|---|---|
+| `AmplitudeLost` | 모터를 켜고 끌 수만 있어서 0보다 큰 세기는 모두 가장 세게 울립니다. | 세기뿐 아니라 리듬과 길이도 패턴마다 다르게 만드세요. |
+| `SharpnessLost` | 선명도를 무시합니다. Android에서 `Haptic`만으로 만든 패턴은 항상 그렇습니다. | 선명도만 다른 두 패턴을 만들지 마세요. |
+| `SharpnessQuantized` | 선명도를 세 가지 질감 가운데 하나로 바꿉니다. | 0.1, 0.5, 0.9처럼 서로 멀리 떨어진 값을 쓰세요. |
+| `CurveSampled` | 세기 곡선을 짧은 단계로 나누어 울립니다. | 휴대폰에서 곡선을 느껴 보세요. |
+| `OverlapMerged` | 진동이 겹치는 곳에서는 가장 센 것만 울립니다. | 꼭 느껴져야 하는 진동을 더 세게 하거나 겹치지 않게 옮기세요. |
+| `TransientShaped` | `Transient`가 울리는 길이와 정확한 모양은 정할 수 없습니다. | 길이가 중요하다면 `Continuous`를 쓰세요. |
+| `DurationExtended` | 적은 것보다 조금 더 오래 울립니다. | 두 진동이 하나처럼 느껴지면 사이의 `Delay`를 늘리세요. |
+| `TimingShifted` | 패턴의 일부가 최대 10ms 어긋나서 시작하거나 바뀝니다. iPhone에서는 항상 나옵니다. | 따로 할 일은 없습니다. |
+| `OutputInterrupted` | 긴 진동이 잠깐 끊길 수 있습니다. iPhone에서 30초보다 긴 진동과, Android 9 이하에서 다른 줄 다음에 쉬지 않고 되풀이하는 `RepeatForever`가 그렇습니다. | 진동 하나를 30초 이하로 만들거나, 되풀이하는 블록 끝에 `Delay`를 넣으세요. |
+| `BackendFallback` | 더 풍부하게 울리는 방식을 이 패턴에 쓸 수 없어서 더 단순한 방식으로 울립니다. | 무엇이 달라졌는지는 다른 값을 보세요. |
+
+패턴에서 쓰지 않은 것도 결과에 나올 수 있습니다. 예를 들어 `SharpnessLost`는 선명도를 정하지 않은 패턴에도 나옵니다.
+
+코드에서는 `kind`를 확인하세요. `description`은 로그에 남길 영어 문장이라 표현이 바뀔 수 있습니다. 다음 버전에서 값이 늘어날 수 있으니 `when`에는 `else`를 넣으세요.
+
+## 이 결과로 알 수 없는 것
+
+이 결과는 계획일 뿐 실제로 잰 값이 아닙니다. 모터가 서로 다르므로 결과가 같은 두 휴대폰에서도 느낌은 다를 수 있습니다. 지원할 휴대폰에서 직접 느껴 보세요.
