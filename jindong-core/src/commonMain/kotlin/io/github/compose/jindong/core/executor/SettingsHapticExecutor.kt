@@ -63,7 +63,7 @@ public class SettingsHapticExecutor(
     }
 
   /** Applies from the next playback, on platforms that distinguish usages. */
-  internal fun setUsage(usage: HapticUsage) {
+  internal fun setUsage(usage: AndroidHapticUsage) {
     (delegate as? UsageAwareExecutor)?.usage = usage
   }
 

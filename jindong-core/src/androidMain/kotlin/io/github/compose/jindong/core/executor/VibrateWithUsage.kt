@@ -27,23 +27,23 @@ import androidx.annotation.RequiresPermission
 /** Plays [effect] for [usage]. */
 @RequiresApi(Build.VERSION_CODES.O)
 @RequiresPermission(Manifest.permission.VIBRATE)
-internal fun Vibrator.vibrateWithUsage(effect: VibrationEffect, usage: HapticUsage) {
+internal fun Vibrator.vibrateWithUsage(effect: VibrationEffect, usage: AndroidHapticUsage) {
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     val vibrationUsage = when (usage) {
-      HapticUsage.Touch -> VibrationAttributes.USAGE_TOUCH
-      HapticUsage.Media -> VibrationAttributes.USAGE_MEDIA
-      HapticUsage.Alarm -> VibrationAttributes.USAGE_ALARM
-      HapticUsage.Notification -> VibrationAttributes.USAGE_NOTIFICATION
-      HapticUsage.Ringtone -> VibrationAttributes.USAGE_RINGTONE
+      AndroidHapticUsage.Touch -> VibrationAttributes.USAGE_TOUCH
+      AndroidHapticUsage.Media -> VibrationAttributes.USAGE_MEDIA
+      AndroidHapticUsage.Alarm -> VibrationAttributes.USAGE_ALARM
+      AndroidHapticUsage.Notification -> VibrationAttributes.USAGE_NOTIFICATION
+      AndroidHapticUsage.Ringtone -> VibrationAttributes.USAGE_RINGTONE
     }
     vibrate(effect, VibrationAttributes.createForUsage(vibrationUsage))
   } else {
     val audioUsage = when (usage) {
-      HapticUsage.Touch -> AudioAttributes.USAGE_ASSISTANCE_SONIFICATION
-      HapticUsage.Media -> AudioAttributes.USAGE_MEDIA
-      HapticUsage.Alarm -> AudioAttributes.USAGE_ALARM
-      HapticUsage.Notification -> AudioAttributes.USAGE_NOTIFICATION
-      HapticUsage.Ringtone -> AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+      AndroidHapticUsage.Touch -> AudioAttributes.USAGE_ASSISTANCE_SONIFICATION
+      AndroidHapticUsage.Media -> AudioAttributes.USAGE_MEDIA
+      AndroidHapticUsage.Alarm -> AudioAttributes.USAGE_ALARM
+      AndroidHapticUsage.Notification -> AudioAttributes.USAGE_NOTIFICATION
+      AndroidHapticUsage.Ringtone -> AudioAttributes.USAGE_NOTIFICATION_RINGTONE
     }
     @Suppress("DEPRECATION")
     vibrate(effect, AudioAttributes.Builder().setUsage(audioUsage).build())

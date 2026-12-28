@@ -40,9 +40,8 @@ import io.github.compose.jindong.core.ExperimentalJindongApi
  * **Platforms**: iOS changes the running vibration, and one [start] plays for at most 10 minutes.
  * Android cannot change a running effect, so the player replaces it at most 20 times per second and
  * skips amplitude changes below 5% of the playing amplitude, including the last one before the values
- * settle. Android ignores sharpness. Without amplitude control every
- * intensity above `0` plays at full strength. How the replacements feel has not been tested on
- * physical Android devices.
+ * settle. Android ignores sharpness. Without amplitude control every intensity above `0` plays at full
+ * strength.
  *
  * No function throws when playback fails: the player becomes, or stays, inactive and [failure] keeps
  * the cause. All functions can be called from any thread.
