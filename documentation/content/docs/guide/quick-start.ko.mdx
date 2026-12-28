@@ -1,9 +1,9 @@
 ---
 title: 첫 진동 울리기
-description: 버튼을 누를 때 진동을 울리고, 마음에 드는 느낌으로 바꿔 봅니다
+description: 버튼을 누르면 울리는 진동을 만들고 마음에 드는 느낌으로 바꿔 봅니다
 ---
 
-[Jindong을 추가한 프로젝트](/docs/guide/getting-started)와 실제 휴대폰이 필요합니다.
+시작하기 전에 [프로젝트에 Jindong을 추가하고](/docs/guide/getting-started) 실제 휴대폰을 준비하세요.
 
 ## 값이 바뀔 때 울리기
 
@@ -35,13 +35,13 @@ fun App() {
 
 버튼을 누르면 `taps`가 바뀌면서 진동이 울립니다.
 
-- `JindongProvider`는 앱 전체를 한 번만 감쌉니다. 진동 모터와의 연결을 맡습니다.
-- `Jindong`은 `LaunchedEffect`처럼 `taps`를 지켜봅니다. 블록 안에는 울릴 내용을 적습니다.
-- `playOnInitialComposition = false`를 적으면 화면이 열릴 때는 조용합니다. 빼면 화면에 들어올 때도 한 번 울립니다.
+- `JindongProvider`는 앱을 진동 모터와 연결합니다. 이것으로 앱 전체를 한 번만 감싸세요.
+- `Jindong`은 `LaunchedEffect`처럼 `taps`를 지켜보다가 값이 바뀌면 블록 안에 적은 패턴을 울립니다.
+- `playOnInitialComposition = false`를 적으면 화면이 열릴 때는 울리지 않습니다. 이 옵션을 빼면 그때도 한 번 울립니다.
 
 ## 리듬 적기
 
-위에서 아래로 차례대로 울립니다. `Delay`는 쉬는 시간입니다.
+블록 안에 적은 진동은 위에서부터 차례대로 울립니다. 진동 사이에 쉬려면 `Delay`를 넣습니다.
 
 ```kotlin feel
 Jindong(taps) {
@@ -53,7 +53,7 @@ Jindong(taps) {
 
 ## 약하게, 세게
 
-세기는 네 단계입니다. 적지 않으면 `MEDIUM`입니다.
+세기는 네 단계입니다. 세기를 적지 않으면 `MEDIUM`으로 울립니다.
 
 ```kotlin feel
 Jindong(taps) {
@@ -67,11 +67,11 @@ Jindong(taps) {
 }
 ```
 
-세기를 조절하지 못하는 Android 모터도 있습니다. 그런 휴대폰에서는 네 단계가 모두 똑같이 느껴지므로, 패턴끼리는 리듬도 다르게 만드세요.
+Android 휴대폰 가운데는 모터의 세기를 조절하지 못하는 것도 있습니다. 그런 휴대폰에서는 네 단계가 모두 똑같이 느껴지므로 패턴마다 리듬도 다르게 만드세요.
 
 ## 되풀이하면서 바꾸기
 
-`Repeat`은 같은 진동을 되풀이합니다. `RepeatWithIndex`는 몇 번째인지도 알려 주므로 매번 다르게 울릴 수 있습니다.
+같은 진동을 되풀이할 때는 `Repeat`을 씁니다. 매번 다르게 울리고 싶다면 지금이 몇 번째인지 알려 주는 `RepeatWithIndex`를 쓰세요.
 
 ```kotlin feel
 Jindong(taps) {
@@ -84,7 +84,7 @@ Jindong(taps) {
 
 ## 조건이 맞을 때만 울리기
 
-키는 비교하는 값이지 조건이 아닙니다. `Jindong(saved)`는 `saved`가 `true`가 될 때도, 다시 `false`가 될 때도 울립니다. 조건은 블록 안에 적습니다.
+`Jindong`은 키가 참인지 따지지 않고 값이 바뀌었는지만 봅니다. 그래서 `Jindong(saved)`는 `saved`가 `true`가 될 때도, 다시 `false`가 될 때도 울립니다. `true`가 될 때만 울리려면 블록 안에 조건을 적으세요.
 
 ```kotlin
 Jindong(saved, playOnInitialComposition = false) {
@@ -98,5 +98,5 @@ Jindong(saved, playOnInitialComposition = false) {
 
 ## 다음으로
 
-- 탭, 결과 알림, 슬라이더, 리듬에 맞는 [레시피](/docs/recipes)를 복사해 보세요.
-- [언제 울리는지](/docs/guide/reactive-contract)를 읽어 보세요. 진동이 예상과 다르게 울리는 까닭을 대부분 여기서 찾을 수 있습니다.
+- 탭, 결과 알림, 슬라이더, 리듬에 맞는 패턴은 [레시피](/docs/recipes)에서 복사할 수 있습니다.
+- 진동이 예상과 다르게 울린다면 [언제 울리는지](/docs/guide/reactive-contract)를 읽어 보세요. 원인은 대부분 여기에서 찾을 수 있습니다.

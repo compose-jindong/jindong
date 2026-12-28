@@ -1,15 +1,15 @@
 ---
 title: 1.x에서 옮기기
-description: 2.0으로 올릴 때 코드에서 달라지는 것
+description: 2.0으로 올리면 코드와 동작에서 달라지는 것
 ---
 
-먼저 [2.0을 설치하세요](/docs/guide/alpha-2). 바로 아래 '오류 없이 달라지는 것'은 컴파일러가 알려 주지 않으니 직접 확인하세요.
+먼저 [2.0을 설치하세요](/docs/guide/alpha-2). 첫 번째 절에 모은 변화는 컴파일러가 알려 주지 않으니 직접 확인해야 합니다.
 
-## 오류 없이 달라지는 것
+## 컴파일 오류 없이 달라지는 것
 
 ### 화면에 들어올 때 울리지 않습니다
 
-이제 `Jindong`은 키가 바뀔 때만 울립니다. 화면이 열릴 때도 울려야 한다면 옵션을 적습니다.
+이제 `Jindong`은 키가 바뀔 때만 울립니다. 화면이 열릴 때도 울려야 한다면 `playOnInitialComposition = true`를 적으세요.
 
 ```diff
 - Jindong(Unit) {
@@ -20,14 +20,14 @@ description: 2.0으로 올릴 때 코드에서 달라지는 것
 
 | 1.x에서는 | 2.0에서는 |
 |---|---|
-| `Jindong(taps) { }`가 들어올 때와 바뀔 때 울림 | 바뀔 때만 울립니다 |
-| `Jindong(Unit) { }`가 들어올 때 울림 | 한 번도 울리지 않습니다. `playOnInitialComposition = true`를 적으세요. |
-| `if (visible) Jindong(key) { }`가 나타날 때 울림 | 나타날 때 울리지 않습니다. 같은 옵션을 적으세요. |
+| `Jindong(taps) { }`는 화면에 들어올 때와 `taps`가 바뀔 때 울렸습니다 | `taps`가 바뀔 때만 울립니다 |
+| `Jindong(Unit) { }`는 화면에 들어올 때 울렸습니다 | 한 번도 울리지 않습니다. `playOnInitialComposition = true`를 적으세요. |
+| `if (visible) Jindong(key) { }`는 나타날 때 울렸습니다 | 나타날 때 울리지 않습니다. 울리려면 같은 옵션을 적으세요. |
 | `playOnInitialComposition = false` | 이제 기본값이라 지워도 됩니다 |
 
-### Android가 터치 진동으로 다룹니다
+### Android에서 터치 진동 설정을 따릅니다
 
-1.x의 패턴은 Android 13 이상에서 대부분 미디어 진동이었습니다. 이제는 휴대폰의 **터치 진동** 설정을 따릅니다. 이 설정을 꺼 둔 사람은 아무것도 느끼지 못합니다.
+Android 13 이상에서는 1.x의 패턴을 대부분 미디어 진동으로 다뤘습니다. 이제는 휴대폰의 **터치 진동** 설정을 따르므로 이 설정을 꺼 둔 사람은 아무것도 느끼지 못합니다.
 
 터치에 반응하는 진동이 아니라면 다른 [용도](/docs/api/jindong-compose/jindong-provider#햅틱-용도-android)를 고르세요. 1.x와 가장 가까운 것은 `Media`입니다.
 
@@ -37,19 +37,19 @@ JindongProvider(usage = HapticUsage.Media) { App() }
 HapticManager.setUsage(HapticUsage.Alarm) // Compose 없이 쓸 때
 ```
 
-알람, 알림, 전화는 알맞은 용도를 골라야 앱이 백그라운드에 있을 때도 울립니다.
+알람, 알림, 전화에 쓰는 진동은 그에 맞는 용도를 골라야 앱이 백그라운드에 있을 때도 울립니다.
 
-### 패턴 안에서 CompositionLocal을 읽습니다
+### 패턴 안에서도 앱의 CompositionLocal 값을 읽습니다
 
-`Jindong { }` 안의 `LocalX.current`가 이제 앱에서 넣은 값을 돌려줍니다. 1.x에서는 기본값을 돌려줬습니다.
+1.x에서는 `Jindong { }` 안에서 `LocalX.current`를 읽으면 기본값이 나왔습니다. 이제는 앱에서 넣은 값이 나옵니다.
 
-### 끝에 있는 쉼도 셉니다
+### 패턴 끝의 쉬는 시간도 길이에 들어갑니다
 
-`HapticPattern.durationMs`에 패턴 끝의 쉬는 시간이 들어갑니다. 그래서 세 가지가 달라집니다.
+이제 `HapticPattern.durationMs`에 패턴 끝의 쉬는 시간도 들어갑니다. 그래서 세 가지가 달라집니다.
 
-- `Clip`, `then`, 반복에서 끝의 쉼이 그대로 남습니다.
-- `reversed()`를 쓰면 끝의 쉼이 앞으로 옵니다.
-- 끝의 쉼만 다른 두 패턴도 서로 다른 값입니다. 패턴을 키로 쓰면 쉼만 바뀌어도 울립니다.
+- `Clip`이나 `then`, 반복을 써도 끝의 쉬는 시간이 그대로 남습니다.
+- `reversed()`를 쓰면 끝의 쉬는 시간이 맨 앞으로 옵니다.
+- 끝의 쉬는 시간만 다른 두 패턴도 서로 다른 값입니다. 패턴을 키로 쓰면 이 시간만 바뀌어도 울립니다.
 
 ```kotlin
 val tick = buildHapticPattern {
@@ -63,7 +63,7 @@ Jindong(taps) {
 }
 ```
 
-이 때문에 `Clip` 다음에 `Delay`를 적어 두었다면 두 쉼 가운데 하나를 지우세요.
+1.x의 `Clip`은 패턴 끝의 쉬는 시간을 버렸습니다. 그 시간을 채우려고 `Clip` 다음에 `Delay`를 적어 두었다면 이제 두 번 쉬게 되니 둘 가운데 하나를 지우세요.
 
 ### 진동에 실패하면 play()가 예외를 던집니다
 
@@ -73,7 +73,7 @@ Jindong(taps) {
 
 ### 아주 긴 패턴은 Android에서 울리지 않습니다
 
-이제 Android에서 패턴 하나는 최대 512단계입니다. `haptic`으로 만든 떨어진 진동으로 치면, 세기를 조절할 수 있는 휴대폰에서는 약 170개, 조절하지 못하는 휴대폰에서는 약 250개입니다. 1.x에는 이런 제한이 없었습니다.
+이제 Android에서 패턴 하나는 최대 512단계입니다. `haptic`으로 만든 진동을 서로 띄어 놓는다면 세기를 조절할 수 있는 휴대폰에서는 약 170개, 조절하지 못하는 휴대폰에서는 약 250개까지 들어갑니다. 1.x에는 이런 제한이 없었습니다.
 
 이보다 긴 패턴은 예외 없이 조용히 넘어갑니다. 긴 패턴을 만드는 앱이라면 휴대폰에서 확인하고, 넘치는 패턴은 나누세요.
 
@@ -85,9 +85,9 @@ val backend = HapticManager.diagnose(pattern).backend
 val plays = backend != HapticPlaybackBackend.UNSUPPORTED
 ```
 
-## 오류로 알 수 있는 것
+## 컴파일 오류로 알 수 있는 것
 
-### 키가 있어야 합니다
+### 키를 꼭 넣어야 합니다
 
 ```diff
 - Jindong {
@@ -96,7 +96,7 @@ val plays = backend != HapticPlaybackBackend.UNSUPPORTED
 
 ### 휴대폰 확인하기
 
-`HapticCapabilities`가 `io.github.compose.jindong.core.executor`로 옮겨 갔습니다. `platform`과 `HapticPlatform`은 없어졌습니다. 어떤 플랫폼인지 묻는 대신 무엇을 할 수 있는지 물어보세요.
+`HapticCapabilities`가 `io.github.compose.jindong.core.executor`로 옮겨 갔고 `platform`과 `HapticPlatform`은 없어졌습니다. 어떤 플랫폼인지 따지는 대신 휴대폰이 무엇을 할 수 있는지 확인하세요.
 
 ```diff
 - if (phone.platform == HapticPlatform.Android && !phone.hasAmplitudeControl) {
@@ -105,7 +105,7 @@ val plays = backend != HapticPlaybackBackend.UNSUPPORTED
 
 ### iOS의 선명도
 
-선명도(sharpness)는 이제 두 플랫폼에서 함께 쓰는 매개변수입니다. `IosHapticParameters(sharpness = …)`도 아직 컴파일되지만 경고가 나옵니다. 효과가 없던 나머지 매개변수는 없어졌습니다.
+선명도(sharpness)는 이제 Android와 iOS에서 함께 쓰는 매개변수입니다. `IosHapticParameters(sharpness = …)`도 아직 컴파일되지만 경고가 나옵니다. 이 클래스의 나머지 매개변수는 원래 효과가 없었고 2.0에서 없어졌습니다.
 
 ```diff
 - haptic(100.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
@@ -121,18 +121,18 @@ val pattern = HapticPattern(events, durationMs = 200L)
 val (scheduledEvents, durationMs) = pattern
 ```
 
-`HapticElement`, `SequenceElement` 같은 요소 클래스는 밖에서 쓸 수 없습니다. 패턴은 `buildHapticPattern`으로 만드세요.
+`HapticElement`, `SequenceElement` 같은 요소 클래스는 이제 라이브러리 밖에서 쓸 수 없습니다. 패턴은 `buildHapticPattern`으로 만드세요.
 
 ## 이제 받지 않는 값
 
 아래 값을 넣으면 울리기 전에 `IllegalArgumentException`이 납니다.
 
-- 음수이거나 끝이 없는 시간, 1ms보다 짧은 진동
+- 음수이거나 무한한 시간, 1ms보다 짧은 진동
 - 반복을 모두 펼쳤을 때 진동이 10,000개를 넘는 패턴
 - 진동을 1ms보다 짧게 만드는 `timeStretch`
 
-0부터 1까지를 벗어난 세기는 전처럼 가까운 끝값으로 맞춥니다.
+세기가 0부터 1까지를 벗어나면 1.x에서처럼 0과 1 가운데 가까운 값으로 맞춥니다.
 
 ## Jindong을 쓰는 라이브러리
 
-컴파일된 API의 모양이 바뀌었습니다. Jindong 1.x로 만든 라이브러리는 2.0으로 다시 빌드해야 합니다.
+컴파일된 API의 모양이 바뀌었으므로 Jindong 1.x로 만든 라이브러리는 2.0으로 다시 빌드해야 합니다.
