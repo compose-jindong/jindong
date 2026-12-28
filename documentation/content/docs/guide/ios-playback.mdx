@@ -15,7 +15,7 @@ A pattern with `RepeatForever` uses separate players for the intro and the loop,
 
 Any other session stays active until every native player completes and the logical timeline, including trailing silence, ends. A final transient is allowed to finish even when its logical duration is zero. Natural completion detaches callbacks. Cancellation, replacement, engine reset, and release stop all owned players; old callbacks cannot affect a replacement session. Interrupted UI feedback is not replayed automatically.
 
-The engine stops about one second after the last playback ends and starts again for the next one. Patterns played in quick succession share the running engine.
+The engine stops about two minutes after the last playback ends and starts again for the next one. Until then, playbacks use the running engine and do not wait for a start, unless iOS stops the engine first, for example when it suspends the app.
 
 ```kotlin
 val diagnostics = rememberHapticPlaybackDiagnostics(pattern)
