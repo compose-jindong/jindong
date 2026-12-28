@@ -20,6 +20,10 @@ Jindong is a declarative haptics library for Kotlin Multiplatform. Write a vibra
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a&filter=%21%2A-%2A)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-63289a)](LICENSE)
 
+A pattern can follow any value that changes, such as a slider or a spring:
+
+https://github.com/user-attachments/assets/4b33042a-a55c-4413-813f-b0f32710e21e
+
 ## Install
 
 ```kotlin
