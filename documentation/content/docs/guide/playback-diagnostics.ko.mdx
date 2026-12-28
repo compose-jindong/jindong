@@ -22,12 +22,15 @@ fun PlaybackReport(pattern: HapticPattern) {
 
     Column {
         Text("${result.backend}")
+        result.unsupportedReason?.let { Text(it) }
         result.approximations.forEach { Text("${it.kind}: ${it.description}") }
     }
 }
 ```
 
 `JindongProvider` 안에서 부르세요. `play()`로 울리는 패턴에는 `HapticManager.diagnose(pattern)`을 씁니다.
+
+두 함수 모두 `Jindong { }` 블록이 아니라 `HapticPattern`을 받습니다. 같은 패턴을 [`buildHapticPattern { }`](/docs/api/jindong-core/core-api#만들기) 안에 적거나 [HapticPresets](/docs/api/jindong-core/haptic-presets) 가운데 하나를 넘기세요.
 
 ## 울리기는 하나요?
 
@@ -51,11 +54,11 @@ fun PlaybackReport(pattern: HapticPattern) {
 | `OverlapMerged` | 진동이 겹치는 곳에서는 가장 센 것만 울립니다. | 꼭 느껴져야 하는 진동을 더 세게 하거나 겹치지 않게 옮기세요. |
 | `TransientShaped` | `Transient`가 울리는 길이와 정확한 모양은 정할 수 없습니다. | 길이가 중요하다면 `Continuous`를 쓰세요. |
 | `DurationExtended` | 적은 것보다 조금 더 오래 울립니다. | 두 진동이 하나처럼 느껴지면 사이의 `Delay`를 늘리세요. |
-| `TimingShifted` | 패턴의 일부가 최대 10ms 어긋나서 시작하거나 바뀝니다. iPhone에서는 항상 나옵니다. | 따로 할 일은 없습니다. |
-| `OutputInterrupted` | 긴 진동이 잠깐 끊길 수 있습니다. iPhone에서 30초보다 긴 진동과, Android 9 이하에서 다른 줄 다음에 쉬지 않고 되풀이하는 `RepeatForever`가 그렇습니다. | 진동 하나를 30초 이하로 만들거나, 되풀이하는 블록 끝에 `Delay`를 넣으세요. |
+| `TimingShifted` | 시간이 최대 10ms 어긋납니다. iPhone에서는 패턴 전체가 10ms 늦게 시작하므로 항상 나옵니다. | 따로 할 일은 없습니다. |
+| `OutputInterrupted` | 진동이 잠깐 끊길 수 있습니다. iPhone에서는 30초보다 긴 진동이 그렇습니다. Android 9 이하에서는 다른 줄 다음에 쉬지 않고 되풀이하는 `RepeatForever`가 1ms 동안 한 번 끊깁니다. | iPhone에서는 진동 하나를 30초 이하로 만드세요. Android에서는 따로 할 일이 없습니다. |
 | `BackendFallback` | 더 풍부하게 울리는 방식을 이 패턴에 쓸 수 없어서 더 단순한 방식으로 울립니다. | 무엇이 달라졌는지는 다른 값을 보세요. |
 
-패턴에서 쓰지 않은 것도 결과에 나올 수 있습니다. 예를 들어 `SharpnessLost`는 선명도를 정하지 않은 패턴에도 나옵니다.
+패턴에서 쓰지 않은 것도 결과에 나올 수 있습니다. 예를 들어 Android에서는 선명도를 정하지 않은 패턴에도 `SharpnessLost`가 나옵니다.
 
 코드에서는 `kind`를 확인하세요. `description`은 로그에 남길 영어 문장이라 표현이 바뀔 수 있습니다. 다음 버전에서 값이 늘어날 수 있으니 `when`에는 `else`를 넣으세요.
 

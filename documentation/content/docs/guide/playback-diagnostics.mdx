@@ -22,12 +22,15 @@ fun PlaybackReport(pattern: HapticPattern) {
 
     Column {
         Text("${result.backend}")
+        result.unsupportedReason?.let { Text(it) }
         result.approximations.forEach { Text("${it.kind}: ${it.description}") }
     }
 }
 ```
 
 Call it inside `JindongProvider`. For patterns you play with `play()`, use `HapticManager.diagnose(pattern)`.
+
+Both take a `HapticPattern`, not a `Jindong { }` block. Write the same pattern in [`buildHapticPattern { }`](/docs/api/jindong-core/core-api#build), or pass one of the [HapticPresets](/docs/api/jindong-core/haptic-presets).
 
 ## Does it play at all?
 
@@ -51,11 +54,11 @@ With any other value, Jindong hands the pattern to the phone. If you still feel 
 | `OverlapMerged` | Where haptics overlap, only the strongest one plays. | Make the haptic that matters stronger, or move it out of the overlap. |
 | `TransientShaped` | You can't set how long a `Transient` lasts or its exact shape. | If the length matters, use `Continuous`. |
 | `DurationExtended` | The vibration goes on a little longer than you wrote. | If two haptics feel like one, put a longer `Delay` between them. |
-| `TimingShifted` | Parts of the pattern start or change up to 10 ms off. iPhones always report this. | You don't need to do anything. |
-| `OutputInterrupted` | A long vibration can break off for a moment. This applies to one longer than 30 seconds on iPhone, and to a `RepeatForever` that has no pause and comes after other lines on Android 9 and earlier. | Keep one vibration to 30 seconds or less, or end the loop with a `Delay`. |
+| `TimingShifted` | Timing is off by up to 10 ms. iPhones always report this, because the whole pattern starts 10 ms later. | You don't need to do anything. |
+| `OutputInterrupted` | The vibration can break off for a moment. On iPhone, this happens to one longer than 30 seconds. On Android 9 and earlier, a `RepeatForever` that has no pause and comes after other lines stops once for 1 ms. | On iPhone, keep one vibration to 30 seconds or less. On Android, you don't need to do anything. |
 | `BackendFallback` | A more expressive way of playing didn't work for this pattern, so the phone uses a simpler one. | Look at the other values to see what was lost. |
 
-A value can also appear when your pattern doesn't use what was lost. For example, `SharpnessLost` appears even if you never set a sharpness.
+A value can also appear when your pattern doesn't use what was lost. For example, Android reports `SharpnessLost` even if you never set a sharpness.
 
 In code, check `kind`. `description` is an English sentence for logs, and its wording can change. Later versions can add values, so give a `when` an `else` branch.
 
