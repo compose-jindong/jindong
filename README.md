@@ -53,7 +53,7 @@ kotlin {
 }
 ```
 
-This checkout targets the 2.0 development line (`2.0.0-SNAPSHOT`). This change does not publish a 2.0 release.
+This branch holds Jindong 2.0. `2.0.0-alpha01` is a preview, and its API can still change. For production, use the latest 1.x version.
 See the [2.0 migration guide](documentation/content/docs/guide/migration-2.mdx) for model and timing changes.
 
 ### Platform Requirements
