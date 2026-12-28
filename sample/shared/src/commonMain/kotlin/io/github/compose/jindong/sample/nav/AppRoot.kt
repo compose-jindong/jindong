@@ -44,13 +44,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import io.github.compose.jindong.sample.components.JindongIcons
 import io.github.compose.jindong.sample.editor.PatternScreen
 import io.github.compose.jindong.sample.examples.ExamplesScreen
+import io.github.compose.jindong.sample.intro.FirstWave
+import io.github.compose.jindong.sample.intro.LogoIntro
 import io.github.compose.jindong.sample.live.LiveScreen
 import io.github.compose.jindong.sample.phone.PhoneScreen
 import io.github.compose.jindong.sample.sand.groundSpecks
@@ -76,9 +78,11 @@ enum class Place(val label: String, val icon: ImageVector) {
  * leaves the app from there. The theme follows the system.
  */
 @Composable
-fun AppRoot(hapticSettings: @Composable () -> Unit, onFirstWave: (Rect) -> Unit) {
+fun AppRoot(isLaunchScreenGone: Boolean, launchCorner: Float, opensWithMotion: Boolean, hapticSettings: @Composable () -> Unit) {
   var place by rememberSaveable { mutableStateOf(Place.Patterns) }
   var showsExamples by rememberSaveable { mutableStateOf(false) }
+  var hasOpened by rememberSaveable { mutableStateOf(false) }
+  var firstWave by remember { mutableStateOf<FirstWave?>(null) }
   val saved = rememberSaveableStateHolder()
   PlatformBackHandler(enabled = place != Place.Patterns) { place = Place.Patterns }
   PlatformBackHandler(enabled = showsExamples) { showsExamples = false }
@@ -92,7 +96,7 @@ fun AppRoot(hapticSettings: @Composable () -> Unit, onFirstWave: (Rect) -> Unit)
       saved.SaveableStateProvider(current) {
         val navigation = @Composable { modifier: Modifier -> Places(current, { place = it }, modifier) }
         when (current) {
-          Place.Patterns -> PatternScreen(navigation, onFirstWave)
+          Place.Patterns -> PatternScreen(navigation, onFirstWave = { firstWave = it })
 
           Place.Live -> TwoGrounds(below = { navigation(Modifier.padding(top = 24.dp)) }) { LiveScreen() }
 
@@ -105,6 +109,7 @@ fun AppRoot(hapticSettings: @Composable () -> Unit, onFirstWave: (Rect) -> Unit)
         }
       }
     }
+    if (!hasOpened) LogoIntro(isLaunchScreenGone, firstWave.takeIf { opensWithMotion }, launchCorner, onDone = { hasOpened = true })
   }
 }
 

@@ -18,6 +18,6 @@
     <style name="Theme.JindongSample" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
         <item name="android:windowSplashScreenBackground">@color/ground</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_wave</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_logo_centered</item>
     </style>
 </resources>

@@ -16,6 +16,8 @@
   -->
 <resources>
     <style name="Theme.JindongSample" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:windowBackground">@drawable/launch_window</item>
+        <item name="android:statusBarColor">@color/ground</item>
+        <item name="android:navigationBarColor">@color/ground</item>
     </style>
 </resources>

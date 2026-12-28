@@ -29,6 +29,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,9 @@ const val BASELINE = 0.7f
 /** How high a full hill is, and how thick it is, as parts of the height. */
 private const val SWING = 0.5f
 private const val WEIGHT = 0.2f
+
+/** Thickness of the sand at rest. */
+internal val RESTING = 3.5.dp
 
 /**
  * The wave of a pattern between its two grounds. The hill that the device plays right now lights up,
@@ -169,6 +173,24 @@ fun MiniWave(dunes: Dunes, modifier: Modifier = Modifier, color: Color = Jindong
   }
 }
 
+/** Fills [middle] with the height of the wave at each sample, in pixels from the top of a stage with this [size]. */
+internal fun Dunes.lay(middle: FloatArray, size: Size, baseline: Float) {
+  for (i in 0 until SAMPLES) middle[i] = size.height * (baseline - center[i] * SWING)
+}
+
+/** Fills [half] with half of the thickness of the wave whose height is [middle]. */
+internal fun Dunes.weigh(middle: FloatArray, half: FloatArray, size: Size, resting: Float) {
+  val step = size.width / (SAMPLES - 1)
+  for (i in 0 until SAMPLES) {
+    // A steep slope is drawn taller, so that the band is equally heavy across its own direction.
+    val slope = (middle[min(i + 1, SAMPLES - 1)] - middle[max(i - 1, 0)]) / (2f * step)
+    val stretch = min(sqrt(1f + slope * slope), 2.4f)
+    // Sand at rest runs from edge to edge.
+    half[i] = max(thickness[i] * size.height * WEIGHT * stretch, resting) / 2f
+  }
+  soften(half, 3, passes = 2)
+}
+
 /** Holds the buffers, so that a frame allocates nothing large. */
 private class DunePainter {
   private val top = FloatArray(SAMPLES)
@@ -194,16 +216,8 @@ private class DunePainter {
       val shake = if (stir[i] > 0f) 1f + 0.22f * stir[i] * cos(60f * motion.ago[i]) else 1f
       middle[i] = baseline - dunes.center[i] * swing * shake
     }
-    val step = size.width / (SAMPLES - 1)
-    val resting = 3.5.dp.toPx()
-    for (i in 0 until SAMPLES) {
-      // A steep slope is drawn taller, so that the band is equally heavy across its own direction.
-      val slope = (middle[min(i + 1, SAMPLES - 1)] - middle[max(i - 1, 0)]) / (2f * step)
-      val stretch = min(sqrt(1f + slope * slope), 2.4f)
-      // Sand at rest runs from edge to edge.
-      half[i] = max(dunes.thickness[i] * weight * stretch, resting) / 2f
-    }
-    soften(half, 3, passes = 2)
+    val resting = RESTING.toPx()
+    dunes.weigh(middle, half, size, resting)
     for (i in 0 until SAMPLES) {
       top[i] = middle[i] - half[i]
       bottom[i] = middle[i] + half[i]

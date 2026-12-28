@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -52,6 +51,7 @@ import io.github.compose.jindong.sample.components.Headline
 import io.github.compose.jindong.sample.components.Horizon
 import io.github.compose.jindong.sample.components.NameStrip
 import io.github.compose.jindong.sample.components.WritingColumn
+import io.github.compose.jindong.sample.intro.FirstWave
 import io.github.compose.jindong.sample.pattern.Knob
 import io.github.compose.jindong.sample.pattern.KnobKind
 import io.github.compose.jindong.sample.pattern.get
@@ -65,14 +65,14 @@ import kotlin.math.abs
  * feel it on the orange ground, which is where the thumb is.
  */
 @Composable
-fun PatternScreen(navigation: @Composable (Modifier) -> Unit, onFirstWave: (Rect) -> Unit) {
+fun PatternScreen(navigation: @Composable (Modifier) -> Unit, onFirstWave: (FirstWave) -> Unit) {
   val editor = rememberPatternEditor()
   val feel = rememberFeel()
   Horizon(
     writing = { modifier, isShort -> Writing(editor, feel, modifier, isShort) },
     wave = { modifier, baseline ->
       val isFirst = editor.index == 0 && !editor.isChanged
-      Wave(editor, feel, modifier.onGloballyPositioned { if (isFirst) onFirstWave(it.boundsInWindow()) }, baseline)
+      Wave(editor, feel, modifier.onGloballyPositioned { if (isFirst) onFirstWave(FirstWave(it.boundsInWindow(), baseline)) }, baseline)
     },
     ground = { isWide -> Ground(editor, feel, isWide, navigation) },
   )

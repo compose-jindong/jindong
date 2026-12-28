@@ -20,19 +20,33 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.github.compose.jindong.sample.SampleApp
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+  private var isSplashGone by mutableStateOf(Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    var wave: Rect? = null
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      splashScreen.setOnExitAnimationListener { splash -> splash.turnInto(wave) }
+      splashScreen.setOnExitAnimationListener { splash ->
+        // The app draws the same logo at the same place, so nothing changes on the screen here.
+        splash.remove()
+        isSplashGone = true
+      }
     }
     setContent {
-      SampleApp(onFirstWave = { wave = it })
+      SampleApp(isLaunchScreenGone = isSplashGone)
+      LaunchedEffect(Unit) {
+        // Android does not report the end of the splash screen for every way to start an app.
+        delay(700)
+        isSplashGone = true
+      }
     }
   }
 }
