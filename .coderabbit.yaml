@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit reads this file from the branch of the pull request, or from the base for a fork.
+# Pull requests to `2.x` are reviewed only on request: comment `@coderabbitai review`.
+# Keep it the same on `main` (1.x) and `2.x`, except for what triggers playback and how the
+# docs are published.
+
+language: "en-US"
+
+# At most 250 characters.
+tone_instructions: >-
+  Report defects that an app using this library can hit: wrong results, crashes, leaks,
+  races, and platform differences that the docs do not state. Say which input or event order
+  causes them. Do not report style or formatting.
+
+reviews:
+  profile: "chill"
+  # Reviews are advice. They never block or approve a merge.
+  auto_approvals:
+    enabled: false
+
+  # CodeRabbit already skips lock files, images, `.yarn/` and `generated/`.
+  path_filters:
+    # API dumps. `apiCheck` compares them in CI.
+    - "!**/api/*.api"
+    # Written by `yarn golden` from the plugin's generator.
+    - "!figma-plugin/golden/**"
+    - "!**/*.pbxproj"
+    - "!**/gradlew"
+    - "!**/gradlew.bat"
+
+  path_instructions:
+    - path: "**"
+      instructions: |
+        - CI already checks format (Spotless), the API dumps, and all tests. Do not report those.
+        - If the pull request description names a follow-up pull request for a part, do not ask for that part here.
+        - Do not ask for a run on a physical device. Ask for one missing test only when you can
+          name the behavior that no test covers.
+
+    - path: "{jindong-core,jindong-compose,jindong-test}/src/*Main/**"
+      instructions: |
+        Published library for Android and iOS. Check these before anything else:
+        - Platform differences: Android and iOS must play the same pattern, or the KDoc must state the
+          difference. An API that works on one platform only has that platform in its name.
+        - Silence: zero-intensity events, delays and an empty pattern never start the motor. The events
+          after them keep their start time.
+        - Ownership: a new playback replaces the old one. Cancelling an old handle must not stop the
+          new playback, also when two executors share one vibrator. Cancelling the coroutine,
+          changing a key and leaving the screen stop the motor.
+        - Failures: a playback failure must not crash the screen that uses `Jindong`.
+        - Public API: a new member of a public interface needs a default. A removed or renamed
+          symbol, or a changed default value, is a breaking change on `main`.
+
+    - path: "jindong-core/src/iosMain/**"
+      instructions: |
+        Core Haptics engine:
+        - Creating and starting the engine must not block the caller or hold the playback lock.
+        - Handlers of the engine and timers run on other threads and can belong to an older engine or
+          playback. They must check that before they change state.
+        - A failed or stopped engine is dropped, and the next playback starts a new one.
+        - A change to the idle stop must say what it costs in both directions: a late first haptic
+          after a pause, or an engine that keeps running.
+
+    - path: "jindong-core/src/androidMain/**"
+      instructions: |
+        - Check both sides of each API level check from API 26, and devices without amplitude control
+          and, in 2.x, without primitives or envelopes. The fallback must keep the timing of the pattern.
+        - Starting a vibration and recording its owner happen under one lock.
+
+    - path: "jindong-compose/src/commonMain/**"
+      instructions: |
+        The contract of `Jindong` is in `documentation/content/docs/guide/reactive-contract.mdx`: keys
+        trigger playback, and the block reads its values once, when it compiles. For `Jindong`, a pattern
+        that is cached without the keys, or a change that plays without a key change, is a defect.
+        In 2.x, `Jindong` stays silent when it enters the composition, unless `playOnInitialComposition = true`.
+        `HapticTicks`, `animateToWithHaptics` and `rememberHapticPlayer` play from values, animations
+        or calls, and have no keys.
+
+    - path: "sample/**"
+      instructions: |
+        Sample app that shows and checks the library. A screen must play what it shows, and an expected
+        value must not come from the same code that it checks. Report one kind of small UI problem,
+        such as a touch target, once for the pull request.
+
+    - path: "figma-plugin/src/**"
+      instructions: |
+        Report lost or overwritten edits, and generated code that does not compile or plays another pattern than the card.
+
+    - path: "{documentation/content/**,README.md,README.ko.md}"
+      instructions: |
+        - The site is not published from this branch. Compare the pages with the code in this
+          branch, except what the migration page says about 1.x.
+        - `<version>` in install code is a placeholder. Do not report it.
+        - Code examples must compile, and their timelines must match what the DSL produces.
+        - `name.mdx` and `name.ko.mdx` must say the same: conditions, limits, defaults and code. Report
+          a difference once, on the page that is wrong. A missing `.ko.mdx` is allowed.
+        - Do not comment on wording or tone.
+
+    - path: "documentation/{app,components,lib}/**"
+      instructions: |
+        Report a page or a language that is no longer built, a broken link, and a style that has no effect.
+
+    - path: ".github/workflows/**"
+      instructions: |
+        - Give write permissions to the job that needs them, not to the workflow.
+        - Publishing must stop when the tag and the version in the build do not match.
+
+  tools:
+    # Spotless runs ktlint in CI.
+    detekt:
+      enabled: false
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
