@@ -40,7 +40,7 @@ fun Jindong(
 
 ## 화면이 열릴 때 울리지 않게 하기
 
-진동은 대부분 사용자가 무언가를 했을 때 울립니다. 그런 진동이 화면이 열릴 때 울리지 않게 하려면 옵션을 적으세요.
+진동은 대부분 사용자가 무언가를 했을 때 울립니다. 그런 진동이라면 `playOnInitialComposition = false`를 적어 화면이 열릴 때는 울리지 않게 하세요.
 
 ```kotlin
 Jindong(taps, playOnInitialComposition = false) {
@@ -77,7 +77,7 @@ Jindong(attempts, playOnInitialComposition = false) {
 }
 ```
 
-블록이 비어 있으면 아무것도 울리지 않고 울리던 진동만 멈춥니다.
+블록이 비어 있으면 아무것도 울리지 않지만 울리던 진동은 멈춥니다.
 
 ## 알아 두기
 

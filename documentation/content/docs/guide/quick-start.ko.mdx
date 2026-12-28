@@ -35,7 +35,7 @@ fun App() {
 
 버튼을 누르면 `taps`가 바뀌면서 진동이 울립니다.
 
-- `JindongProvider`는 앱을 진동 모터와 연결합니다. 이것으로 앱 전체를 한 번만 감싸세요.
+- `JindongProvider`는 앱을 진동 모터와 연결합니다. 앱 전체를 `JindongProvider`로 한 번만 감싸세요.
 - `Jindong`은 `LaunchedEffect`처럼 `taps`를 지켜보다가 값이 바뀌면 블록 안에 적은 패턴을 울립니다.
 - `playOnInitialComposition = false`를 적으면 화면이 열릴 때는 울리지 않습니다. 이 옵션을 빼면 그때도 한 번 울립니다.
 
