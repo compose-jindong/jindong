@@ -6,9 +6,9 @@ description: Initial playback, logical timelines, common transient and continuou
 # Migrating to 2.0
 
 This checkout uses `2.0.0-SNAPSHOT`. No release publication is part of this change.
-2.0 requires Android API 26 (it was API 24) and compiles against API 36. It builds with Kotlin 2.4.21.
+2.0 requires Android API 26 and compiles against API 36. Jindong 1.x could be added to an app with `minSdk` 24, but it only played on API 26 and later. It builds with Kotlin 2.4.21.
 Kotlin Multiplatform projects with iOS targets need Kotlin 2.4.0 or later, and Android-only projects need Kotlin 2.3.0 or later.
-iOS apps need a deployment target of iOS 15 or later (it was iOS 13), the Kotlin/Native 2.4 minimum.
+iOS apps need a deployment target of iOS 15 or later (it was iOS 14), the Kotlin/Native 2.4 minimum.
 Rebuild every library that was built against Jindong 1.x. The binary interface changed.
 
 ## Initial playback
@@ -111,7 +111,7 @@ Jindong(tick) {
 ```
 
 In 1.x, the second `Clip` started at 50ms, because silence at the end of a pattern was dropped. This changes timing without a compile error.
-To keep the 1.x timing, remove the last `delay` from the pattern.
+To keep the 1.x timing, remove the last `delay` from the pattern. If that `delay` is inside a repeat, leave it out of the last iteration only.
 
 `include`, `Clip`, `then`, `plus`, and repetition preserve the logical duration, and `play()` waits for the silence at the end.
 `reversed()` reflects across that duration, exchanging leading and trailing silence.
@@ -128,7 +128,8 @@ On Android, `playAsync()` and `executeAsync()` also report a rejected vibration,
 
 ## Long patterns on Android
 
-Phones without vibration envelopes play at most 512 steps, which is about 250 separate pulses. A longer pattern does not play, and its [playback diagnostics](/docs/guide/android-playback) report `UNSUPPORTED`. 1.x had no limit.
+On Android, a pattern that plays as a waveform holds at most 512 steps. Patterns made of `haptic` calls always play this way.
+That is about 170 separate pulses on phones with amplitude control, and about 250 without it. A longer pattern does not play, and its [playback diagnostics](/docs/guide/android-playback) report `UNSUPPORTED`. 1.x had no limit.
 
 ## Input validation
 
