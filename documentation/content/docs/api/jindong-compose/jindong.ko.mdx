@@ -3,7 +3,7 @@ title: Jindong
 description: 키가 바뀌면 패턴을 울립니다
 ---
 
-`Jindong`은 `LaunchedEffect`처럼 키를 지켜봅니다. 키가 바뀌면 블록을 한 번 읽어 패턴을 울립니다.
+`Jindong`은 `LaunchedEffect`처럼 키를 지켜보다가 키가 바뀌면 블록을 한 번 읽어 패턴을 울립니다.
 
 ```kotlin feel
 Jindong(taps) {
@@ -38,9 +38,9 @@ fun Jindong(
 | `playOnInitialComposition` | `false`면 화면에 들어올 때 울리지 않습니다. 적지 않으면 들어올 때도 울립니다. |
 | `content` | 패턴입니다. 여기서 쓸 수 있는 함수는 [JindongScope](/docs/api/jindong-compose/jindong-scope)에 있습니다. |
 
-## 들어올 때는 조용하게
+## 화면이 열릴 때 울리지 않게 하기
 
-진동은 대부분 사용자가 무언가를 했을 때 울립니다. 그런 진동은 화면이 열릴 때 울리지 않아야 합니다.
+진동은 대부분 사용자가 무언가를 했을 때 울립니다. 그런 진동이라면 `playOnInitialComposition = false`를 적어 화면이 열릴 때는 울리지 않게 하세요.
 
 ```kotlin
 Jindong(taps, playOnInitialComposition = false) {
@@ -48,7 +48,7 @@ Jindong(taps, playOnInitialComposition = false) {
 }
 ```
 
-화면을 떠났다가 돌아와도 똑같이 조용합니다. `Jindong(Unit, playOnInitialComposition = false)`는 `Unit`이 바뀔 일이 없어 한 번도 울리지 않습니다.
+화면을 떠났다가 돌아올 때도 울리지 않습니다. `Jindong(Unit, playOnInitialComposition = false)`는 `Unit`이 바뀔 일이 없으므로 한 번도 울리지 않습니다.
 
 ## 키가 여럿일 때
 
@@ -62,7 +62,7 @@ Jindong(sent, received, playOnInitialComposition = false) {
 
 ## 조건
 
-블록 안에서 `if`와 `when`을 쓸 수 있습니다. 블록은 키가 바뀔 때 읽으므로, 조건은 키가 아니라 여기에 적습니다.
+블록 안에서 `if`와 `when`을 쓸 수 있습니다. `Jindong`은 키가 바뀔 때 블록을 읽으므로 조건은 키가 아니라 블록 안에 적으세요.
 
 ```kotlin
 Jindong(attempts, playOnInitialComposition = false) {
@@ -77,15 +77,15 @@ Jindong(attempts, playOnInitialComposition = false) {
 }
 ```
 
-빈 블록은 아무것도 울리지 않지만, 울리던 진동은 멈춥니다.
+블록이 비어 있으면 아무것도 울리지 않지만 울리던 진동은 멈춥니다.
 
 ## 알아 두기
 
-- 위쪽에 [JindongProvider](/docs/api/jindong-compose/jindong-provider)가 있어야 합니다. 없으면 "No HapticExecutor provided"라는 오류와 함께 앱이 멈춥니다.
+- 위쪽에 [JindongProvider](/docs/api/jindong-compose/jindong-provider)가 있어야 합니다. 없으면 "No HapticExecutor provided"라는 오류와 함께 앱이 종료됩니다.
 - 컴포저블이 화면에서 사라지면 진동도 멈춥니다.
-- 새로 울리면 앞의 진동이 멈춥니다.
-- 블록은 리컴포지션하지 않습니다. 울리는 도중에 값이 바뀌어도 그 패턴은 그대로입니다.
+- 새 진동이 시작하면 앞의 진동이 멈춥니다.
+- 블록은 리컴포지션되지 않습니다. 울리는 도중에 값이 바뀌어도 지금 울리는 패턴은 그대로입니다.
 
 ## 다음으로
 
-키에 관한 더 많은 예제는 [언제 울리는지](/docs/guide/reactive-contract)에 있습니다.
+키를 고르는 다른 예제는 [언제 울리는지](/docs/guide/reactive-contract)에 있습니다.

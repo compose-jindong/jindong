@@ -3,7 +3,7 @@ title: Without Compose
 description: Build and play patterns from a ViewModel, a service, or any Kotlin code
 ---
 
-`jindong-core` has the same patterns without Compose. You build a pattern and play it yourself. There are no keys here.
+With `jindong-core`, you can play the same patterns without Compose. There are no keys here, so you build a pattern and play it yourself.
 
 ```kotlin feel
 val saved = buildHapticPattern {
@@ -13,7 +13,7 @@ val saved = buildHapticPattern {
 }
 ```
 
-If you already use `jindong-compose`, you have `jindong-core` too. If not, [add it alone](/docs/guide/getting-started#add-the-library).
+If you already use `jindong-compose`, you have `jindong-core` too. If not, [add only `jindong-core`](/docs/guide/getting-started#add-the-library).
 
 ## Play
 
@@ -44,9 +44,9 @@ class SaveViewModel : ViewModel() {
 
 | Call | Use it to |
 |---|---|
-| `pattern.play()` | Play and wait until the end. A suspend function. If the coroutine is canceled, the haptic stops. |
-| `pattern.playAsync()` | Play and go on at once. It returns a `HapticHandle`. |
-| `playHaptic { }` | Build and play in one step. A suspend function, in `io.github.compose.jindong.core`. |
+| `pattern.play()` | Play and wait for the end. This is a suspend function. If the coroutine is canceled, the haptic stops. |
+| `pattern.playAsync()` | Start playing and carry on right away. Returns a `HapticHandle`. |
+| `playHaptic { }` | Build and play in one step. This is a suspend function in `io.github.compose.jindong.core`. |
 
 ```kotlin
 import io.github.compose.jindong.core.playAsync
@@ -56,7 +56,7 @@ handle.isActive   // true while it plays
 handle.cancel()   // stops it
 ```
 
-A phone does not report when its motor stops. Jindong estimates the end from the length of the pattern, so it can differ a little from the real end.
+Phones don't report when the motor stops. Jindong estimates the end from the length of the pattern, so the real end can be slightly different.
 
 ## Build
 
@@ -69,7 +69,7 @@ A phone does not report when its motor stops. Jindong estimates the end from the
 | `sequence { }` | [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) |
 | `clip(pattern)` or `include(pattern)` | [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) |
 
-Import `buildHapticPattern`, `ms`, and `HapticIntensity`, as in the example above. You do not import the functions inside the block.
+You need to import `buildHapticPattern`, `ms`, and `HapticIntensity`, as in the example above, but not the functions you use inside the block.
 
 ### Sharpness on iOS
 
@@ -79,29 +79,29 @@ Import `buildHapticPattern`, `ms`, and `HapticIntensity`, as in the example abov
 haptic(50.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
 ```
 
-`IosHapticParameters` is in `io.github.compose.jindong.core.model`. `sharpness` goes from 0 (dull) to 1 (crisp). The other values of `IosHapticParameters` have no effect. They are deprecated, and 2.0 removes them.
+`IosHapticParameters` is in `io.github.compose.jindong.core.model`. `sharpness` goes from 0 (dull) to 1 (crisp). The other values of `IosHapticParameters` have no effect, so they are deprecated and will be removed in 2.0.
 
 ## HapticManager
 
-`play` and `playAsync` use one shared `HapticManager`, so they affect each other:
+`play()` and `playAsync()` share one `HapticManager`, so they affect each other:
 
-- `playAsync()` stops the pattern before it and plays at once.
-- `play()` and `playHaptic { }` wait while another `play()` runs. They stop a pattern that `playAsync()` started.
+- `playAsync()` stops the current pattern and plays right away.
+- `play()` and `playHaptic { }` wait for another `play()` to finish, but they stop a pattern that `playAsync()` started.
 
 | Member | What it does |
 |---|---|
 | `isSupported` | Tells you whether the device can play haptics |
 | `execute(pattern)`, `executeAsync(pattern)` | The same as `play()` and `playAsync()` |
 | `cancel()` | Stops the haptic |
-| `release()` | Stops the haptic and lets go of the motor. The next play opens it again. In another Android process, call `initialize` again first. |
+| `release()` | Stops the haptic and closes the connection to the motor. It reconnects the next time you play. On Android, outside the main process, call `initialize` again first. |
 | `initialize(context)` | Sets it up by hand. See below. |
 | `setUsage(usage)` | Tells Android what the haptics are for. Needs a version later than 1.2.0. |
 
-`JindongProvider` has its own connection. `HapticManager.cancel()` does not stop a pattern from `Jindong { }`.
+`JindongProvider` has its own connection, separate from `HapticManager`, so `HapticManager.cancel()` doesn't stop a pattern from `Jindong { }`.
 
 ### Android with more than one process
 
-Jindong starts by itself in the main process. In other processes, call this first:
+In the main process, Jindong sets itself up. In any other process, call this before you play a haptic:
 
 ```kotlin
 class MyApplication : Application() {
@@ -125,4 +125,4 @@ import io.github.compose.jindong.core.executor.HapticUsage
 HapticManager.setUsage(HapticUsage.Alarm)
 ```
 
-Call it at any time. It changes the haptics that start later and stays set after `release()`. [JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) explains the choices.
+You can call this at any time. It applies to haptics that start afterward and stays set even after `release()`. [JindongProvider](/docs/api/jindong-compose/jindong-provider#haptic-usage-android) explains the choices.

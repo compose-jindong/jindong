@@ -3,20 +3,20 @@ title: JindongScope
 description: What you can write inside Jindong { }
 ---
 
-Everything inside `Jindong { }` runs from top to bottom. Each line starts when the line before it ends.
+The lines inside `Jindong { }` play in order, from top to bottom. Each one starts when the one before it ends.
 
 | Function | What it does |
 |---|---|
-| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | Vibrates |
-| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | Waits |
-| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | Plays a block again and again |
-| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | The same, and tells you which round it is |
+| [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic) | Vibrates for a set time and strength |
+| [`Delay`](/docs/api/jindong-compose/composable-dsl/delay) | Pauses for a set time |
+| [`Repeat`](/docs/api/jindong-compose/composable-dsl/repeat) | Repeats a block |
+| [`RepeatWithIndex`](/docs/api/jindong-compose/composable-dsl/repeat-with-index) | Repeats a block and tells you which repeat you are on |
 | [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence) | Groups lines |
-| [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) | Places a pattern that you built before |
+| [`Clip`](/docs/api/jindong-compose/composable-dsl/clip) | Places a pattern you built earlier |
 
 ## Write your own function
 
-Give a pattern a name with an extension on `JindongScope`. Then use it like the functions above.
+Write an extension function on `JindongScope` to give a pattern a name. You use it just like the functions above.
 
 ```kotlin
 import androidx.compose.runtime.Composable
@@ -43,6 +43,6 @@ Jindong(beat) {
 
 ## Only patterns go here
 
-The block describes a pattern and does not draw anything. Jindong reads it once and then throws it away. So do not put `Text`, `LaunchedEffect`, or your own state in it.
+The block describes a pattern, not a screen. Jindong reads it once to build the pattern and then discards it, so don't put `Text`, `LaunchedEffect`, or your own state in it.
 
 `JindongScope` is `jindong-compose` · `io.github.compose.jindong`. The functions are in `io.github.compose.jindong.dsl`.

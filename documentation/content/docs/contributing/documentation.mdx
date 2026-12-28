@@ -3,7 +3,7 @@ title: Documentation
 description: Fix or add a page on this site
 ---
 
-A small fix is welcome. Each page is one file in [`documentation/content/docs`](https://github.com/compose-jindong/jindong/tree/main/documentation/content/docs).
+Small fixes are welcome. Each page is one file in [`documentation/content/docs`](https://github.com/compose-jindong/jindong/tree/main/documentation/content/docs).
 
 ## Run the site
 
@@ -20,7 +20,7 @@ Open `http://localhost:3000/jindong`.
 
 ## Write a page
 
-A page starts with a title and a description. The site shows the title, so the text begins with the first paragraph or a `##` heading.
+Put a title and a description at the top of the file. The site shows the title, so start the text with the first paragraph or a `##` heading.
 
 ```mdx
 ---
@@ -32,14 +32,14 @@ The first paragraph.
 ```
 
 - Show the code first, then explain it.
-- Give complete code with its imports when the reader copies it into an app.
+- If readers will copy the code into an app, include everything, imports too.
 - Write headings in sentence case.
-- Say what happens on a phone. Do not promise that two phones feel the same.
+- Say what actually happens on a phone. Don't promise that two phones feel the same.
 - If something is not released yet, say which version it needs.
 
 ### Show a pattern
 
-Write `feel` after `kotlin`. The site then draws the wave under the code and adds a button to feel it.
+Write `feel` after `kotlin`, and the site draws the wave under the code and adds a **Feel it** button.
 
 ````mdx
 ```kotlin feel
@@ -49,11 +49,11 @@ Jindong(taps) {
 ```
 ````
 
-The wave comes from the pattern code of the library. The site reads only these examples, with its own small reader and not with the Kotlin compiler. If it cannot read one, the build stops. Try your code in an app too.
+The wave is calculated by the library's own pattern code. The site reads only the examples marked `feel`, and it uses its own small interpreter instead of the Kotlin compiler. If it can't read an example, the build fails. Even if the site draws your code, try it in an app too.
 
 ### Links and notes
 
-Start a link to another page with `/docs`, also in a translation. The site keeps the reader in their language.
+Start links to other pages with `/docs`, even in a translation. The site keeps readers in their own language.
 
 ```mdx
 See [Install](/docs/guide/getting-started).
@@ -65,7 +65,7 @@ Something that the reader must not miss.
 
 ### Install versions
 
-Write `<version>` in the install code of `jindong-core` and `jindong-compose`. The build replaces it with the latest stable version on Maven Central. If the build cannot read the version, it fails. To build offline, set the version yourself:
+Write `<version>` in the install code of `jindong-core` and `jindong-compose`. The build replaces it with the latest stable version on Maven Central. If it can't get the version, the build fails. To build offline, set the version yourself:
 
 ```bash
 JINDONG_VERSION=1.2.0 yarn build
@@ -76,9 +76,9 @@ JINDONG_VERSION=1.2.0 yarn build
 1. Create the file in `guide`, `recipes`, or `api`.
 2. Add its path, such as `recipes/new-page`, to `content/docs/meta.json` and to `meta.ko.json`. The sidebar shows the pages in that order.
 
-The list for AI tools, `llms.txt`, takes the page from the sidebar by itself.
+Pages in the sidebar are added automatically to `llms.txt`, the file for AI tools.
 
-If you move or rename a page, links from other sites break. Keep the address.
+Moving or renaming a page breaks links from other sites, so keep its address.
 
 ## Before you open a pull request
 

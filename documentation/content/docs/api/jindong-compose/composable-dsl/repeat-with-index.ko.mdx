@@ -3,7 +3,7 @@ title: RepeatWithIndex
 description: 되풀이하면서 매번 조금씩 다르게 울립니다
 ---
 
-블록이 몇 번째인지를 받습니다. 첫 번째가 0입니다.
+블록에서 지금이 몇 번째인지 알 수 있습니다. 첫 번째가 0입니다.
 
 ```kotlin feel
 Jindong(closed) {
@@ -33,7 +33,7 @@ fun JindongScope.RepeatWithIndex(
 
 ## 세기 대신 시간 바꾸기
 
-모든 모터가 세기를 조절할 수 있는 것은 아닙니다. 점점 빨라지는 리듬은 어느 모터에서나 느껴집니다.
+모든 모터가 세기를 조절할 수 있는 것은 아닙니다. 하지만 점점 빨라지는 리듬은 어느 모터에서나 느껴집니다.
 
 ```kotlin feel
 Jindong(rolling) {
@@ -44,6 +44,6 @@ Jindong(rolling) {
 }
 ```
 
-시간이 0보다 작아지지 않게 하세요. 음수를 넣으면 `IllegalArgumentException`이 납니다.
+시간에 음수를 넣으면 `IllegalArgumentException`이 나므로 0보다 작아지지 않게 하세요.
 
 매번 똑같이 울린다면 [Repeat](/docs/api/jindong-compose/composable-dsl/repeat)으로 충분합니다.

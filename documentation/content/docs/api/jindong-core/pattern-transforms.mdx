@@ -1,9 +1,9 @@
 ---
 title: Pattern transforms
-description: Make a new pattern from one that you have
+description: Make a new pattern from an existing one
 ---
 
-A pattern is a value. A transform gives you a new pattern and does not change the old one.
+A pattern is a value, so a transform gives you a new pattern and leaves the original as it is.
 
 | Transform | The new pattern |
 |---|---|
@@ -11,9 +11,9 @@ A pattern is a value. A transform gives you a new pattern and does not change th
 | `timeStretch(factor)` | Slower or faster |
 | `reversed()` | Backwards |
 | `a then b` or `a + b` | One after the other |
-| `repeated(times)` | Again and again |
+| `repeated(times)` | Repeated |
 
-The examples start from this heartbeat:
+The examples below all change this heartbeat:
 
 ```kotlin feel
 val heartbeat = buildHapticPattern {
@@ -23,7 +23,7 @@ val heartbeat = buildHapticPattern {
 }
 ```
 
-Import them from `io.github.compose.jindong.core.model`.
+Import the transforms from `io.github.compose.jindong.core.model`.
 
 ## scaleIntensity
 
@@ -36,7 +36,7 @@ val heartbeat = buildHapticPattern {
 val softer = heartbeat.scaleIntensity(0.5f)
 ```
 
-Each strength is multiplied. Anything above 1 becomes 1. A negative factor throws `IllegalArgumentException`.
+This multiplies every strength by the same number. Results above 1 become 1. A negative factor throws `IllegalArgumentException`.
 
 ## timeStretch
 
@@ -49,7 +49,7 @@ val heartbeat = buildHapticPattern {
 val slower = heartbeat.timeStretch(2f)
 ```
 
-`2f` takes twice as long, and `0.5f` half as long. The factor must be above 0. Times are rounded to whole milliseconds, so a very small factor can make a haptic 0 ms long, and then you do not feel it.
+`2f` makes the pattern twice as long, and `0.5f` makes it half as long. The factor has to be greater than 0. Times are rounded to whole milliseconds, so with a very small factor a haptic can end up 0 ms long, and you won't feel it.
 
 ## reversed
 
@@ -62,7 +62,7 @@ val heartbeat = buildHapticPattern {
 val backwards = heartbeat.reversed()
 ```
 
-Each haptic keeps its length and its strength. Only the order turns around.
+Each haptic keeps its length and strength. Only the order is reversed.
 
 ## then
 
@@ -87,7 +87,7 @@ heartbeat.repeated(3)
 
 ## Keep a gap between patterns
 
-A pattern ends with its last vibration. `then` and `repeated` drop a `delay` at the end, so the next pattern starts at once. To keep a gap, put the patterns in a builder:
+`then` and `repeated` drop a `delay` at the end of a pattern and start the next one as soon as the last haptic ends. To keep the gap, join the patterns in a builder:
 
 ```kotlin feel
 val heartbeat = buildHapticPattern {
@@ -105,7 +105,7 @@ val calm = buildHapticPattern {
 
 ## Play it
 
-In Compose, place the result with [`Clip`](/docs/api/jindong-compose/composable-dsl/clip). Pass the value that shapes it as a key:
+In Compose, place the new pattern with [`Clip`](/docs/api/jindong-compose/composable-dsl/clip), and pass the value that shapes it as a key:
 
 ```kotlin
 Jindong(speed) {
