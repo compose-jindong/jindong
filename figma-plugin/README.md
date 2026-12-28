@@ -4,7 +4,7 @@ A Figma plugin for designing haptic patterns and handing developers the Jindong 
 
 ## Features
 
-- **Presets** - Start from the same patterns as the sample app
+- **Presets** - Start from ready-made patterns
 - **Editor** - Shape a haptic as Taps and Buzzes, each with a pause, length, strength and sharpness
 - **Preview rhythm** - Hear the pattern and watch each event light up as it plays
 - **Haptic cards** - Each haptic lives on the canvas as a card, and edits apply as you make them

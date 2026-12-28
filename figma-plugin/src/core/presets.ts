@@ -1,7 +1,5 @@
 import type { BuzzEvent, HapticEvent, PatternSpec, TapEvent, Tone } from "./model";
 
-// The sample app's presets (sample/shared/.../screens/HarnessLogic.kt and RichFeedbackPatterns.kt),
-// rewritten as pauses so "Heartbeat" feels the same in the plugin and in the sample app.
 // Presets with curves (Celebration, the rich Error) wait for curve support.
 
 function buzz(gapBeforeMs: number, durationMs: number, intensity: number): BuzzEvent {
