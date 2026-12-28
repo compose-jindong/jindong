@@ -958,9 +958,6 @@ function then(_this__u8e3s4, other) {
   }
   return _this__u8e3s4.ha(plus(_this__u8e3s4.z8_1, destination));
 }
-function plus_1(_this__u8e3s4, other) {
-  return then(_this__u8e3s4, other);
-}
 function timeStretch(_this__u8e3s4, factor) {
   // Inline function 'kotlin.require' call
   if (!(factor > 0.0)) {
@@ -1038,7 +1035,7 @@ protoOf(Problem).qa = function () {
 function compile(source) {
   var tmp;
   try {
-    var events = (new Interpreter(source)).ua().z8_1;
+    var events = (new Interpreter(source)).wa().z8_1;
     // Inline function 'kotlin.collections.map' call
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(events, 10));
@@ -1077,7 +1074,7 @@ function compile(source) {
       var tmp_5 = [];
       // Inline function 'kotlin.emptyArray' call
       var tmp$ret$9 = [];
-      tmp_4 = new Compiled(tmp_5, tmp$ret$9, new Problem(error.va_1, error.wa_1, error.xa_1));
+      tmp_4 = new Compiled(tmp_5, tmp$ret$9, new Problem(error.xa_1, error.ya_1, error.za_1));
     } else {
       throw $p;
     }
@@ -1093,9 +1090,9 @@ var pieces;
 function CodeError(kind, at, detail) {
   Exception_init_$Init$(detail, this);
   captureStack(this, CodeError);
-  this.va_1 = kind;
-  this.wa_1 = at;
-  this.xa_1 = detail;
+  this.xa_1 = kind;
+  this.ya_1 = at;
+  this.za_1 = detail;
 }
 function topLevel($this, names) {
   if (accept($this, 'val')) {
@@ -1103,13 +1100,13 @@ function topLevel($this, names) {
     expectText($this, '=');
     var value = expression($this, names);
     // Inline function 'kotlin.collections.set' call
-    var key = name.za_1;
+    var key = name.bb_1;
     names.c2(key, value);
     return value instanceof HapticPattern ? value : null;
   }
-  if (peek$default($this).za_1 === 'Jindong') {
+  if (peek$default($this).bb_1 === 'Jindong') {
     next($this);
-    if (peek$default($this).za_1 === '(') {
+    if (peek$default($this).bb_1 === '(') {
       skipParentheses($this);
     }
     return pattern($this, names);
@@ -1130,7 +1127,7 @@ function skipParentheses($this) {
   var depth = 1;
   while (depth > 0) {
     var token = next($this);
-    switch (token.za_1) {
+    switch (token.bb_1) {
       case '(':
         depth = depth + 1 | 0;
         break;
@@ -1145,6 +1142,10 @@ function skipParentheses($this) {
 }
 function pattern($this, names) {
   var start = peek$default($this);
+  // Inline function 'io.github.compose.jindong.docs.Interpreter.playing' call
+  var times = new Long(1, 0);
+  var outer = $this.va_1;
+  $this.va_1 = times;
   // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
   var tmp;
   try {
@@ -1156,22 +1157,29 @@ function pattern($this, names) {
       // Inline function 'kotlin.text.orEmpty' call
       var tmp0_elvis_lhs = error.message;
       var tmp$ret$1 = tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs;
-      throw new CodeError('library', start.ab_1, tmp$ret$1);
+      throw new CodeError('library', start.cb_1, tmp$ret$1);
     } else {
       throw $p;
     }
   }
+  // Inline function 'kotlin.also' call
+  $this.va_1 = outer;
   return tmp;
 }
 function block($this, _this__u8e3s4, names, parameter) {
+  // Inline function 'io.github.compose.jindong.docs.Interpreter.nested' call
+  $this.ua_1 = $this.ua_1 + 1 | 0;
+  if ($this.ua_1 > 50) {
+    fail($this, 'tooLong', peek$default($this));
+  }
   var open = peek$default($this);
   expectText($this, '{');
   skipSeparators($this);
   var scope = names;
-  if (peek$default($this).ya_1.equals(Type_NAME_getInstance()) && peek($this, 1).za_1 === '->') {
+  if (peek$default($this).ab_1.equals(Type_NAME_getInstance()) && peek($this, 1).bb_1 === '->') {
     var name = next($this);
     next($this);
-    var tmp1_elvis_lhs = parameter == null ? null : parameter(name.za_1);
+    var tmp1_elvis_lhs = parameter == null ? null : parameter(name.bb_1);
     var tmp;
     if (tmp1_elvis_lhs == null) {
       fail($this, 'unknown', name);
@@ -1184,16 +1192,19 @@ function block($this, _this__u8e3s4, names, parameter) {
   }
   skipSeparators($this);
   var locals = toMutableMap(scope);
-  while (!(peek$default($this).za_1 === '}')) {
-    if (peek$default($this).ya_1.equals(Type_END_getInstance())) {
+  while (!(peek$default($this).bb_1 === '}')) {
+    if (peek$default($this).ab_1.equals(Type_END_getInstance())) {
       fail($this, 'unclosed', open);
     }
     statement($this, _this__u8e3s4, locals);
-    if (!(peek$default($this).za_1 === '}')) {
+    if (!(peek$default($this).bb_1 === '}')) {
       endOfStatement($this);
     }
   }
-  next($this);
+  // Inline function 'kotlin.also' call
+  var this_0 = next($this);
+  $this.ua_1 = $this.ua_1 - 1 | 0;
+  return this_0;
 }
 function block$default($this, _this__u8e3s4, names, parameter, $super) {
   parameter = parameter === VOID ? null : parameter;
@@ -1203,28 +1214,25 @@ function statement($this, _this__u8e3s4, names) {
   if (accept($this, 'val')) {
     var name = expect($this, Type_NAME_getInstance());
     expectText($this, '=');
-    var tmp2 = name.za_1;
+    var tmp2 = name.bb_1;
     // Inline function 'kotlin.collections.set' call
     var value = expression($this, names);
     names.c2(tmp2, value);
     return Unit_instance;
   }
   var name_0 = expect($this, Type_NAME_getInstance());
-  $this.ta_1 = $this.ta_1 + 1 | 0;
-  if ($this.ta_1 > 500) {
-    fail($this, 'tooLong', name_0);
-  }
-  switch (name_0.za_1) {
+  count($this, $this.va_1, name_0);
+  switch (name_0.bb_1) {
     case 'Haptic':
     case 'haptic':
       var arguments_1 = arguments_0($this, names, ['duration', 'intensity']);
-      var duration = arguments_1.db('duration', name_0);
+      var duration = arguments_1.fb('duration', name_0);
       var tmp2_0 = 'intensity';
       var tmp4 = 'intensity';
       var tmp$ret$1;
       $l$block: {
         // Inline function 'io.github.compose.jindong.docs.Arguments.optional' call
-        var tmp0_elvis_lhs = arguments_1.bb_1.a1(tmp2_0);
+        var tmp0_elvis_lhs = arguments_1.db_1.a1(tmp2_0);
         var tmp;
         if (tmp0_elvis_lhs == null) {
           tmp$ret$1 = null;
@@ -1238,7 +1246,7 @@ function statement($this, _this__u8e3s4, names) {
         var tmp1_elvis_lhs = value_0 instanceof HapticIntensity ? value_0 : null;
         var tmp_0;
         if (tmp1_elvis_lhs == null) {
-          throw new CodeError('expected.' + tmp4, token.ab_1, token.za_1);
+          throw new CodeError('expected.' + tmp4, token.cb_1, token.bb_1);
         } else {
           tmp_0 = tmp1_elvis_lhs;
         }
@@ -1250,14 +1258,14 @@ function statement($this, _this__u8e3s4, names) {
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       try {
-        _this__u8e3s4.j8(duration, intensity, IosHapticParameters_init_$Create$(name_0.ab_1));
+        _this__u8e3s4.j8(duration, intensity, IosHapticParameters_init_$Create$(name_0.cb_1));
       } catch ($p) {
         if ($p instanceof IllegalArgumentException) {
           var error = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_0 = error.message;
           var tmp$ret$3 = tmp0_elvis_lhs_0 == null ? '' : tmp0_elvis_lhs_0;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$3);
+          throw new CodeError('library', name_0.cb_1, tmp$ret$3);
         } else {
           throw $p;
         }
@@ -1266,7 +1274,7 @@ function statement($this, _this__u8e3s4, names) {
       break;
     case 'Delay':
     case 'delay':
-      var duration_0 = arguments_0($this, names, ['duration']).db('duration', name_0);
+      var duration_0 = arguments_0($this, names, ['duration']).fb('duration', name_0);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       try {
@@ -1277,7 +1285,7 @@ function statement($this, _this__u8e3s4, names) {
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_1 = error_0.message;
           var tmp$ret$6 = tmp0_elvis_lhs_1 == null ? '' : tmp0_elvis_lhs_1;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$6);
+          throw new CodeError('library', name_0.cb_1, tmp$ret$6);
         } else {
           throw $p;
         }
@@ -1286,19 +1294,23 @@ function statement($this, _this__u8e3s4, names) {
       break;
     case 'Repeat':
     case 'repeat':
-      var count = arguments_0($this, names, ['count', 'times']).eb('count', name_0);
-      checkCount($this, count, name_0);
+      var count_0 = arguments_0($this, names, ['count', 'times']).gb('count', name_0);
+      // Inline function 'kotlin.Long.times' call
+
+      var this_0 = $this.va_1;
+      var tmp$ret$8 = multiply(this_0, fromInt(count_0));
+      checkSize($this, tmp$ret$8, name_0);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       try {
-        _this__u8e3s4.m8(count, Interpreter$statement$lambda($this, names));
+        _this__u8e3s4.m8(count_0, Interpreter$statement$lambda($this, count_0, names));
       } catch ($p) {
         if ($p instanceof IllegalArgumentException) {
           var error_1 = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_2 = error_1.message;
-          var tmp$ret$9 = tmp0_elvis_lhs_2 == null ? '' : tmp0_elvis_lhs_2;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$9);
+          var tmp$ret$10 = tmp0_elvis_lhs_2 == null ? '' : tmp0_elvis_lhs_2;
+          throw new CodeError('library', name_0.cb_1, tmp$ret$10);
         } else {
           throw $p;
         }
@@ -1307,24 +1319,24 @@ function statement($this, _this__u8e3s4, names) {
       break;
     case 'RepeatWithIndex':
     case 'repeatWithIndex':
-      var count_0 = arguments_0($this, names, ['count']).eb('count', name_0);
-      checkCount($this, count_0, name_0);
+      var count_1 = arguments_0($this, names, ['count']).gb('count', name_0);
+      checkSize($this, fromInt(count_1), name_0);
       var body = $this.sa_1;
-      if (count_0 === 0) {
+      if (count_1 === 0) {
         buildHapticPattern(Interpreter$statement$lambda_0($this, names));
       }
 
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       try {
-        _this__u8e3s4.p8(count_0, Interpreter$statement$lambda_1($this, body, names));
+        _this__u8e3s4.p8(count_1, Interpreter$statement$lambda_1($this, body, names));
       } catch ($p) {
         if ($p instanceof IllegalArgumentException) {
           var error_2 = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_3 = error_2.message;
-          var tmp$ret$12 = tmp0_elvis_lhs_3 == null ? '' : tmp0_elvis_lhs_3;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$12);
+          var tmp$ret$13 = tmp0_elvis_lhs_3 == null ? '' : tmp0_elvis_lhs_3;
+          throw new CodeError('library', name_0.cb_1, tmp$ret$13);
         } else {
           throw $p;
         }
@@ -1333,7 +1345,7 @@ function statement($this, _this__u8e3s4, names) {
       break;
     case 'Sequence':
     case 'sequence':
-      if (peek$default($this).za_1 === '(') {
+      if (peek$default($this).bb_1 === '(') {
         arguments_0($this, names, []);
       }
 
@@ -1346,8 +1358,8 @@ function statement($this, _this__u8e3s4, names) {
           var error_3 = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_4 = error_3.message;
-          var tmp$ret$15 = tmp0_elvis_lhs_4 == null ? '' : tmp0_elvis_lhs_4;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$15);
+          var tmp$ret$16 = tmp0_elvis_lhs_4 == null ? '' : tmp0_elvis_lhs_4;
+          throw new CodeError('library', name_0.cb_1, tmp$ret$16);
         } else {
           throw $p;
         }
@@ -1360,13 +1372,13 @@ function statement($this, _this__u8e3s4, names) {
       // Inline function 'io.github.compose.jindong.docs.Arguments.required' call
 
       var tmp0 = arguments_0($this, names, ['pattern']);
-      var tmp$ret$17;
+      var tmp$ret$18;
       $l$block_0: {
         // Inline function 'io.github.compose.jindong.docs.Arguments.optional' call
-        var tmp0_elvis_lhs_5 = tmp0.bb_1.a1('pattern');
+        var tmp0_elvis_lhs_5 = tmp0.db_1.a1('pattern');
         var tmp_1;
         if (tmp0_elvis_lhs_5 == null) {
-          tmp$ret$17 = null;
+          tmp$ret$18 = null;
           break $l$block_0;
         } else {
           tmp_1 = tmp0_elvis_lhs_5;
@@ -1377,22 +1389,28 @@ function statement($this, _this__u8e3s4, names) {
         var tmp1_elvis_lhs_1 = value_1 instanceof HapticPattern ? value_1 : null;
         var tmp_2;
         if (tmp1_elvis_lhs_1 == null) {
-          throw new CodeError('expected.' + 'pattern', token_0.ab_1, token_0.za_1);
+          throw new CodeError('expected.' + 'pattern', token_0.cb_1, token_0.bb_1);
         } else {
           tmp_2 = tmp1_elvis_lhs_1;
         }
-        tmp$ret$17 = tmp_2;
+        tmp$ret$18 = tmp_2;
       }
 
-      var tmp0_elvis_lhs_6 = tmp$ret$17;
+      var tmp0_elvis_lhs_6 = tmp$ret$18;
       var tmp_3;
       if (tmp0_elvis_lhs_6 == null) {
-        throw new CodeError('expected.' + 'pattern', name_0.ab_1, name_0.za_1);
+        throw new CodeError('expected.' + 'pattern', name_0.cb_1, name_0.bb_1);
       } else {
         tmp_3 = tmp0_elvis_lhs_6;
       }
 
       var pattern = tmp_3;
+      var tmp0_0 = $this.va_1;
+      // Inline function 'kotlin.Long.times' call
+
+      var other = pattern.z8_1.j();
+      var tmp$ret$20 = multiply(tmp0_0, fromInt(other));
+      count($this, tmp$ret$20, name_0);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       try {
@@ -1402,8 +1420,8 @@ function statement($this, _this__u8e3s4, names) {
           var error_4 = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_7 = error_4.message;
-          var tmp$ret$20 = tmp0_elvis_lhs_7 == null ? '' : tmp0_elvis_lhs_7;
-          throw new CodeError('library', name_0.ab_1, tmp$ret$20);
+          var tmp$ret$22 = tmp0_elvis_lhs_7 == null ? '' : tmp0_elvis_lhs_7;
+          throw new CodeError('library', name_0.cb_1, tmp$ret$22);
         } else {
           throw $p;
         }
@@ -1418,60 +1436,86 @@ function statement($this, _this__u8e3s4, names) {
 function clipPattern($this, _this__u8e3s4, pattern) {
   return _this__u8e3s4.r8(pattern);
 }
-function checkCount($this, count, at) {
-  if (count > 500) {
+function checkSize($this, size, at) {
+  if (compare(size, new Long(500, 0)) > 0) {
     fail($this, 'tooLong', at);
   }
 }
+function count($this, added, at) {
+  $this.ta_1 = add($this.ta_1, added);
+  checkSize($this, $this.ta_1, at);
+}
+function join($this, first, second, at) {
+  count($this, new Long(1, 0), at);
+  var tmp0 = fromInt(first.z8_1.j());
+  // Inline function 'kotlin.Long.plus' call
+  var other = second.z8_1.j();
+  var tmp$ret$0 = add(tmp0, fromInt(other));
+  checkSize($this, tmp$ret$0, at);
+  return then(first, second);
+}
 function expression($this, names) {
+  // Inline function 'io.github.compose.jindong.docs.Interpreter.nested' call
+  $this.ua_1 = $this.ua_1 + 1 | 0;
+  if ($this.ua_1 > 50) {
+    fail($this, 'tooLong', peek$default($this));
+  }
+  // Inline function 'kotlin.also' call
+  var this_0 = sum($this, names);
+  $this.ua_1 = $this.ua_1 - 1 | 0;
+  return this_0;
+}
+function sum($this, names) {
   var left = term($this, names);
   while (true) {
     var operator = peek$default($this);
-    if (operator.za_1 === '+' || operator.za_1 === '-') {
+    if (operator.bb_1 === '+' || operator.bb_1 === '-') {
       next($this);
       left = calculate($this, left, operator, term($this, names));
-    } else if (operator.za_1 === 'then') {
+    } else if (operator.bb_1 === 'then') {
       next($this);
       var right = term($this, names);
-      var tmp0_safe_receiver = left instanceof HapticPattern ? left : null;
+      var tmp0_elvis_lhs = left instanceof HapticPattern ? left : null;
       var tmp;
-      if (tmp0_safe_receiver == null) {
-        tmp = null;
-      } else {
-        var tmp1_elvis_lhs = right instanceof HapticPattern ? right : null;
-        var tmp_0;
-        if (tmp1_elvis_lhs == null) {
-          fail($this, 'type', operator);
-        } else {
-          tmp_0 = tmp1_elvis_lhs;
-        }
-        tmp = then(tmp0_safe_receiver, tmp_0);
-      }
-      var tmp2_elvis_lhs = tmp;
-      var tmp_1;
-      if (tmp2_elvis_lhs == null) {
+      if (tmp0_elvis_lhs == null) {
         fail($this, 'type', operator);
       } else {
-        tmp_1 = tmp2_elvis_lhs;
+        tmp = tmp0_elvis_lhs;
       }
-      left = tmp_1;
+      var tmp_0 = tmp;
+      var tmp1_elvis_lhs = right instanceof HapticPattern ? right : null;
+      var tmp_1;
+      if (tmp1_elvis_lhs == null) {
+        fail($this, 'type', operator);
+      } else {
+        tmp_1 = tmp1_elvis_lhs;
+      }
+      left = join($this, tmp_0, tmp_1, operator);
     } else
       return left;
   }
 }
 function term($this, names) {
   var left = unary($this, names);
-  while (peek$default($this).za_1 === '*' || peek$default($this).za_1 === '/') {
+  while (peek$default($this).bb_1 === '*' || peek$default($this).bb_1 === '/') {
     var operator = next($this);
     left = calculate($this, left, operator, unary($this, names));
   }
   return left;
 }
 function unary($this, names) {
-  if (!(peek$default($this).za_1 === '-'))
+  if (!(peek$default($this).bb_1 === '-'))
     return postfix($this, names);
   var operator = next($this);
-  var value = unary($this, names);
+  // Inline function 'io.github.compose.jindong.docs.Interpreter.nested' call
+  $this.ua_1 = $this.ua_1 + 1 | 0;
+  if ($this.ua_1 > 50) {
+    fail($this, 'tooLong', peek$default($this));
+  }
+  // Inline function 'kotlin.also' call
+  var this_0 = unary($this, names);
+  $this.ua_1 = $this.ua_1 - 1 | 0;
+  var value = this_0;
   var tmp;
   if (typeof value === 'number') {
     tmp = -value;
@@ -1493,7 +1537,7 @@ function calculate($this, left, operator, right) {
     tmp_0 = false;
   }
   if (tmp_0) {
-    switch (operator.za_1) {
+    switch (operator.bb_1) {
       case '+':
         tmp = left + right;
         break;
@@ -1516,7 +1560,7 @@ function calculate($this, left, operator, right) {
       tmp_2 = false;
     }
     if (tmp_2) {
-      tmp_1 = operator.za_1 === '+';
+      tmp_1 = operator.bb_1 === '+';
     } else {
       tmp_1 = false;
     }
@@ -1531,7 +1575,7 @@ function calculate($this, left, operator, right) {
         tmp_4 = false;
       }
       if (tmp_4) {
-        tmp_3 = operator.za_1 === '-';
+        tmp_3 = operator.bb_1 === '-';
       } else {
         tmp_3 = false;
       }
@@ -1546,7 +1590,7 @@ function calculate($this, left, operator, right) {
           tmp_6 = false;
         }
         if (tmp_6) {
-          tmp_5 = operator.za_1 === '*';
+          tmp_5 = operator.bb_1 === '*';
         } else {
           tmp_5 = false;
         }
@@ -1561,7 +1605,7 @@ function calculate($this, left, operator, right) {
             tmp_8 = false;
           }
           if (tmp_8) {
-            tmp_7 = operator.za_1 === '*';
+            tmp_7 = operator.bb_1 === '*';
           } else {
             tmp_7 = false;
           }
@@ -1576,7 +1620,7 @@ function calculate($this, left, operator, right) {
               tmp_10 = false;
             }
             if (tmp_10) {
-              tmp_9 = operator.za_1 === '/';
+              tmp_9 = operator.bb_1 === '/';
             } else {
               tmp_9 = false;
             }
@@ -1591,12 +1635,12 @@ function calculate($this, left, operator, right) {
                 tmp_12 = false;
               }
               if (tmp_12) {
-                tmp_11 = operator.za_1 === '+';
+                tmp_11 = operator.bb_1 === '+';
               } else {
                 tmp_11 = false;
               }
               if (tmp_11) {
-                tmp = plus_1(left, right);
+                tmp = join($this, left, right, operator);
               } else {
                 fail($this, 'type', operator);
               }
@@ -1612,17 +1656,17 @@ function postfix($this, names) {
   var value = primary($this, names);
   while (true) {
     var ahead = 0;
-    while (peek($this, ahead).ya_1.equals(Type_LINE_getInstance())) {
+    while (peek($this, ahead).ab_1.equals(Type_LINE_getInstance())) {
       ahead = ahead + 1 | 0;
     }
-    if (!(peek($this, ahead).za_1 === '.'))
+    if (!(peek($this, ahead).bb_1 === '.'))
       return value;
     $this.sa_1 = $this.sa_1 + (ahead + 1 | 0) | 0;
     var member = expect($this, Type_NAME_getInstance());
     var tmp;
     var tmp_0;
     if (typeof value === 'number') {
-      tmp_0 = member.za_1 === 'ms';
+      tmp_0 = member.bb_1 === 'ms';
     } else {
       tmp_0 = false;
     }
@@ -1635,7 +1679,7 @@ function postfix($this, names) {
     } else {
       var tmp_1;
       if (typeof value === 'number') {
-        tmp_1 = member.za_1 === 'milliseconds';
+        tmp_1 = member.bb_1 === 'milliseconds';
       } else {
         tmp_1 = false;
       }
@@ -1648,7 +1692,7 @@ function postfix($this, names) {
       } else {
         var tmp_2;
         if (typeof value === 'number') {
-          tmp_2 = member.za_1 === 'seconds';
+          tmp_2 = member.bb_1 === 'seconds';
         } else {
           tmp_2 = false;
         }
@@ -1661,7 +1705,7 @@ function postfix($this, names) {
         } else {
           var tmp_3;
           if (typeof value === 'number') {
-            tmp_3 = Companion_getInstance_1().fb_1.v(member.za_1);
+            tmp_3 = Companion_getInstance_1().hb_1.v(member.bb_1);
           } else {
             tmp_3 = false;
           }
@@ -1687,9 +1731,9 @@ function call($this, names) {
 }
 function transform($this, pattern, name, names) {
   var tmp;
-  switch (name.za_1) {
+  switch (name.bb_1) {
     case 'scaleIntensity':
-      var factor = arguments_0($this, names, ['factor']).gb('factor', name);
+      var factor = arguments_0($this, names, ['factor']).ib('factor', name);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       var tmp_0;
@@ -1702,7 +1746,7 @@ function transform($this, pattern, name, names) {
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs = error.message;
           var tmp$ret$1 = tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs;
-          throw new CodeError('library', name.ab_1, tmp$ret$1);
+          throw new CodeError('library', name.cb_1, tmp$ret$1);
         } else {
           throw $p;
         }
@@ -1711,7 +1755,7 @@ function transform($this, pattern, name, names) {
       tmp = tmp_0;
       break;
     case 'timeStretch':
-      var factor_0 = arguments_0($this, names, ['factor']).gb('factor', name);
+      var factor_0 = arguments_0($this, names, ['factor']).ib('factor', name);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       var tmp_2;
@@ -1724,7 +1768,7 @@ function transform($this, pattern, name, names) {
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_0 = error_0.message;
           var tmp$ret$4 = tmp0_elvis_lhs_0 == null ? '' : tmp0_elvis_lhs_0;
-          throw new CodeError('library', name.ab_1, tmp$ret$4);
+          throw new CodeError('library', name.cb_1, tmp$ret$4);
         } else {
           throw $p;
         }
@@ -1733,8 +1777,15 @@ function transform($this, pattern, name, names) {
       tmp = tmp_2;
       break;
     case 'repeated':
-      var times = arguments_0($this, names, ['times']).eb('times', name);
-      checkCount($this, imul(times, pattern.z8_1.j()), name);
+      var times = arguments_0($this, names, ['times']).gb('times', name);
+      count($this, new Long(1, 0), name);
+      checkSize($this, fromInt(times), name);
+      var tmp0 = fromInt(times);
+      // Inline function 'kotlin.Long.times' call
+
+      var other = pattern.z8_1.j();
+      var tmp$ret$6 = multiply(tmp0, fromInt(other));
+      checkSize($this, tmp$ret$6, name);
       // Inline function 'io.github.compose.jindong.docs.Interpreter.guarded' call
 
       var tmp_4;
@@ -1746,8 +1797,8 @@ function transform($this, pattern, name, names) {
           var error_1 = $p;
           // Inline function 'kotlin.text.orEmpty' call
           var tmp0_elvis_lhs_1 = error_1.message;
-          var tmp$ret$7 = tmp0_elvis_lhs_1 == null ? '' : tmp0_elvis_lhs_1;
-          throw new CodeError('library', name.ab_1, tmp$ret$7);
+          var tmp$ret$8 = tmp0_elvis_lhs_1 == null ? '' : tmp0_elvis_lhs_1;
+          throw new CodeError('library', name.cb_1, tmp$ret$8);
         } else {
           throw $p;
         }
@@ -1762,14 +1813,14 @@ function transform($this, pattern, name, names) {
     case 'then':
       // Inline function 'io.github.compose.jindong.docs.Arguments.required' call
 
-      var tmp0 = arguments_0($this, names, ['other']);
-      var tmp$ret$9;
+      var tmp0_0 = arguments_0($this, names, ['other']);
+      var tmp$ret$10;
       $l$block: {
         // Inline function 'io.github.compose.jindong.docs.Arguments.optional' call
-        var tmp0_elvis_lhs_2 = tmp0.bb_1.a1('other');
+        var tmp0_elvis_lhs_2 = tmp0_0.db_1.a1('other');
         var tmp_6;
         if (tmp0_elvis_lhs_2 == null) {
-          tmp$ret$9 = null;
+          tmp$ret$10 = null;
           break $l$block;
         } else {
           tmp_6 = tmp0_elvis_lhs_2;
@@ -1780,23 +1831,23 @@ function transform($this, pattern, name, names) {
         var tmp1_elvis_lhs = value instanceof HapticPattern ? value : null;
         var tmp_7;
         if (tmp1_elvis_lhs == null) {
-          throw new CodeError('expected.' + 'pattern', token.ab_1, token.za_1);
+          throw new CodeError('expected.' + 'pattern', token.cb_1, token.bb_1);
         } else {
           tmp_7 = tmp1_elvis_lhs;
         }
-        tmp$ret$9 = tmp_7;
+        tmp$ret$10 = tmp_7;
       }
 
-      var tmp0_elvis_lhs_3 = tmp$ret$9;
+      var tmp0_elvis_lhs_3 = tmp$ret$10;
       var tmp_8;
       if (tmp0_elvis_lhs_3 == null) {
-        throw new CodeError('expected.' + 'pattern', name.ab_1, name.za_1);
+        throw new CodeError('expected.' + 'pattern', name.cb_1, name.bb_1);
       } else {
         tmp_8 = tmp0_elvis_lhs_3;
       }
 
-      var tmp$ret$10 = tmp_8;
-      tmp = then(pattern, tmp$ret$10);
+      var tmp$ret$11 = tmp_8;
+      tmp = join($this, pattern, tmp$ret$11, name);
       break;
     default:
       fail($this, 'unknown', name);
@@ -1807,8 +1858,8 @@ function transform($this, pattern, name, names) {
 function primary($this, names) {
   var token = next($this);
   var tmp;
-  if (token.ya_1.equals(Type_NUMBER_getInstance())) {
-    var tmp0_elvis_lhs = toDoubleOrNull(replace(trimEnd(token.za_1, charArrayOf([_Char___init__impl__6a9atx(102), _Char___init__impl__6a9atx(70), _Char___init__impl__6a9atx(76)])), '_', ''));
+  if (token.ab_1.equals(Type_NUMBER_getInstance())) {
+    var tmp0_elvis_lhs = toDoubleOrNull(replace(trimEnd(token.bb_1, charArrayOf([_Char___init__impl__6a9atx(102), _Char___init__impl__6a9atx(70), _Char___init__impl__6a9atx(76)])), '_', ''));
     var tmp_0;
     if (tmp0_elvis_lhs == null) {
       fail($this, 'unknown', token);
@@ -1816,18 +1867,18 @@ function primary($this, names) {
       tmp_0 = tmp0_elvis_lhs;
     }
     tmp = tmp_0;
-  } else if (token.za_1 === '(') {
+  } else if (token.bb_1 === '(') {
     // Inline function 'kotlin.also' call
     var this_0 = expression($this, names);
     expectText($this, ')');
     tmp = this_0;
-  } else if (token.za_1 === 'HapticIntensity') {
+  } else if (token.bb_1 === 'HapticIntensity') {
     expectText($this, '.');
     tmp = intensity($this, expect($this, Type_NAME_getInstance()), names);
-  } else if (token.za_1 === 'buildHapticPattern') {
+  } else if (token.bb_1 === 'buildHapticPattern') {
     tmp = pattern($this, names);
-  } else if (token.ya_1.equals(Type_NAME_getInstance())) {
-    var tmp1_elvis_lhs = names.a1(token.za_1);
+  } else if (token.ab_1.equals(Type_NAME_getInstance())) {
+    var tmp1_elvis_lhs = names.a1(token.bb_1);
     var tmp_1;
     if (tmp1_elvis_lhs == null) {
       fail($this, 'unknown', token);
@@ -1842,7 +1893,7 @@ function primary($this, names) {
 }
 function intensity($this, name, names) {
   var tmp;
-  switch (name.za_1) {
+  switch (name.bb_1) {
     case 'LIGHT':
       tmp = LIGHT_getInstance();
       break;
@@ -1856,7 +1907,7 @@ function intensity($this, name, names) {
       tmp = HIGH_getInstance();
       break;
     case 'Custom':
-      tmp = new Custom(arguments_0($this, names, ['customValue']).gb('customValue', name));
+      tmp = new Custom(arguments_0($this, names, ['customValue']).ib('customValue', name));
       break;
     default:
       fail($this, 'unknown', name);
@@ -1865,15 +1916,15 @@ function intensity($this, name, names) {
   return tmp;
 }
 function Arguments($outer, values) {
-  this.cb_1 = $outer;
-  this.bb_1 = values;
+  this.eb_1 = $outer;
+  this.db_1 = values;
 }
-protoOf(Arguments).gb = function (name, at) {
+protoOf(Arguments).ib = function (name, at) {
   // Inline function 'io.github.compose.jindong.docs.Arguments.required' call
   var tmp$ret$0;
   $l$block: {
     // Inline function 'io.github.compose.jindong.docs.Arguments.optional' call
-    var tmp0_elvis_lhs = this.bb_1.a1(name);
+    var tmp0_elvis_lhs = this.db_1.a1(name);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       tmp$ret$0 = null;
@@ -1887,7 +1938,7 @@ protoOf(Arguments).gb = function (name, at) {
     var tmp1_elvis_lhs = typeof value === 'number' ? value : null;
     var tmp_0;
     if (tmp1_elvis_lhs == null) {
-      throw new CodeError('expected.' + 'number', token.ab_1, token.za_1);
+      throw new CodeError('expected.' + 'number', token.cb_1, token.bb_1);
     } else {
       tmp_0 = tmp1_elvis_lhs;
     }
@@ -1896,25 +1947,25 @@ protoOf(Arguments).gb = function (name, at) {
   var tmp0_elvis_lhs_0 = tmp$ret$0;
   var tmp_1;
   if (tmp0_elvis_lhs_0 == null) {
-    throw new CodeError('expected.' + 'number', at.ab_1, at.za_1);
+    throw new CodeError('expected.' + 'number', at.cb_1, at.bb_1);
   } else {
     tmp_1 = tmp0_elvis_lhs_0;
   }
   return tmp_1;
 };
-protoOf(Arguments).eb = function (name, at) {
-  var number = this.gb(name, at);
+protoOf(Arguments).gb = function (name, at) {
+  var number = this.ib(name, at);
   if (!(number === numberToInt(number)))
-    throw new CodeError('expected.number', at.ab_1, at.za_1);
+    throw new CodeError('expected.number', at.cb_1, at.bb_1);
   return numberToInt(number);
 };
-protoOf(Arguments).db = function (name, at) {
+protoOf(Arguments).fb = function (name, at) {
   // Inline function 'io.github.compose.jindong.docs.Arguments.required' call
   var kind = 'duration';
   var tmp$ret$0;
   $l$block: {
     // Inline function 'io.github.compose.jindong.docs.Arguments.optional' call
-    var tmp0_elvis_lhs = this.bb_1.a1(name);
+    var tmp0_elvis_lhs = this.db_1.a1(name);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       tmp$ret$0 = null;
@@ -1929,7 +1980,7 @@ protoOf(Arguments).db = function (name, at) {
     var tmp_0;
     var tmp_1 = tmp1_elvis_lhs;
     if ((tmp_1 == null ? null : new Duration(tmp_1)) == null) {
-      throw new CodeError('expected.' + kind, token.ab_1, token.za_1);
+      throw new CodeError('expected.' + kind, token.cb_1, token.bb_1);
     } else {
       tmp_0 = tmp1_elvis_lhs;
     }
@@ -1939,7 +1990,7 @@ protoOf(Arguments).db = function (name, at) {
   var tmp_2;
   var tmp_3 = tmp0_elvis_lhs_0;
   if ((tmp_3 == null ? null : new Duration(tmp_3)) == null) {
-    throw new CodeError('expected.' + kind, at.ab_1, at.za_1);
+    throw new CodeError('expected.' + kind, at.cb_1, at.bb_1);
   } else {
     tmp_2 = tmp0_elvis_lhs_0;
   }
@@ -1951,15 +2002,15 @@ function arguments_0($this, names, parameters) {
   // Inline function 'kotlin.collections.mutableMapOf' call
   var values = LinkedHashMap_init_$Create$();
   skipLines($this);
-  while (!(peek$default($this).za_1 === ')')) {
-    if (peek$default($this).ya_1.equals(Type_END_getInstance())) {
+  while (!(peek$default($this).bb_1 === ')')) {
+    if (peek$default($this).ab_1.equals(Type_END_getInstance())) {
       fail($this, 'unclosed', open);
     }
     var start = peek$default($this);
     var tmp;
-    if (start.ya_1.equals(Type_NAME_getInstance()) && peek($this, 1).za_1 === '=') {
+    if (start.ab_1.equals(Type_NAME_getInstance()) && peek($this, 1).bb_1 === '=') {
       $this.sa_1 = $this.sa_1 + 2 | 0;
-      tmp = start.za_1;
+      tmp = start.bb_1;
     } else {
       tmp = getOrNull_0(parameters, values.j());
     }
@@ -1972,10 +2023,10 @@ function arguments_0($this, names, parameters) {
     var value = to(start, expression($this, names));
     values.c2(name, value);
     skipLines($this);
-    if (peek$default($this).za_1 === ',') {
+    if (peek$default($this).bb_1 === ',') {
       next($this);
-    } else if (!(peek$default($this).za_1 === ')')) {
-      fail($this, peek$default($this).ya_1.equals(Type_END_getInstance()) ? 'unclosed' : 'unexpected', peek$default($this).ya_1.equals(Type_END_getInstance()) ? open : peek$default($this));
+    } else if (!(peek$default($this).bb_1 === ')')) {
+      fail($this, peek$default($this).ab_1.equals(Type_END_getInstance()) ? 'unclosed' : 'unexpected', peek$default($this).ab_1.equals(Type_END_getInstance()) ? open : peek$default($this));
     }
     skipLines($this);
   }
@@ -2003,7 +2054,7 @@ function next($this) {
 }
 function accept($this, text) {
   // Inline function 'kotlin.also' call
-  var this_0 = peek$default($this).za_1 === text;
+  var this_0 = peek$default($this).bb_1 === text;
   if (this_0) {
     next($this);
   }
@@ -2012,40 +2063,40 @@ function accept($this, text) {
 function expect($this, type) {
   // Inline function 'kotlin.also' call
   var this_0 = next($this);
-  if (!this_0.ya_1.equals(type)) {
+  if (!this_0.ab_1.equals(type)) {
     fail($this, 'unexpected', this_0);
   }
   return this_0;
 }
 function expectText($this, text) {
   var token = peek$default($this);
-  if (!(token.za_1 === text))
-    throw new CodeError('missing', token.ab_1, text);
+  if (!(token.bb_1 === text))
+    throw new CodeError('missing', token.cb_1, text);
   next($this);
 }
 function skipLines($this) {
-  while (peek$default($this).ya_1.equals(Type_LINE_getInstance())) {
+  while (peek$default($this).ab_1.equals(Type_LINE_getInstance())) {
     next($this);
   }
 }
 function skipSeparators($this) {
-  while (peek$default($this).ya_1.equals(Type_LINE_getInstance()) || peek$default($this).za_1 === ';') {
+  while (peek$default($this).ab_1.equals(Type_LINE_getInstance()) || peek$default($this).bb_1 === ';') {
     next($this);
   }
 }
 function endOfStatement($this) {
   var token = peek$default($this);
-  if (!token.ya_1.equals(Type_LINE_getInstance()) && !(token.za_1 === ';') && !token.ya_1.equals(Type_END_getInstance())) {
+  if (!token.ab_1.equals(Type_LINE_getInstance()) && !(token.bb_1 === ';') && !token.ab_1.equals(Type_END_getInstance())) {
     fail($this, 'unexpected', token);
   }
   skipSeparators($this);
 }
 function fail($this, kind, token) {
-  throw new CodeError(token.ya_1.equals(Type_END_getInstance()) && kind === 'unexpected' ? 'end' : kind, token.ab_1, token.za_1);
+  throw new CodeError(token.ab_1.equals(Type_END_getInstance()) && kind === 'unexpected' ? 'end' : kind, token.cb_1, token.bb_1);
 }
 function Companion_0() {
   Companion_instance_0 = this;
-  this.fb_1 = setOf(['toFloat', 'toInt', 'toLong', 'toDouble']);
+  this.hb_1 = setOf(['toFloat', 'toInt', 'toLong', 'toDouble']);
 }
 var Companion_instance_0;
 function Companion_getInstance_1() {
@@ -2059,9 +2110,19 @@ function Interpreter$pattern$lambda(this$0, $names) {
     return Unit_instance;
   };
 }
-function Interpreter$statement$lambda(this$0, $names) {
+function Interpreter$statement$lambda(this$0, $count, $names) {
   return function ($this$repeat) {
+    var tmp0 = this$0;
+    var tmp0_0 = this$0.va_1;
+    // Inline function 'kotlin.Long.times' call
+    var other = $count;
+    // Inline function 'io.github.compose.jindong.docs.Interpreter.playing' call
+    var times = multiply(tmp0_0, fromInt(other));
+    var outer = tmp0.va_1;
+    tmp0.va_1 = times;
     block$default(this$0, $this$repeat, $names);
+    // Inline function 'kotlin.also' call
+    tmp0.va_1 = outer;
     return Unit_instance;
   };
 }
@@ -2098,14 +2159,16 @@ function Interpreter(source) {
   Companion_getInstance_1();
   this.ra_1 = tokenize(source);
   this.sa_1 = 0;
-  this.ta_1 = 0;
+  this.ta_1 = new Long(0, 0);
+  this.ua_1 = 0;
+  this.va_1 = new Long(1, 0);
 }
-protoOf(Interpreter).ua = function () {
+protoOf(Interpreter).wa = function () {
   // Inline function 'kotlin.collections.mutableMapOf' call
   var names = LinkedHashMap_init_$Create$();
   var result = null;
   skipSeparators(this);
-  while (!peek$default(this).ya_1.equals(Type_END_getInstance())) {
+  while (!peek$default(this).ab_1.equals(Type_END_getInstance())) {
     var tmp0_elvis_lhs = topLevel(this, names);
     result = tmp0_elvis_lhs == null ? result : tmp0_elvis_lhs;
     endOfStatement(this);
@@ -2139,9 +2202,9 @@ function Type(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function Token(type, text, at) {
-  this.ya_1 = type;
-  this.za_1 = text;
-  this.ab_1 = at;
+  this.ab_1 = type;
+  this.bb_1 = text;
+  this.cb_1 = at;
 }
 function tokenize(source) {
   _init_properties_Interpreter_kt__2vu2fc();
