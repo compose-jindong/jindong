@@ -1,0 +1,86 @@
+---
+title: Animation haptics
+description: Haptics at the moments when an animation passes a value or settles
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+`animateToWithHaptics` moves an `Animatable` and plays haptics at the moments you choose. The timing is worked out from the animation, so it stays in sync even if you change the spring or the duration.
+
+```kotlin
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.animation.animateToWithHaptics
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.rememberHapticExecutor
+import kotlinx.coroutines.launch
+
+@Composable
+fun Knob() {
+    val executor = rememberHapticExecutor()
+    val scope = rememberCoroutineScope()
+    val angle = remember { Animatable(0f) }
+
+    Button(
+        onClick = {
+            scope.launch {
+                angle.snapTo(0f)
+                angle.animateToWithHaptics(90f, executor, spring(dampingRatio = 0.4f)) {
+                    onCrossing(90f) { transient() }
+                    onSettle { transient(HapticIntensity.LIGHT) }
+                }
+            }
+        },
+    ) {
+        Text("Turn")
+    }
+}
+```
+
+## When haptics play
+
+| Function | It plays |
+|---|---|
+| `onCrossing(value) { velocity -> }` | Each time the animation passes `value` |
+| `onSettle { }` | When the animation reaches its target and ends |
+
+In the blocks, use the same functions as in `buildHapticPattern { }`. You can call `onCrossing` once for each value you care about.
+
+`velocity` is positive while the value is increasing. Check it to play in one direction only:
+
+```kotlin
+onCrossing(45f) { velocity ->
+    if (velocity > 0f) transient(HapticIntensity.STRONG)
+}
+```
+
+If the animation stops exactly on a value, that doesn't count as passing it. To play a haptic at the end, use `onSettle`.
+
+A spring overshoots its target several times. Slow crossings stay silent so that it doesn't feel like a constant buzz. To play a haptic on every crossing, set `minRelativeSpeed = 0f`.
+
+## When the animation stops early
+
+The haptics stop when you cancel the coroutine, or when you start another animation on the same `Animatable`.
+
+## Signature
+
+`jindong-compose` · `io.github.compose.jindong.animation`
+
+```kotlin
+suspend fun Animatable<Float, AnimationVector1D>.animateToWithHaptics(
+    targetValue: Float,
+    executor: HapticExecutor,
+    animationSpec: AnimationSpec<Float> = spring(),
+    initialVelocity: Float = velocity,
+    haptics: AnimationHapticsScope.() -> Unit,
+): AnimationResult<Float, AnimationVector1D>
+```
+
+`rememberHapticExecutor()` returns the connection used by the [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) above it. `JindongProvider` closes that connection, so don't call `release()` yourself.
+
+The animation has to end within 60 seconds. For an animation without an `Animatable`, build the pattern with `TargetBasedAnimation.toHapticPattern { }` and play it yourself.

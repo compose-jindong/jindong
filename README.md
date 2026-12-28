@@ -83,9 +83,9 @@ You can also [slow a pattern down, soften it, or play it backward](https://compo
 
 Jindong sends the same timing and strength to Android and iOS, but every phone has a different motor, so a pattern won't feel exactly the same on all of them. Some Android phones can't vary the strength at all.
 
-## Not released yet
+## 2.0 alpha
 
-The [`2.x` branch](https://github.com/compose-jindong/jindong/tree/2.x) has short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You cannot get these from Maven Central yet.
+2.0 adds short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You can [try the alpha](https://compose-jindong.github.io/jindong/docs/guide/alpha-2) now. It can still change, so stay on 1.x for apps you ship.
 
 ## Learn more
 

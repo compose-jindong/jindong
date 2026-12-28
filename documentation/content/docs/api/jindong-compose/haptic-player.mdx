@@ -1,0 +1,63 @@
+---
+title: HapticPlayer
+description: One long vibration that follows a finger
+---
+
+<Callout type="warn">
+`HapticPlayer` is part of [2.0](/docs/guide/alpha-2) and is experimental even there.
+</Callout>
+
+A pattern is fixed once it starts to play. If you need to change the strength during a vibration, for example to make it grow as the user pulls, use `HapticPlayer`.
+
+```kotlin
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import io.github.compose.jindong.core.ExperimentalJindongApi
+import io.github.compose.jindong.rememberHapticPlayer
+
+@OptIn(ExperimentalJindongApi::class)
+@Composable
+fun PullArea() {
+    val player = rememberHapticPlayer()
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(player) {
+                detectVerticalDragGestures(
+                    onDragStart = { player.start(intensity = 0.2f) },
+                    onDragEnd = { player.stop() },
+                    onDragCancel = { player.stop() },
+                ) { change, _ ->
+                    player.update(intensity = change.position.y / size.height, sharpness = 0.5f)
+                }
+            },
+    )
+}
+```
+
+## What it can do
+
+| Member | What it does |
+|---|---|
+| `start(intensity, sharpness)` | Starts the vibration, or starts it again |
+| `update(intensity, sharpness)` | Changes the vibration. You can call this every time the finger moves. |
+| `stop()` | Stops it |
+| `isActive` | Tells you whether it is playing. It is not Compose state. |
+| `failure` | The reason, if the last vibration you started failed |
+
+Strength and sharpness go from 0 to 1.
+
+## When it stops by itself
+
+- 10 seconds after the last `start` or `update`. A finger that holds still sends no events, so keep calling `update` if the vibration should continue.
+- When the composable leaves the screen
+- When a pattern in the same `JindongProvider` plays
+
+## On the phone
+
+iPhones follow every change in strength and sharpness. Android phones follow at most 20 changes a second and skip very small ones. They don't use sharpness.

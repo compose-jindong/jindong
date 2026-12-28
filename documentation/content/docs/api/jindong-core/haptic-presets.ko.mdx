@@ -1,0 +1,40 @@
+---
+title: HapticPresets
+description: 자주 쓰는 순간을 위해 만들어 둔 패턴
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다. 아직 실제 휴대폰에서 다듬지 않은 패턴이라 바뀔 수 있습니다.
+</Callout>
+
+패턴을 직접 만들지 않고 바로 쓰고 싶다면 아래에서 고르세요.
+
+```kotlin
+import io.github.compose.jindong.core.HapticPresets
+
+Jindong(saves) {
+    Clip(HapticPresets.Success)
+}
+```
+
+| 이름 | 울리는 패턴 |
+|---|---|
+| `Success` | 빠르게 두 번, 두 번째가 더 셉니다 |
+| `Warning` | 천천히 부드럽게 두 번 |
+| `Error` | 빠르고 세게 네 번 |
+| `Selection` | 항목을 옮겨 갈 때 어울리는 아주 짧은 한 번 |
+| `LightImpact` | 짧고 부드럽게 한 번 |
+| `HeavyImpact` | 길고 세게 한 번 |
+
+모두 직접 만든 패턴과 똑같이 쓸 수 있습니다. Compose 없이 울리거나 [모양을 바꿔도](/docs/api/jindong-core/pattern-transforms) 됩니다.
+
+```kotlin
+HapticPresets.Error.play()
+HapticPresets.Success.scaleIntensity(0.5f).play()
+```
+
+길이와 리듬도 서로 달라서 세기를 조절하지 못하는 휴대폰에서도 구별할 수 있습니다.
+
+Jindong에서 만든 패턴이며 Android와 iOS가 시스템 버튼에서 울리는 진동을 흉내 낸 것은 아닙니다.
+
+`jindong-core` · `io.github.compose.jindong.core`

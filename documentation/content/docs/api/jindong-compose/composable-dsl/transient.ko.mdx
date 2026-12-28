@@ -1,0 +1,75 @@
+---
+title: Transient와 Continuous
+description: 또렷한 탭, 그리고 세기를 바꿀 수 있는 진동
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+`Transient`는 딸깍하고 짧게 한 번 울립니다. `Continuous`는 [`Haptic`](/docs/api/jindong-compose/composable-dsl/haptic)처럼 정한 시간 동안 울리며 울리는 동안 세기를 바꿀 수도 있습니다.
+
+```kotlin
+import io.github.compose.jindong.core.dsl.hapticCurve
+
+val swell = hapticCurve {
+    point(0.ms, 0f)
+    point(80.ms, 0.8f)
+    point(300.ms, 0f)
+}
+
+Jindong(taps) {
+    Repeat(3) {
+        Transient(HapticIntensity.STRONG, sharpness = 0.9f)
+        Delay(80.ms)
+    }
+    Continuous(300.ms, intensityCurve = swell)
+}
+```
+
+## 시그니처
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.Transient(
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+)
+
+@Composable
+fun JindongScope.Continuous(
+    duration: Duration,
+    intensity: HapticIntensity = HapticIntensity.MEDIUM,
+    sharpness: Float = 0.5f,
+    intensityCurve: HapticCurve? = null,
+    sharpnessCurve: HapticCurve? = null,
+)
+```
+
+| 매개변수 | 하는 일 |
+|---|---|
+| `duration` | 울리는 시간입니다. 1ms 이상이어야 합니다. |
+| `intensity` | 세기입니다 |
+| `sharpness` | 0(둔함)부터 1(또렷함)까지입니다 |
+| `intensityCurve` | 시간에 따라 세기를 바꿉니다. `intensity` 대신 쓰입니다. |
+| `sharpnessCurve` | 시간에 따라 선명도를 바꿉니다. `sharpness` 대신 쓰입니다. |
+
+## Transient에는 길이가 없습니다
+
+`Transient` 다음 줄은 `Transient`와 같은 순간에 시작합니다. 두 번 두드리려면 위의 예제처럼 사이에 `Delay`를 적으세요.
+
+## 곡선
+
+`hapticCurve { }`는 점과 점을 직선으로 잇습니다.
+
+- 첫 점은 0ms, 마지막 점은 진동이 끝나는 시각에 둡니다.
+- 점은 시간 순서대로 적습니다. 같은 시각에 점을 두 개 둘 수는 없습니다.
+- 값은 0부터 1까지입니다. 세기가 0이면 울리지 않습니다.
+
+## 휴대폰에서는
+
+iPhone은 선명도와 곡선을 그대로 울리지만 Android는 휴대폰마다 다릅니다. 선명도를 표현하지 못하는 휴대폰이 많고, 매끄러운 곡선을 울리지 못하는 휴대폰에서는 Jindong이 곡선을 잘게 나눈 단계로 바꿉니다. 어떻게 울릴지는 `rememberHapticPlaybackDiagnostics(pattern)`으로 확인할 수 있습니다.
+
+Compose 없이 쓸 때는 `buildHapticPattern { }` 안에 `transient`와 `continuous`를 적습니다.

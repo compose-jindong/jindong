@@ -83,9 +83,9 @@ fun App() {
 
 Jindong은 시간과 세기를 Android와 iOS에 똑같이 전하지만 휴대폰마다 모터가 달라서 느낌까지 똑같지는 않습니다. Android 휴대폰 가운데는 모터의 세기를 조절하지 못하는 것도 있습니다.
 
-## 아직 배포하지 않은 기능
+## 2.0 알파
 
-[`2.x` 브랜치](https://github.com/compose-jindong/jindong/tree/2.x)에서는 짧은 탭과 곡선(`Transient`, `Continuous`), 바로 쓰는 패턴, 슬라이더와 애니메이션에 맞춘 햅틱, 실시간 재생, 테스트 모듈을 준비하고 있습니다. 아직 Maven Central에서 받을 수 없습니다.
+2.0에는 짧은 탭과 곡선(`Transient`, `Continuous`), 바로 쓰는 패턴, 슬라이더와 애니메이션에 맞춘 햅틱, 실시간 재생, 테스트 모듈이 새로 들어갑니다. 지금 [알파로 먼저 써 볼 수 있습니다](https://compose-jindong.github.io/jindong/ko/docs/guide/alpha-2). 다만 아직 바뀔 수 있으니 출시하는 앱에는 1.x를 쓰세요.
 
 ## 더 알아보기
 

@@ -1,0 +1,154 @@
+---
+title: Move from 1.x
+description: What changes in your code and its behavior when you move to 2.0
+---
+
+[Install 2.0](/docs/guide/alpha-2) first. The compiler won't tell you about the [changes without a compile error](#changes-without-a-compile-error), so you have to check those yourself.
+
+## Minimum versions
+
+| Platform | 1.x | 2.0 |
+|---|---|---|
+| Android `minSdk` | 24, but haptics played only on 26 and later | 26 |
+| iOS | 14 | 15 |
+| Kotlin | 2.3.0 | 2.4.0 with iOS, 2.3.0 for Android only |
+
+## Changes without a compile error
+
+### Patterns no longer play on entry
+
+`Jindong` now plays only when a key changes. If a pattern should also play when the screen opens, set `playOnInitialComposition = true`:
+
+```diff
+- Jindong(Unit) {
++ Jindong(Unit, playOnInitialComposition = true) {
+      Haptic(100.ms)
+  }
+```
+
+| In 1.x | In 2.0 |
+|---|---|
+| `Jindong(taps) { }` played on entry and whenever `taps` changed | It plays only when `taps` changes |
+| `Jindong(Unit) { }` played on entry | It never plays. Add `playOnInitialComposition = true`. |
+| `if (visible) Jindong(key) { }` played when it appeared | It stays silent when it appears. To play it, add the same option. |
+| `playOnInitialComposition = false` | This is the default now. You can delete it. |
+
+### Android follows the touch feedback setting
+
+Android 13 and later treated most 1.x patterns as media haptics. Patterns now follow the phone's **touch feedback** setting, so people who turned it off feel nothing.
+
+For haptics that don't respond to a touch, choose another [usage](/docs/api/jindong-compose/jindong-provider#haptic-usage-android). `Media` is the closest to 1.x.
+
+```kotlin
+JindongProvider(androidUsage = AndroidHapticUsage.Media) { App() }
+
+HapticManager.setAndroidUsage(AndroidHapticUsage.Alarm) // without Compose
+```
+
+Haptics for alarms, notifications, and calls play in the background only if you choose the matching usage.
+
+### Patterns read your app's CompositionLocals
+
+In 1.x, reading `LocalX.current` inside `Jindong { }` gave you the default value. Now you get the value your app provides.
+
+### A pause at the end counts toward the length
+
+`HapticPattern.durationMs` now includes the pause at the end of a pattern. That changes two things:
+
+- `Clip`, `then`, and repetition keep that pause.
+- `reversed()` moves it to the start.
+
+```kotlin
+val tick = buildHapticPattern {
+    haptic(50.ms)
+    delay(50.ms)
+}
+
+Jindong(taps) {
+    Clip(tick) // starts at 0 ms
+    Clip(tick) // starts at 100 ms. In 1.x it started at 50 ms.
+}
+```
+
+In 1.x, `Clip` dropped the pause at the end of a pattern. If you added a `Delay` after `Clip` to make up for it, you now get two pauses, so remove one of them.
+
+### Identical patterns are now equal
+
+In 1.x, two patterns from separate `buildHapticPattern` calls were never equal. Now they are equal if their haptics and length match. If a pattern is a key, replacing it with an identical one no longer plays it. To play it again, add a key that changes, such as a counter:
+
+```kotlin
+Jindong(tick, taps) { Clip(tick) }
+```
+
+### play() throws when a haptic fails
+
+If the phone can't start or finish a haptic, `play()`, `execute()`, and `playHaptic()` now throw an exception on both platforms. In 1.x, iOS ignored the failure silently. Catch the exception, or use `playAsync()` and check `failure` on the handle it returns. `failure` can be set a moment after the call.
+
+`Jindong` and `HapticTicks` skip a haptic that fails.
+
+### Very long patterns don't play on Android
+
+On Android, a pattern can now have at most 512 steps. For haptics made with `haptic` and separated by gaps, that is about 170 on a phone that can vary the strength and about 250 on one that can't. 1.x had no such limit.
+
+A longer pattern is skipped without an exception. If your app builds long patterns, check them on the phone and split any that don't fit:
+
+```kotlin
+import io.github.compose.jindong.core.HapticManager
+import io.github.compose.jindong.core.executor.HapticPlaybackBackend
+
+val backend = HapticManager.diagnose(pattern).backend
+val plays = backend != HapticPlaybackBackend.UNSUPPORTED
+```
+
+## Changes with a compile error
+
+### You have to pass a key
+
+```diff
+- Jindong {
++ Jindong(Unit, playOnInitialComposition = true) {
+```
+
+### Device capabilities
+
+`HapticCapabilities` moved to `io.github.compose.jindong.core.executor`, and `platform` and `HapticPlatform` are gone. Instead of checking the platform, check what the phone can do:
+
+```diff
+- if (phone.platform == HapticPlatform.Android && !phone.hasAmplitudeControl) {
++ if (phone.isSupported && !phone.hasAmplitudeControl) {
+```
+
+### iOS sharpness
+
+Sharpness is now a parameter that Android and iOS share. `IosHapticParameters(sharpness = …)` still compiles, with a warning. Its other parameters never had any effect and are gone in 2.0.
+
+```diff
+- haptic(100.ms, HapticIntensity.STRONG, IosHapticParameters(sharpness = 0.8f))
++ continuous(100.ms, HapticIntensity.STRONG, sharpness = 0.8f)
+```
+
+### Pattern objects
+
+This applies only to code that creates `HapticPattern` directly. The second value is now the duration instead of the element tree:
+
+```kotlin
+val pattern = HapticPattern(events, durationMs = 200L)
+val (scheduledEvents, durationMs) = pattern
+```
+
+You can no longer use `HapticElement`, `SequenceElement`, and the other element classes outside the library. Build patterns with `buildHapticPattern`.
+
+## Values that are now rejected
+
+These values throw `IllegalArgumentException` before anything plays:
+
+- a duration that is negative or infinite
+- a `haptic` or `Haptic` shorter than 0.5 ms, which rounds to 0 ms. In 1.x, a haptic of 0 ms was skipped without an error.
+- a pattern with more than 10,000 haptics after its repetitions
+- a `timeStretch` that makes a haptic round to 0 ms
+
+As in 1.x, a strength below 0 becomes 0, and one above 1 becomes 1.
+
+## Libraries built on Jindong
+
+The compiled API has changed, so any library built with Jindong 1.x has to be rebuilt with 2.0.

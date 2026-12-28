@@ -1,0 +1,86 @@
+---
+title: 2.0 써 보기
+description: 2.0 알파를 설치하고 새 기능을 살펴봅니다
+---
+
+2.0은 아직 알파라서 다음 알파에서 이름이나 동작이 바뀔 수 있습니다. 출시하는 앱에는 [1.x](/docs/guide/getting-started)를 쓰세요.
+
+## 설치하기
+
+```kotlin
+commonMain.dependencies {
+    implementation("io.github.compose-jindong:jindong-compose:<2.0 version>")
+}
+```
+
+Compose를 쓰지 않는다면 같은 버전의 `jindong-core`를 넣으세요.
+
+| 플랫폼 | 버전 |
+|---|---|
+| Android | 8.0(API 26) 이상. `minSdk`가 이보다 낮으면 빌드되지 않습니다. |
+| iOS | 15 이상 |
+| Kotlin | iOS를 함께 쓰면 2.4.0 이상, Android만 쓰면 2.3.0 이상 |
+
+## 첫 진동
+
+2.0에서는 화면이 열릴 때 울리지 않는 것이 기본값이므로 키와 패턴만 적으면 됩니다.
+
+```kotlin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
+@Composable
+fun App() {
+    var taps by remember { mutableStateOf(0) }
+
+    JindongProvider {
+        Jindong(taps) {
+            Haptic(50.ms)
+            Delay(50.ms)
+            Haptic(100.ms, HapticIntensity.STRONG)
+        }
+
+        Button(onClick = { taps++ }) {
+            Text("눌러 보세요")
+        }
+    }
+}
+```
+
+1.x를 쓰고 있다면 [1.x에서 옮기기](/docs/guide/migration-2)를 먼저 읽어 보세요. 컴파일 오류 없이 동작만 달라지는 변화도 있습니다.
+
+## 새로 생긴 것
+
+| 이럴 때 | 쓰는 것 |
+|---|---|
+| 또렷한 탭이나 부풀었다 잦아드는 진동을 울리고 싶을 때 | [Transient와 Continuous](/docs/api/jindong-compose/composable-dsl/transient) |
+| 두 진동을 함께 시작하고 싶을 때 | [Parallel](/docs/api/jindong-compose/composable-dsl/parallel) |
+| 멈출 때까지 되풀이하고 싶을 때 | [RepeatForever](/docs/api/jindong-compose/composable-dsl/repeat-forever) |
+| 슬라이더나 다이얼의 단계마다 울리고 싶을 때 | [HapticTicks](/docs/api/jindong-compose/haptic-ticks) |
+| 애니메이션에 맞춰 울리고 싶을 때 | [애니메이션 햅틱](/docs/api/jindong-compose/animation-haptics) |
+| 손가락을 따라 이어지는 진동을 울리고 싶을 때 | [HapticPlayer](/docs/api/jindong-compose/haptic-player) |
+| 만들어 둔 패턴을 바로 쓰고 싶을 때 | [HapticPresets](/docs/api/jindong-core/haptic-presets) |
+| 휴대폰 없이 햅틱을 테스트하고 싶을 때 | [테스트하기](/docs/guide/testing) |
+
+## 햅틱 끄기 설정
+
+앱의 설정값을 `JindongProvider`에 넘기면 됩니다. `Jindong`을 쓴 곳은 하나도 고치지 않아도 됩니다.
+
+```kotlin
+JindongProvider(
+    enabled = settings.haptics,
+    intensityScale = settings.hapticStrength, // 0f부터 1f까지
+) {
+    MainScreen()
+}
+```
+
+햅틱을 끄면 울리던 진동이 바로 멈추고, 세기를 바꾸면 다음 진동부터 적용됩니다. 설정을 바꿔도 패턴이 다시 울리지는 않습니다. `play()`로 울리는 패턴에는 `HapticManager.isEnabled`와 `HapticManager.intensityScale`을 쓰세요.
+
+진동이 이상하게 느껴지면 휴대폰 이름과 함께 [이슈를 남겨 주세요](https://github.com/compose-jindong/jindong/issues).

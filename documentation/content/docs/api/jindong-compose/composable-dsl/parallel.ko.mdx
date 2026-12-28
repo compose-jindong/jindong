@@ -1,0 +1,42 @@
+---
+title: Parallel
+description: 여러 진동을 같은 순간에 시작합니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+`Parallel` 바로 안에 적은 줄은 모두 함께 시작합니다. 순서가 있는 부분은 [`Sequence`](/docs/api/jindong-compose/composable-dsl/sequence)로 묶으세요.
+
+```kotlin
+Jindong(opened) {
+    Parallel {
+        Continuous(150.ms, HapticIntensity.LIGHT, sharpness = 0.3f)
+        Sequence {
+            Transient(HapticIntensity.STRONG, sharpness = 0.9f)
+            Delay(80.ms)
+            Transient(HapticIntensity.STRONG, sharpness = 0.9f)
+        }
+    }
+}
+```
+
+둔한 진동이 150ms 동안 울리는 사이에 딸깍하는 진동이 시작할 때 한 번, 80ms에 한 번 겹칩니다.
+
+## 시그니처
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.Parallel(content: @Composable JindongScope.() -> Unit)
+```
+
+| 매개변수 | 하는 일 |
+|---|---|
+| `content` | 함께 시작할 진동 |
+
+전체 길이는 가장 긴 부분과 같습니다. 바로 안에 적은 `Delay`는 다른 줄을 늦추지 않습니다.
+
+Android 휴대폰은 한 번에 한 가지 세기로만 울릴 수 있어서 두 진동이 겹치면 더 센 쪽이 울립니다. 그래서 위의 예제에서도 딸깍하는 진동을 더 세게 적었습니다.

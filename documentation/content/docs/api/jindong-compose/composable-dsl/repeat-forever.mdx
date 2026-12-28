@@ -1,0 +1,55 @@
+---
+title: RepeatForever
+description: Repeats a pattern until it is stopped
+---
+
+<Callout>
+Part of [2.0](/docs/guide/alpha-2), which is an alpha.
+</Callout>
+
+Use it when you don't know when the haptic will end, as with an incoming call.
+
+```kotlin
+if (ringing) {
+    Jindong(Unit, playOnInitialComposition = true) {
+        RepeatForever {
+            Haptic(400.ms)
+            Delay(600.ms)
+        }
+    }
+}
+```
+
+When `ringing` becomes `false`, `Jindong` leaves the screen and the haptic stops. A new key or another pattern stops it too.
+
+The phone itself repeats the pattern, so the rhythm doesn't drift.
+
+## Signature
+
+`jindong-compose` · `io.github.compose.jindong.dsl`
+
+```kotlin
+@Composable
+fun JindongScope.RepeatForever(content: @Composable JindongScope.() -> Unit)
+```
+
+| Parameter | What it does |
+|---|---|
+| `content` | What to repeat, including a `Delay` at the end. |
+
+Lines before `RepeatForever` play only once, at the start.
+
+## Where you can write it
+
+`RepeatForever` must be the last line, directly inside `Jindong { }`. Anything else throws `IllegalArgumentException`.
+
+| This does not work | Do this |
+|---|---|
+| A line after `RepeatForever` | Move it before the loop |
+| `RepeatForever` inside `Repeat`, `Sequence`, or `Parallel` | Move it to the top level |
+| Only a `Transient` inside, which takes no time | Add a `Delay` |
+| A `Transient` directly before the loop | Add a `Delay` between them, at least 1 ms |
+
+## When the app goes to the background
+
+The haptic can stop when the app goes to the background. It doesn't restart by itself when the app comes back, so change a key to play it again.

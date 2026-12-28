@@ -1,0 +1,66 @@
+---
+title: HapticTicks
+description: 값이 한 단계를 지날 때마다 한 번 울립니다
+---
+
+<Callout>
+알파 단계인 [2.0](/docs/guide/alpha-2)에서 쓸 수 있습니다.
+</Callout>
+
+슬라이더, 다이얼, 피커의 값과 단계의 크기만 넘기면 단계마다 울립니다. 키를 따로 만들지 않아도 됩니다.
+
+```kotlin
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.*
+import io.github.compose.jindong.HapticTicks
+
+@Composable
+fun VolumeSlider() {
+    var volume by remember { mutableFloatStateOf(0.5f) }
+
+    HapticTicks(value = { volume }, step = 0.1f)
+
+    Slider(value = volume, onValueChange = { volume = it })
+}
+```
+
+진동을 바꾸려면 블록에 패턴을 적으세요.
+
+```kotlin
+HapticTicks(value = { angle }, step = 15f) {
+    Transient(HapticIntensity.STRONG)
+}
+```
+
+## 시그니처
+
+`jindong-compose` · `io.github.compose.jindong`
+
+```kotlin
+@Composable
+fun HapticTicks(
+    value: () -> Float,
+    step: Float,
+    content: @Composable JindongScope.() -> Unit = { Transient(HapticIntensity.MEDIUM, sharpness = 0.8f) },
+)
+```
+
+| 매개변수 | 하는 일 |
+|---|---|
+| `value` | Compose 상태에서 값을 읽습니다. 이 값 때문에 화면이 리컴포지션되지는 않습니다. |
+| `step` | 한 단계의 크기입니다. 0보다 커야 합니다. |
+| `content` | 한 번 울릴 패턴 |
+
+## 언제 울리나
+
+`step = 0.1f`라면 아래처럼 동작합니다.
+
+| 값이 이렇게 움직이면 | 느낌 |
+|---|---|
+| 처음 자리를 잡을 때 | 없음 |
+| 0.0에서 0.1로 | 한 번 |
+| 0.05에서 0.15로 | 한 번 |
+| 0.12에서 0.18로 | 없음 |
+| 0.0에서 0.95로 한꺼번에 | 한 번 |
+
+새 진동이 앞의 진동을 대신하므로 진동이 밀리지 않습니다.

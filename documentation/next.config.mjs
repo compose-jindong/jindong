@@ -1,8 +1,10 @@
 import { createMDX } from "fumadocs-mdx/next";
-import { latestVersion } from "./lib/latest-version.mjs";
+import { latestVersions } from "./lib/latest-version.mjs";
 
-// Build workers and the MDX plugin read the same value.
-process.env.JINDONG_VERSION = await latestVersion();
+// Build workers and the MDX plugin read the same values.
+const { stable, next } = await latestVersions();
+process.env.JINDONG_VERSION = stable;
+process.env.JINDONG_NEXT_VERSION = next ?? "";
 
 const withMDX = createMDX();
 
@@ -23,7 +25,7 @@ const nextConfig = {
   webpack(config) {
     // Compiled MDX in the disk cache contains the version.
     if (config.cache?.type === "filesystem") {
-      config.cache.version = `${config.cache.version}|${process.env.JINDONG_VERSION}`;
+      config.cache.version = `${config.cache.version}|${stable}|${next}`;
     }
     return config;
   },

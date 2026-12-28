@@ -1,0 +1,86 @@
+---
+title: Try 2.0
+description: Install the 2.0 alpha and see what it adds
+---
+
+2.0 is still an alpha, so names and behavior can change in the next one. Stay on [1.x](/docs/guide/getting-started) for apps you ship.
+
+## Install it
+
+```kotlin
+commonMain.dependencies {
+    implementation("io.github.compose-jindong:jindong-compose:<2.0 version>")
+}
+```
+
+If you don't use Compose, add the same version of `jindong-core` instead.
+
+| Platform | Version |
+|---|---|
+| Android | 8.0 (API 26) or later. An app with a lower `minSdk` does not build. |
+| iOS | 15 or later |
+| Kotlin | 2.4.0 or later with iOS, 2.3.0 or later for Android only |
+
+## The first vibration
+
+In 2.0, staying silent when the screen opens is the default, so the key and the pattern are all you write:
+
+```kotlin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.JindongProvider
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.core.ms
+import io.github.compose.jindong.dsl.*
+
+@Composable
+fun App() {
+    var taps by remember { mutableStateOf(0) }
+
+    JindongProvider {
+        Jindong(taps) {
+            Haptic(50.ms)
+            Delay(50.ms)
+            Haptic(100.ms, HapticIntensity.STRONG)
+        }
+
+        Button(onClick = { taps++ }) {
+            Text("Press me")
+        }
+    }
+}
+```
+
+If you use 1.x now, read [Move from 1.x](/docs/guide/migration-2) first. Some changes affect behavior without a compile error.
+
+## What is new
+
+| You want to | Use |
+|---|---|
+| Play a crisp tap, or a vibration that swells and fades | [Transient and Continuous](/docs/api/jindong-compose/composable-dsl/transient) |
+| Start two haptics together | [Parallel](/docs/api/jindong-compose/composable-dsl/parallel) |
+| Repeat until something stops it | [RepeatForever](/docs/api/jindong-compose/composable-dsl/repeat-forever) |
+| Tick at each step of a slider or a dial | [HapticTicks](/docs/api/jindong-compose/haptic-ticks) |
+| Play along with an animation | [Animation haptics](/docs/api/jindong-compose/animation-haptics) |
+| Follow a finger with one long vibration | [HapticPlayer](/docs/api/jindong-compose/haptic-player) |
+| Use a ready-made pattern | [HapticPresets](/docs/api/jindong-core/haptic-presets) |
+| Test haptics without a phone | [Testing](/docs/guide/testing) |
+
+## Let people turn haptics off
+
+Pass your app's settings to `JindongProvider`. You don't have to change any of your `Jindong` calls.
+
+```kotlin
+JindongProvider(
+    enabled = settings.haptics,
+    intensityScale = settings.hapticStrength, // 0f to 1f
+) {
+    MainScreen()
+}
+```
+
+Turning haptics off stops the current one right away, and a new strength applies from the next haptic. Changing a setting never replays a pattern. For patterns you play with `play()`, use `HapticManager.isEnabled` and `HapticManager.intensityScale`.
+
+If a haptic feels wrong, [open an issue](https://github.com/compose-jindong/jindong/issues) and tell us which phone you used.
