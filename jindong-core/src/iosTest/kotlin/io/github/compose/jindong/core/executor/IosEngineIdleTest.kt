@@ -51,6 +51,10 @@ class IosEngineIdleTest :
       fixture.engines.map { it.disposals } shouldBe listOf(1, 1)
     }
 
+    test("the engine keeps running for two minutes, so separate taps do not wait for it") {
+      ENGINE_IDLE_STOP_DELAY_MS shouldBe 120_000L
+    }
+
     test("patterns in quick succession share the engine and outdated timers do nothing") {
       val fixture = IdleFixture()
       repeat(3) {

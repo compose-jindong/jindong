@@ -104,8 +104,8 @@ internal class DefaultIosHapticExecutor(
     oldEngine?.dispose()
   }
 
-  // Core Haptics' own idle stop has an undocumented delay and reports through the stopped handler, which
-  // could cancel a newer playback. Deciding under the session lock cannot race with one that is starting.
+  // Core Haptics' own idle stop reports through the stopped handler, which could cancel a newer playback.
+  // Deciding under the session lock cannot race with one that is starting.
   private fun stopEngineWhenIdle(busyMs: Long = 0L) {
     val idleEngine = engine ?: return
     val use = ++lastEngineUse
