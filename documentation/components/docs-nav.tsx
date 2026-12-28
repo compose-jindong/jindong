@@ -74,8 +74,19 @@ export function SearchButton({ label }: { label: string }) {
 
 export function SidebarPage({ item }: { item: PageTree.Item }) {
   const current = usePathname() === item.url;
+  const link = useRef<HTMLAnchorElement>(null);
+
+  // The list is longer than the screen. `scrollIntoView` would also move the page.
+  useEffect(() => {
+    const list = link.current?.closest("[data-radix-scroll-area-viewport]");
+    if (!current || !link.current || !list) return;
+    const { top, bottom, height } = list.getBoundingClientRect();
+    const row = link.current.getBoundingClientRect();
+    if (row.top < top || row.bottom > bottom) list.scrollTop += row.top - top - height / 2;
+  }, [current]);
+
   return (
-    <Link prefetch={false} href={item.url} className="sidebar-page" aria-current={current ? "page" : undefined}>
+    <Link ref={link} prefetch={false} href={item.url} className="sidebar-page" aria-current={current ? "page" : undefined}>
       {item.name}
     </Link>
   );
