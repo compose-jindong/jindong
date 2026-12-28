@@ -3,7 +3,7 @@ title: 단계와 한계
 description: 슬라이더의 단계와 끝을 진동으로 알려 줍니다
 ---
 
-앱에서는 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 화면을 한 번 감싸세요. 값이 처음 바뀔 때까지 울리지 않게 하려면 `Jindong(step, playOnInitialComposition = false)`라고 적습니다.
+앱에서는 [`JindongProvider`](/docs/api/jindong-compose/jindong-provider)로 화면을 한 번 감싸세요. `Jindong(step, playOnInitialComposition = false)`처럼 옵션을 적으면 값이 처음 바뀔 때까지 울리지 않습니다.
 
 ## 슬라이더의 단계마다
 
@@ -18,7 +18,7 @@ Jindong(step) {
 }
 ```
 
-그림은 다섯 단계를 이어서 보여 줍니다. 앱에서는 단계가 바뀔 때마다 하나씩 울립니다.
+그림에는 다섯 단계를 이어서 그렸지만 앱에서는 단계가 바뀔 때마다 하나씩 울립니다.
 
 ```kotlin
 import androidx.compose.material3.Slider
@@ -46,13 +46,13 @@ fun StepSlider() {
 }
 ```
 
-키는 `value`가 아니라 `step`입니다. 손가락이 움직이는 동안 슬라이더의 값은 아주 잘게 바뀌지만, `step`은 끝에서 끝까지 열 번만 바뀝니다.
+키에는 `value`가 아니라 `step`을 넣습니다. 손가락이 움직이는 동안 `value`는 아주 잘게 바뀌지만 `step`은 끝에서 끝까지 열 번만 바뀝니다.
 
-손가락이 빨리 지나가면 새 진동이 앞의 진동을 멈추므로 진동이 밀려 쌓이지 않습니다.
+손가락이 빨리 지나가도 새 진동이 앞의 진동을 멈추므로 진동이 밀리지 않습니다.
 
 ## 더 갈 수 없을 때
 
-묵직한 진동 한 번으로 끝에 닿았다고 알려 줍니다. 슬라이더의 양 끝이나 더 넘길 수 없는 목록 끝에서 쓰세요.
+슬라이더의 양 끝이나 더 넘길 수 없는 목록 끝에 닿으면 묵직한 진동 한 번으로 알려 줍니다.
 
 ```kotlin feel
 Jindong(atEnd) {
@@ -62,7 +62,7 @@ Jindong(atEnd) {
 
 ## 별점이 차오를 때
 
-별이 세 개면 세 번, 갈수록 세게 울립니다. `RepeatWithIndex`는 0부터 셉니다.
+별이 세 개면 갈수록 세게 세 번 울립니다. `RepeatWithIndex`가 알려 주는 차례는 0부터 시작합니다.
 
 ```kotlin feel
 Jindong(stars) {
@@ -73,7 +73,7 @@ Jindong(stars) {
 }
 ```
 
-앱에서는 별의 개수를 그대로 넘깁니다. `RepeatWithIndex(stars)`처럼 적으면 됩니다.
+앱에서는 `RepeatWithIndex(stars)`처럼 별의 개수를 그대로 넘기면 됩니다.
 
 ## 다음으로
 

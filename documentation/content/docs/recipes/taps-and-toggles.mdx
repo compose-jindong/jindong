@@ -3,11 +3,11 @@ title: Taps and toggles
 description: Short haptics for buttons, switches, and tabs
 ---
 
-In your app, put [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) around the screens once. To keep the haptic silent until the first change, write `Jindong(taps, playOnInitialComposition = false)`.
+In your app, wrap your screens in [`JindongProvider`](/docs/api/jindong-compose/jindong-provider) once. With `Jindong(taps, playOnInitialComposition = false)`, nothing plays until the value changes for the first time.
 
 ## A tap
 
-One short haptic says "I got it". Most buttons need nothing else.
+One short haptic is enough for most buttons. It tells people that the press registered.
 
 ```kotlin feel
 Jindong(taps) {
@@ -15,11 +15,11 @@ Jindong(taps) {
 }
 ```
 
-Some motors need longer to start. If you feel nothing on one of your phones, try 30 or 40 ms.
+Some motors take longer to start moving. If you feel nothing on a phone, try 30 or 40 ms.
 
 ## Switch on, switch off
 
-Switching on gets stronger. Switching off is one light tap. People can tell them apart without looking.
+Switching on builds up, and switching off is one light tap, so people can tell which one happened without looking.
 
 ```kotlin feel
 Jindong(on) {
@@ -63,7 +63,7 @@ fun HapticSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 
 ## Long press to pick up
 
-A longer haptic marks the moment when something is picked up.
+Use a slightly longer haptic for the moment an item is picked up.
 
 ```kotlin feel
 Jindong(picked) {
@@ -72,10 +72,10 @@ Jindong(picked) {
 ```
 
 <Callout>
-If every button vibrates, people stop noticing. Keep haptics for actions that change something.
+If every button vibrates, people stop noticing. Save haptics for actions that change something.
 </Callout>
 
 ## Next
 
-- [Success and error](/docs/recipes/success-and-error) for what comes after the tap.
+- [Success and error](/docs/recipes/success-and-error) has patterns for the result of a tap.
 - [Haptic](/docs/api/jindong-compose/composable-dsl/haptic) lists its parameters.
