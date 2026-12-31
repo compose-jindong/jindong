@@ -18,7 +18,7 @@ export default function SearchDialog({ open, onOpenChange }: SharedProps) {
   const client = useMemo(
     () => ({
       type: "static" as const,
-      from: `${process.env.BASE_PATH}/search/${locale}.json`,
+      from: `/search/${locale}.json`,
       initOrama: () => create({ schema: { _: "string" }, components: { tokenizer: words } }),
     }),
     [locale],

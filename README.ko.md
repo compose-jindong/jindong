@@ -15,7 +15,7 @@
 
 Jindong은 Kotlin Multiplatform 선언형 햅틱 라이브러리입니다. 진동을 Compose 코드로 적어 두면 상태가 바뀔 때 울립니다. 위 그림의 파동은 함께 적힌 코드를 실제로 계산해서 그린 것으로 높이는 세기를, 너비는 시간을 나타냅니다.
 
-[사이트에서 직접 고치며 느껴 보기](https://compose-jindong.github.io/jindong/ko) · [문서](https://compose-jindong.github.io/jindong/ko/docs) · [English](README.md)
+[사이트에서 직접 고치며 느껴 보기](https://compose-jindong.github.io/ko) · [문서](https://compose-jindong.github.io/ko/docs) · [English](README.md)
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a&filter=%21%2A-%2A)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-63289a)](LICENSE)
@@ -83,19 +83,19 @@ fun App() {
 | `RepeatWithIndex(5) { index -> }` | 되풀이하면서 점점 세지거나 잦아들게 할 수 있습니다 |
 | `Clip(pattern)` | 미리 만들어 둔 패턴을 넣습니다 |
 
-만들어 둔 패턴을 [더 느리게, 더 약하게 바꾸거나 거꾸로 뒤집을 수도 있습니다](https://compose-jindong.github.io/jindong/ko/docs/api/jindong-core/pattern-transforms). Compose 없이 쓰려면 `jindong-compose` 대신 [`jindong-core`](https://compose-jindong.github.io/jindong/ko/docs/api/jindong-core/core-api)를 추가하세요.
+만들어 둔 패턴을 [더 느리게, 더 약하게 바꾸거나 거꾸로 뒤집을 수도 있습니다](https://compose-jindong.github.io/ko/docs/api/jindong-core/pattern-transforms). Compose 없이 쓰려면 `jindong-compose` 대신 [`jindong-core`](https://compose-jindong.github.io/ko/docs/api/jindong-core/core-api)를 추가하세요.
 
 Jindong은 시간과 세기를 Android와 iOS에 똑같이 전하지만 휴대폰마다 모터가 달라서 느낌까지 똑같지는 않습니다. Android 휴대폰 가운데는 모터의 세기를 조절하지 못하는 것도 있습니다.
 
 ## 2.0 알파
 
-2.0에는 짧은 탭과 곡선(`Transient`, `Continuous`), 바로 쓰는 패턴, 슬라이더와 애니메이션에 맞춘 햅틱, 실시간 재생, 테스트 모듈이 새로 들어갑니다. 지금 [알파로 먼저 써 볼 수 있습니다](https://compose-jindong.github.io/jindong/ko/docs/guide/alpha-2). 다만 아직 바뀔 수 있으니 출시하는 앱에는 1.x를 쓰세요.
+2.0에는 짧은 탭과 곡선(`Transient`, `Continuous`), 바로 쓰는 패턴, 슬라이더와 애니메이션에 맞춘 햅틱, 실시간 재생, 테스트 모듈이 새로 들어갑니다. 지금 [알파로 먼저 써 볼 수 있습니다](https://compose-jindong.github.io/ko/docs/guide/alpha-2). 다만 아직 바뀔 수 있으니 출시하는 앱에는 1.x를 쓰세요.
 
 ## 더 알아보기
 
-- [시작하기](https://compose-jindong.github.io/jindong/ko/docs/guide/getting-started)
-- [언제 울리는지](https://compose-jindong.github.io/jindong/ko/docs/guide/reactive-contract)
-- [API 레퍼런스](https://compose-jindong.github.io/jindong/ko/docs/api/jindong-compose/jindong)
+- [시작하기](https://compose-jindong.github.io/ko/docs/guide/getting-started)
+- [언제 울리는지](https://compose-jindong.github.io/ko/docs/guide/reactive-contract)
+- [API 레퍼런스](https://compose-jindong.github.io/ko/docs/api/jindong-compose/jindong)
 
 Jindong은 [Kotlin Weekly](https://kotlinweekly.net/) #493, #496과 [Android Weekly #710](https://androidweekly.net/issues/issue-710)에 소개되었습니다.
 

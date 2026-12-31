@@ -29,6 +29,7 @@ coverage
 # next.js
 .next/
 out/
+/documentation/legacy/
 
 # production
 build

@@ -11,17 +11,9 @@ on:
     paths:
       - 'documentation/**'
       - '.github/workflows/docs.yml'
-  # Shows the new version in the install code after a release. The Publish run can fail after
-  # the artifacts are already on their way to Maven Central, so its result does not matter here.
-  workflow_run:
-    workflows: [Publish]
-    types: [completed]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -29,6 +21,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,30 +30,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Wait for the release on Maven Central
-        if: github.event_name == 'workflow_run'
-        timeout-minutes: 15
-        env:
-          VERSION: ${{ github.event.workflow_run.head_branch }}
-        run: |
-          # Only a stable release changes the version on the site.
-          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
-          url=https://repo1.maven.org/maven2/io/github/compose-jindong/jindong-compose/maven-metadata.xml
-          until curl -fsS "$url" -o "$RUNNER_TEMP/metadata.xml" && grep -qF "<version>$VERSION</version>" "$RUNNER_TEMP/metadata.xml"; do
-            sleep 30
-          done
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
           cache: 'yarn'
           cache-dependency-path: documentation/yarn.lock
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -67,12 +47,19 @@ jobs:
       - name: Build
         run: yarn build
 
+      - name: Generate legacy links
+        run: node scripts/legacy.mjs
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
-          path: documentation/out
+          path: documentation/legacy
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
@@ -82,4 +69,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
