@@ -15,7 +15,7 @@
 
 Jindong is a declarative haptics library for Kotlin Multiplatform. Write a vibration as Compose code, and it plays when your state changes. The wave above is drawn from the code next to it: height is strength, width is time.
 
-[Change the code and feel it on the site](https://compose-jindong.github.io/jindong) · [Documentation](https://compose-jindong.github.io/jindong/docs) · [한국어](README.ko.md)
+[Change the code and feel it on the site](https://compose-jindong.github.io/) · [Documentation](https://compose-jindong.github.io/docs) · [한국어](README.ko.md)
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.compose-jindong/jindong-compose?label=Maven%20Central&color=63289a&filter=%21%2A-%2A)](https://central.sonatype.com/artifact/io.github.compose-jindong/jindong-compose)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-63289a)](LICENSE)
@@ -83,19 +83,19 @@ Like `LaunchedEffect`, `Jindong` watches `taps` and plays the pattern when it ch
 | `RepeatWithIndex(5) { index -> }` | Repeats, and can get stronger or softer each time |
 | `Clip(pattern)` | Plays a pattern you built earlier |
 
-You can also [slow a pattern down, soften it, or play it backward](https://compose-jindong.github.io/jindong/docs/api/jindong-core/pattern-transforms). To use Jindong without Compose, add only [`jindong-core`](https://compose-jindong.github.io/jindong/docs/api/jindong-core/core-api).
+You can also [slow a pattern down, soften it, or play it backward](https://compose-jindong.github.io/docs/api/jindong-core/pattern-transforms). To use Jindong without Compose, add only [`jindong-core`](https://compose-jindong.github.io/docs/api/jindong-core/core-api).
 
 Jindong sends the same timing and strength to Android and iOS, but every phone has a different motor, so a pattern won't feel exactly the same on all of them. Some Android phones can't vary the strength at all.
 
 ## 2.0 alpha
 
-2.0 adds short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You can [try the alpha](https://compose-jindong.github.io/jindong/docs/guide/alpha-2) now. It can still change, so stay on 1.x for apps you ship.
+2.0 adds short taps and curves (`Transient`, `Continuous`), ready-made patterns, haptics for sliders and animations, a real-time player, and a test module. You can [try the alpha](https://compose-jindong.github.io/docs/guide/alpha-2) now. It can still change, so stay on 1.x for apps you ship.
 
 ## Learn more
 
-- [Get started](https://compose-jindong.github.io/jindong/docs/guide/getting-started)
-- [When a pattern plays](https://compose-jindong.github.io/jindong/docs/guide/reactive-contract)
-- [API reference](https://compose-jindong.github.io/jindong/docs/api/jindong-compose/jindong)
+- [Get started](https://compose-jindong.github.io/docs/guide/getting-started)
+- [When a pattern plays](https://compose-jindong.github.io/docs/guide/reactive-contract)
+- [API reference](https://compose-jindong.github.io/docs/api/jindong-compose/jindong)
 
 Jindong was featured in [Kotlin Weekly](https://kotlinweekly.net/) #493 and #496, and in [Android Weekly #710](https://androidweekly.net/issues/issue-710).
 

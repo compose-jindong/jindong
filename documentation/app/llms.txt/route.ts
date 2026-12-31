@@ -3,7 +3,7 @@ import { source } from "@/lib/source";
 
 export const dynamic = "force-static";
 
-const SITE = "https://compose-jindong.github.io/jindong";
+const SITE = "https://compose-jindong.github.io";
 
 const example = `Jindong(taps, playOnInitialComposition = false) {
     Haptic(100.ms)

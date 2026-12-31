@@ -21,7 +21,7 @@ export function localizePath(path: string, lang: string): string {
 
 /** Tells search engines that the pages of the languages belong together. */
 export function alternates(path: string, lang: string) {
-  const address = (to: string) => `/jindong${localizePath(path, to)}`;
+  const address = (to: string) => localizePath(path, to);
   return {
     canonical: address(lang),
     languages: Object.fromEntries([...i18n.languages.map((to) => [to, address(to)]), ["x-default", address(i18n.defaultLanguage)]]),

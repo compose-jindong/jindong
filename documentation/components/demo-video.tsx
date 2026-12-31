@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { HomeCopy } from "@/lib/home-copy";
 
-const files = `${process.env.BASE_PATH}/demo`;
+const files = "/demo";
 const NARROW = "(max-width: 767px)";
 const START_AT = 0.4;
 

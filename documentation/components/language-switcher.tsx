@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
     .filter((lang) => lang !== current)
     .map((lang) => (
       // A full page load, because each language has its own root layout.
-      <a key={lang} className="language-link" lang={lang} hrefLang={lang} href={`/jindong${localizePath(path, lang)}`}>
+      <a key={lang} className="language-link" lang={lang} hrefLang={lang} href={localizePath(path, lang)}>
         {languageNames[lang] ?? lang}
       </a>
     ));

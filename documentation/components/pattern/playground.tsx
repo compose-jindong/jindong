@@ -50,7 +50,7 @@ export function Playground({ lang, presets, presetsLabel, children }: {
   }, [pulses, publish]);
   const { play } = usePlayer(SETTLE_MS, drawFrame);
 
-  // A link can carry a pattern: /jindong/#code=<the code, percent-encoded>. The sample app opens such links.
+  // A link can carry a pattern: /#code=<the code, percent-encoded>. The sample app opens such links.
   useEffect(() => {
     const read = () => {
       const [, linked] = window.location.hash.match(/^#code=(.{1,8000})$/) ?? [];
